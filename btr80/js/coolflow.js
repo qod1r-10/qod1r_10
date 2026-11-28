@@ -119,5 +119,5 @@ export function buildCoolFlow() {
       L('B', 'Ventilyator', [RX - 0.2, RY - 0.42, 0], 'u_fan'),
     ],
   };
-  return { group: F.group, setCircuit: F.setCircuit, update: F.update, labels, get circuit() { return F.circuit; } };
+  return { group: F.group, sets: F.sets, setCircuit: F.setCircuit, update: F.update, labels, get circuit() { return F.circuit; } };
 }

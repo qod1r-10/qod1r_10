@@ -232,7 +232,7 @@ for (const m of meshes) if (m.name && !meshByName.has(m.name)) meshByName.set(m.
 
 /* ---------- Holat ---------- */
 const state = { cat: null, part: null, open: null, xray: false, demo: null, only: false,
-  circuits: { cool: 'large', oil: 'main', fuel: 'feed', start: 'starter' } };
+  circuits: { cool: 'large', oil: 'main', fuel: 'feed', start: 'starter' }, coolT: 95 };
 const circuitOf = (id) => state.circuits[id];
 
 function focusIds() {
@@ -432,8 +432,36 @@ function updateDemoLive(dt) {
     txt.textContent = `Kiritish klapani: ${inOpen ? 'ochiq' : 'yopiq'} · Chiqarish klapani: ${exOpen ? 'ochiq' : 'yopiq'} · sikl burchagi ${deg}°`;
   } else txt.textContent = `${STROKES[k][0]} takti: ${STROKES[k][1]} (sikl burchagi ${deg}° / 720°)`;
 }
+// Termostat holati harorat bo'yicha (KamAZ-740: 80 °C da ochila boshlaydi, 93 °C da to'liq ochiq)
+function thermoOpen(t) { return Math.max(0, Math.min(1, (t - 80) / 13)); }
+function thermoText(t) {
+  const k = thermoOpen(t);
+  if (k <= 0) return "Termostat yopiq: suyuqlik faqat kichik doirada aylanadi, dvigatel tezroq qiziydi.";
+  if (k >= 1) return "Termostat to'liq ochiq: hamma suyuqlik radiator orqali o'tib soviydi.";
+  return `Termostat qisman ochiq (taxminan ${Math.round(k * 100)} %): suyuqlikning bir qismi radiatorga, qolgani kichik doiraga o'tadi.`;
+}
+function setCoolT(t, final) {
+  state.coolT = t;
+  const want = t < 80 ? 'small' : 'large';
+  const tv = document.getElementById('cool-tv'), ts = document.getElementById('cool-ts');
+  if (tv) tv.textContent = `${t} °C`;
+  if (ts) ts.textContent = thermoText(t);
+  if (final && state.circuits.cool !== want) {
+    state.circuits.cool = want; flows.cool.setCircuit(want); buildDemoLabels(); render();
+    const r = document.getElementById('cool-t'); if (r) r.focus();
+  }
+}
+document.addEventListener('input', (e) => { if (e.target.id === 'cool-t') setCoolT(+e.target.value, false); });
+document.addEventListener('change', (e) => { if (e.target.id === 'cool-t') setCoolT(+e.target.value, true); });
+
 function demoHTML(D) {
   let h = `<p class="eyebrow">Qo'shimcha · ${esc(D.kind)}</p><h2>${esc(D.name)}</h2><p>${esc(D.desc)}</p>`;
+  if (D.thermostat) {
+    h += `<div class="thermo"><label for="cool-t">Sovitish suyuqligi harorati: <b id="cool-tv">${state.coolT} °C</b></label>
+      <input type="range" id="cool-t" min="40" max="105" step="1" value="${state.coolT}">
+      <div class="thermo-scale" aria-hidden="true"><span>40</span><span>80</span><span>93</span><span>105 °C</span></div>
+      <p id="cool-ts" class="thermo-state">${thermoText(state.coolT)}</p></div>`;
+  }
   if (D.circuits) {
     h += `<div class="seg" role="group" aria-label="Suyuqlik aylanish doirasi">${Object.entries(D.circuits).map(([k, c]) =>
       `<button type="button" class="seg-btn" data-circuit="${k}" aria-pressed="${circuitOf(D.id) === k}">${esc(c.title)}</button>`).join('')}</div>`;
@@ -546,7 +574,11 @@ document.addEventListener('click', (e) => {
   if (t.dataset.cat) selectCategory(t.dataset.cat);
   else if (t.dataset.extra) { state.open = state.open === '_extra' ? null : '_extra'; render(); }
   else if (t.dataset.demo) selectDemo(t.dataset.demo);
-  else if (t.dataset.circuit && state.demo) { state.circuits[state.demo] = t.dataset.circuit; flows[state.demo].setCircuit(t.dataset.circuit); buildDemoLabels(); render(); }
+  else if (t.dataset.circuit && state.demo) {
+    state.circuits[state.demo] = t.dataset.circuit; flows[state.demo].setCircuit(t.dataset.circuit);
+    if (state.demo === 'cool') state.coolT = t.dataset.circuit === 'small' ? 65 : 95;
+    buildDemoLabels(); render();
+  }
   else if (t.dataset.part) selectPart(t.dataset.part);
   else if (t.dataset.catCrumb) selectCategory(t.dataset.catCrumb, { toggle: false });
   else if (t.dataset.act === 'home') resetView();
@@ -719,6 +751,12 @@ function frame() {
   for (const [k, f] of Object.entries(flows)) f.group.visible = state.demo === k && assembled;
   if (v8gas) v8gas.visible = GAS_DEMOS.has(state.demo) && assembled;
   if (flows[state.demo]) flows[state.demo].update(dt, drive.state.slow ? 0.08 : 0.32);
+  // termostat qisman ochiq bo'lsa, ikkala doira ham ko'rinadi
+  if (state.demo === 'cool' && assembled) {
+    const k = thermoOpen(state.coolT);
+    flows.cool.sets.small.visible = k < 1;
+    flows.cool.sets.large.visible = k > 0;
+  }
   // starter shesternyasi maxovik gardishi bilan ilashib aylanadi; sovuq havoda alangali shamlar yonadi
   const ud = interior.userData;
   if (state.demo === 'start') {

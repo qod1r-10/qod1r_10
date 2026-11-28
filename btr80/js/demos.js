@@ -84,7 +84,14 @@ export const DEMOS = [
         steps: ['Suyuqlik nasosi', "Silindrlar bloki g'ilofi", "Silindrlar kallagi g'ilofi", "Suv yig'uvchi quvurlar", 'Termostat (ochiq)', 'Yuqori shlang', 'Radiator: yuqori bakcha → o\'zak → pastki bakcha', 'Pastki shlang', 'yana suyuqlik nasosiga'],
       },
     },
-    note: "Kengaytiruvchi bakcha suyuqlik qizib kengayganda ortiqchasini qabul qiladi va tizimni to'ldirib turadi. Ventilyator dvigateldan gidromufta orqali aylanadi.",
+    thermostat: true, // panelda harorat surgichi: termostat qaysi haroratda qanday ishlashini ko'rsatadi
+    list: [
+      ['Termostat', "80 °C da ochila boshlaydi, 93 °C da to'liq ochiladi"],
+      ['Sovitish suyuqligi', "tosol yoki antifriz (etilenglikol va suv aralashmasi)"],
+      ['Antifriz 40 (M-40)', "53 % etilenglikol + 47 % suv, −40 °C gacha muzlamaydi"],
+      ['Antifriz 65 (M-65)', "66 % etilenglikol + 34 % suv, −65 °C gacha muzlamaydi"],
+    ],
+    note: "Kengaytiruvchi bakcha suyuqlik qizib kengayganda ortiqchasini qabul qiladi va tizimni to'ldirib turadi. Ventilyator dvigateldan gidromufta orqali aylanadi. Oddiy suv qishda muzlab, blok va radiatorni yorib yuborishi, issiqda esa quyqa hosil qilishi mumkin, shuning uchun tosol yoki antifriz quyiladi.",
     fig: 'radiator',
   },
   {
