@@ -231,7 +231,7 @@ const meshByName = new Map();
 for (const m of meshes) if (m.name && !meshByName.has(m.name)) meshByName.set(m.name, m);
 
 /* ---------- Holat ---------- */
-const state = { cat: null, part: null, open: null, xray: false, demo: null, only: false,
+const state = { cat: null, part: null, open: null, xray: false, demo: null, only: 0, // 0 — atrof xira, 1 — faqat tizim, 2 — faqat tizim, hammasi yaxlit
   circuits: { cool: 'large', oil: 'main', fuel: 'feed', start: 'starter' }, coolT: 95 };
 const circuitOf = (id) => state.circuits[id];
 
@@ -249,7 +249,9 @@ function applyMeshStates() {
     for (const m of meshes) {
       const id = m.userData.part;
       // "Faqat" bosilmagan bo'lsa, atrofdagi qismlar xira ko'rinib turadi
-      m.userData.state = D.show.includes(id) ? 'show' : D.xray.includes(id) ? 'xray' : (D.context || []).includes(id) ? 'context' : D.faint.includes(id) ? 'faint' : state.only ? 'hidden' : 'dim';
+      const own = D.show.includes(id) ? 'show' : D.xray.includes(id) ? 'xray' : (D.context || []).includes(id) ? 'context' : D.faint.includes(id) ? 'faint' : null;
+      // "Faqat" ikkinchi marta bosilsa, tizimning shaffof qismlari ham to'liq (yaxlit) ko'rinadi
+      m.userData.state = own ? (state.only === 2 ? 'show' : own) : state.only ? 'hidden' : 'dim';
     }
     return;
   }
@@ -330,7 +332,7 @@ function selectDemo(id) {
   state.demo = id; state.cat = null; state.part = null; state.open = '_extra';
   $('#btn-explode').title = "Faqat shu mexanizm yoki tizimning o'z qismlari ajraladi";
   $('#btn-only').hidden = false;
-  $('#btn-only').setAttribute('aria-pressed', String(state.only));
+  syncOnlyBtn();
   for (const [k, f] of Object.entries(flows)) f.group.visible = k === id;
   if (flows[id]) flows[id].setCircuit(circuitOf(id));
   if (v8gas) v8gas.visible = GAS_DEMOS.has(id);
@@ -361,7 +363,8 @@ function leaveDemo() {
   for (const f of Object.values(flows)) f.group.visible = false;
   if (v8gas) v8gas.visible = false;
   if (interior.userData.efFlames) interior.userData.efFlames.visible = false;
-  state.only = false;
+  state.only = 0;
+  syncOnlyBtn();
   $('#btn-only').hidden = true;
   $('#btn-explode').title = "BTR qismlarga ajralib havoda yoyiladi; qayta bosilsa yig'iladi";
   labelsEl.innerHTML = ''; demoLabels = [];
@@ -479,7 +482,7 @@ function demoHTML(D) {
   if (D.labels) h += `<p class="eyebrow legend-t">Modeldagi raqamlar</p><ol class="steps">${D.labels.map((l) => `<li data-n="${esc(l.n)}">${esc(l.text)}</li>`).join('')}</ol>`;
   if (D.list) h += `<dl class="specs">${D.list.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`;
   if (D.note) h += `<p class="hint">${esc(D.note)}</p>`;
-  h += `<p class="hint">"Yoyilma" shu ${D.kind === 'Tizim' ? 'tizimning' : 'mexanizmning'} o'z qismlarini ajratadi, ishlash to'xtamaydi. "Faqat" atrofdagi qismlarni yashiradi. "Sekin" harakatni 4 marta sekinlashtiradi, "Kesim" ichini ochadi.</p>`;
+  h += `<p class="hint">"Yoyilma" shu ${D.kind === 'Tizim' ? 'tizimning' : 'mexanizmning'} o'z qismlarini ajratadi, ishlash to'xtamaydi. "Faqat" atrofdagi qismlarni yashiradi, yana bosilsa tizimning shaffof qismlari ham yaxlit ko'rinadi. "Sekin" harakatni 4 marta sekinlashtiradi, "Kesim" ichini ochadi.</p>`;
   return h + figsHTML(D.fig);
 }
 
@@ -640,9 +643,22 @@ $('#btn-explode').addEventListener('click', (e) => {
     else flyTo(HOME.pos.clone(), HOME.target.clone(), 1300);
   }
 });
-$('#btn-only').addEventListener('click', (e) => {
-  state.only = !state.only;
-  e.currentTarget.setAttribute('aria-pressed', state.only);
+// "Faqat": 1-bosish — faqat tizim (ichi ko'rinishi uchun ba'zi qismlar shaffof), 2-bosish — faqat tizim, hamma qismlari yaxlit, 3-bosish — atrofdagi qismlar yana xira ko'rinadi
+const ONLY_LABEL = ['Faqat', 'Faqat', "Faqat: yaxlit"];
+const ONLY_TITLE = [
+  "Faqat shu tizim qoladi, atrofdagi qismlar yashiriladi",
+  "Yana bosing: tizimning shaffof qismlari ham yaxlit ko'rinadi",
+  "Yana bosing: atrofdagi BTR qismlari xira ko'rinadi",
+];
+function syncOnlyBtn() {
+  const b = $('#btn-only');
+  b.textContent = ONLY_LABEL[state.only];
+  b.title = ONLY_TITLE[state.only];
+  b.setAttribute('aria-pressed', String(state.only > 0));
+}
+$('#btn-only').addEventListener('click', () => {
+  state.only = (state.only + 1) % 3;
+  syncOnlyBtn();
   applyMeshStates();
 });
 $('#btn-slow').addEventListener('click', (e) => {
