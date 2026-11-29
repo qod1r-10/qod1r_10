@@ -562,7 +562,7 @@ function demoHTML(D) {
   if (D.note) h += `<p class="hint">${esc(D.note)}</p>`;
   h += posterHTML(D);
   h += `<p class="hint">"Yoyilma" shu ${D.kind === 'Tizim' ? 'tizimning' : D.kind === 'Mexanizm' ? 'mexanizmning' : 'dvigatelning'} o'z qismlarini ajratadi, ishlash to'xtamaydi. "Faqat" atrofdagi qismlarni yashiradi, yana bosilsa tizimning shaffof qismlari ham yaxlit ko'rinadi. "Sekin" harakatni 4 marta sekinlashtiradi, "Kesim" ichini ochadi.</p>`;
-  return h + (D.poster ? figsHTML('p_' + D.poster, 'Kafedra plakati') : '') + figsHTML(D.fig);
+  return h + figsHTML(D.fig);
 }
 
 /* ---------- Panel ---------- */

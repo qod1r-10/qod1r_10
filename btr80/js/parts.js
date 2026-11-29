@@ -126,12 +126,6 @@ const M71 = "Ma'ruza: «Elektr energiyasining manbalari va iste'molchilari»";
 const M82 = "Ma'ruza: «Transmissiyaning vazifasi va umumiy tuzilishi»";
 const M51 = "Ma'ruza: «Moylash tizimining umumiy tuzilishi va ishlashi»";
 export const FIGS = {
-  p_dvigatel: [['plakat_dvigatel.jpg', "Plakat: Dvigatel", "Raqamlar chap paneldagi ro'yxat bilan bir xil.", "Kafedra o'quv plakati (ZIL-130 dvigateli), muallif surati"]],
-  p_mexanizm: [['plakat_mexanizm_1.jpg', "Plakat: Dvigatel mexanizmi (1–45)", "Raqamlar chap paneldagi ro'yxat bilan bir xil.", "Kafedra o'quv plakati (ZIL-130 dvigateli), muallif surati"], ['plakat_mexanizm_2.jpg', "Plakat: Dvigatel mexanizmi (46–67)", '', "Kafedra o'quv plakati (ZIL-130 dvigateli), muallif surati"]],
-  p_moylash: [['plakat_moylash.jpg', "Plakat: Moylash tizimi", "Raqamlar chap paneldagi ro'yxat bilan bir xil.", "Kafedra o'quv plakati (ZIL-130 dvigateli), muallif surati"]],
-  p_sovutish: [['plakat_sovutish.jpg', "Plakat: Sovutish tizimi", "Raqamlar chap paneldagi ro'yxat bilan bir xil.", "Kafedra o'quv plakati (ZIL-130 dvigateli), muallif surati"]],
-  p_taminlash: [['plakat_taminlash_1.jpg', "Plakat: Yoqilg'i bilan ta'minlash tizimi (1–13)", "Raqamlar chap paneldagi ro'yxat bilan bir xil. 1–13: karbyurator va havo filtri.", "Kafedra o'quv plakati (ZIL-130 dvigateli), muallif surati"], ['plakat_taminlash_2.jpg', "Plakat: Yoqilg'i bilan ta'minlash tizimi (14–30)", '', "Kafedra o'quv plakati (ZIL-130 dvigateli), muallif surati"]],
-  p_otoldirish: [['plakat_otoldirish.jpg', "Plakat: O't oldirish tizimi", "Benzinli dvigatelning o't oldirish tizimi: taqsimlagich, g'altak, svecha. BTR-80 dizelida bulardan faqat starter bor.", "Kafedra o'quv plakati (ZIL-130 dvigateli), muallif surati"], ['plakat_otoldirish_2.jpg', "Plakat: o't oldirish g'altagi va svecha", '', "Kafedra o'quv plakati (ZIL-130 dvigateli), muallif surati"]],
   _vehicle: [
     ['btr80_umumiy.jpg', "BTR-80 zirhli transportyorining umumiy ko'rinishi", '', "Ma'ruza: «Jangovar mashinalar va avtomobillarning umumiy tuzilishi»"],
   ],
