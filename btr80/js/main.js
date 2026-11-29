@@ -87,7 +87,10 @@ try {
 }
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+// soya xaritasi har kadrda emas, faqat sahnada nimadir o'zgarganda qayta hisoblanadi (frame() ga qarang)
+renderer.shadowMap.autoUpdate = false;
+let quality = 1; // 1 — to'liq sifat; sekin qurilmada adaptQuality() pasaytiradi
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
 viewer.prepend(renderer.domElement);
@@ -115,7 +118,7 @@ scene.add(new THREE.HemisphereLight(0xffffff, 0x3a3a2a, 0.55));
 const sun = new THREE.DirectionalLight(0xffffff, 1.8);
 sun.position.set(6, 11, 5);
 sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.mapSize.set(1536, 1536);
 Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, near: 1, far: 30 });
 sun.shadow.bias = -0.0005;
 scene.add(sun);
@@ -199,7 +202,18 @@ model.add(interior);
 scene.add(model);
 const meshes = [];
 const meshesByPart = new Map();
+// Korpus ichidagi qismlar: korpus yopiq (shaffof emas) turganda ular ko'rinmaydi, shuning uchun chizilmaydi.
+// Bu kadr tezligini bir necha barobar oshiradi (1480 ta detaldan ~1000 tasi ichkarida).
+const INSIDE_PARTS = new Set(['engine', 'crank', 'valvetrain', 'gearbox', 'transfer', 'shafts', 'axles', 'fuel', 'radiator', 'oil', 'acc',
+  'starter', 'ppo', 'winch', 'waterjet', 'driver', 'commander', 'troop_seats', 'stowage', 'radio', 'battery', 'fvu', 'fire']);
+// Soyani faqat tashqi qismlar tashlaydi (ichkaridagilar soyasi korpus ostida qoladi).
+const CAST_PARTS = new Set(['hull', 'turret', 'wheels', 'side_doors', 'hatch_front', 'hatch_roof', 'trimvane', 'kpvt', 'pkt', 'sight', 'smoke', 'lights', 'vision', 'antenna']);
+const underObj = (o, root) => { for (let a = o; a; a = a.parent) if (a === root) return true; return false; };
 function registerMesh(o) {
+  const inInterior = underObj(o, interior);
+  o.userData.inside = inInterior && INSIDE_PARTS.has(o.userData.part);
+  o.userData.cast = CAST_PARTS.has(o.userData.part) && (real ? underObj(o, real) : true);
+  if (inInterior) o.receiveShadow = false;
   o.material = o.material.clone();
   o.material.envMapIntensity = 0.7;
   o.userData.baseEmissive = o.material.emissive.clone();
@@ -216,7 +230,7 @@ const drive = createDrive({ scene, real, interior, axles: real ? REAL_AXLES_X : 
 drive.extra.forEach(registerMesh);
 for (let i = meshes.length - 1; i >= 0; i--) if (meshes[i].userData.removed) { const m = meshes[i]; meshes.splice(i, 1); const l = meshesByPart.get(m.userData.part); l.splice(l.indexOf(m), 1); }
 
-const cut = createCutaway({ renderer, meshes });
+const cut = createCutaway({ renderer, meshes, root: model });
 const explode = createExplode(meshes);
 // Muallif yozuvi korpusning ikki yonida
 const signature = real ? await addSignature(real).catch((e) => { console.warn(e); return []; }) : [];
@@ -796,6 +810,9 @@ renderer.domElement.addEventListener('pointerleave', () => { tipEl.hidden = true
 function resize() {
   const w = viewer.clientWidth, h = viewer.clientHeight;
   if (!w || !h) return;
+  // tasvir piksellari soni ~2,4 mln dan oshmaydi (4K doskada ham), sekin qurilmada yana kamayadi
+  const dpr = Math.max(0.6, Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(2.4e6 / (w * h))) * quality);
+  if (Math.abs(renderer.getPixelRatio() - dpr) > 0.01) renderer.setPixelRatio(dpr);
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
@@ -807,6 +824,29 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').match
 const clock = new THREE.Clock();
 const tmpBox = new THREE.Box3();
 const tmpV = new THREE.Vector3();
+let shadowDirty = 5;
+document.addEventListener('click', () => { shadowDirty = 40; }, true);
+const hullMesh = (meshesByPart.get('hull') || [])[0];
+
+/* ---------- Sifatni qurilmaga moslash ----------
+   Katta ekranlarda (masalan, interaktiv doska) chizish o'lchami cheklanadi. Kadr tezligi past bo'lsa,
+   avval soyalar o'chiriladi, keyin tasvir aniqligi pasaytiriladi. */
+let qT = 0, qN = 0, qBad = 0;
+const qStart = performance.now() + 3000;
+function adaptQuality(dt) {
+  if (quality <= 0.55 || performance.now() < qStart) return;
+  qT += dt; qN++;
+  if (qT < 2.5) return;
+  const avg = qT / qN; qT = 0; qN = 0;
+  // ketma-ket ikki o'lchovda ham sekin bo'lsagina (vaqtinchalik tutilish emas) sifat pasaytiriladi
+  if (avg < 1 / 24) { qBad = 0; return; }
+  if (++qBad < 2) return;
+  qBad = 0;
+  if (sun.castShadow) sun.castShadow = false;
+  else quality = Math.max(0.55, quality - 0.2);
+  resize();
+}
+
 const TARGET_OP = { normal: 1, focus: 1, dim: 0.07, ghost: 0.16, hidden: 0, show: 1, xray: 0.38, context: 0.24, faint: 0.12 };
 
 function frame() {
@@ -852,9 +892,14 @@ function frame() {
   controls.update();
 
   const pulse = reduceMotion ? 0.45 : 0.38 + 0.22 * Math.sin(t * 3.4);
+  // korpus yopiq va hech narsa tanlanmagan bo'lsa, ichki qismlar chizilmaydi
+  const enclosed = !state.demo && !state.part && !state.cat && !drive.state.flow && !state.xray && !cut.state.on
+    && explode.state.p === 0 && (!hullMesh || hullMesh.userData.op >= 0.999);
+  let changed = false;
   for (const m of meshes) {
     const u = m.userData, mt = m.material;
     const target = TARGET_OP[u.state];
+    if (u.op !== target) changed = true;
     u.op += (target - u.op) * fade;
     if (Math.abs(target - u.op) < 0.002) u.op = target;
     mt.opacity = u.op;
@@ -863,8 +908,8 @@ function frame() {
     mt.depthWrite = u.op > 0.5;
     if (u.state === 'focus') mt.emissive.copy(HL).multiplyScalar(pulse);
     else mt.emissive.copy(u.baseEmissive);
-    m.castShadow = u.op > 0.5;
-    m.visible = u.op > 0.003;
+    m.castShadow = u.cast && u.op > 0.5;
+    m.visible = u.op > 0.003 && !(enclosed && u.inside);
     m.renderOrder = u.state === 'focus' ? 2 : 0;
   }
 
@@ -884,6 +929,13 @@ function frame() {
   } else tagEl.hidden = true;
 
   syncSignature(signature);
+  // soya faqat nimadir o'zgarganda yangilanadi: yurish, yoyilma, kesim, xiralashish yoki tugma bosilgandan keyin
+  const exP = explode.state.p;
+  if (shadowDirty > 0 || changed || drive.state.on || (exP > 0 && exP < 1) || cut.state.moving) {
+    renderer.shadowMap.needsUpdate = true;
+    if (shadowDirty > 0) shadowDirty--;
+  }
+  adaptQuality(dt);
   renderer.render(scene, camera);
   updateDemoLabels();
   updateDemoLive(dt);

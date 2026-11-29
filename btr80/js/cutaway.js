@@ -10,9 +10,10 @@ const START = 1.7;
 // Kesim qalinligi, metr: zirh listlari uchun ko'rinadigan bo'lishi uchun biroz kattalashtirilgan
 const THICK_ARMOR = 0.03, THICK_PART = 0.012;
 
+const ROT = [0, 1, 2, 4, 5, 6, 8, 9, 10];
 const INTERIOR = 0xb9beb5; // BTR ichki devorlarining och kulrang bo'yog'i
 
-export function createCutaway({ renderer, meshes }) {
+export function createCutaway({ renderer, meshes, root = null }) {
   renderer.localClippingEnabled = true;
   const plane = new THREE.Plane(new THREE.Vector3(-1, 0, 0), START);
   const sectionMat = new THREE.MeshStandardMaterial({
@@ -43,7 +44,11 @@ export function createCutaway({ renderer, meshes }) {
     m.add(s);
     return { m, c, s, thick: armor ? THICK_ARMOR : THICK_PART, key: null };
   });
-  const S = { on: false, k: START };
+  const S = { on: false, k: START, moving: false };
+  // tekislik mashinaning o'z koordinatalarida beriladi: mashina yursa ham burilsa ham kesim u bilan birga qoladi
+  const localPlane = new THREE.Plane(new THREE.Vector3(-1, 0, 0), START);
+  const rootInv = new THREE.Matrix4(), rel = new THREE.Matrix4();
+
 
   function set(on) {
     S.on = on;
@@ -51,27 +56,38 @@ export function createCutaway({ renderer, meshes }) {
       it.m.material.clippingPlanes = on ? [plane] : null;
       it.m.material.clipShadows = on;
       it.m.material.needsUpdate = true;
-      it.c.visible = on;
+      it.c.visible = false;
       it.s.visible = false;
-      it.key = null;
+      it.key = null; it.hit = false;
     }
     if (on) S.k = START;
   }
 
   function update(dt, reduceMotion) {
+    S.moving = false;
     if (!S.on) return;
-    S.k = reduceMotion ? OPEN : S.k + (OPEN - S.k) * Math.min(1, dt * 2.2);
-    if (Math.abs(S.k - OPEN) < 1e-4) S.k = OPEN;
-    plane.constant = S.k;
+    const prev = S.k;
+    S.k = reduceMotion ? OPEN : S.k + (OPEN - S.k) * Math.min(1, dt * 3);
+    if (Math.abs(S.k - OPEN) < 2e-3) S.k = OPEN;
+    S.moving = S.k !== prev;
+    localPlane.constant = S.k;
+    plane.copy(localPlane);
+    if (root) { root.updateMatrixWorld(); plane.applyMatrix4(root.matrixWorld); rootInv.copy(root.matrixWorld).invert(); }
+    // tekislik siljiyotganda kesim chizig'i hisoblanmaydi (bu og'ir ish), u to'xtagach bir marta hisoblanadi
     for (const it of items) {
       const shown = it.m.visible && it.m.material.opacity >= 0.999;
-      it.c.visible = shown;
-      it.s.visible = shown;
-      if (!shown) continue;
-      // tekislik yoki detal joyi o'zgargandagina kesim qayta hisoblanadi
-      const e = it.m.matrixWorld.elements;
-      const key = S.k.toFixed(4) + ',' + e[12].toFixed(4) + ',' + e[13].toFixed(4) + ',' + e[14].toFixed(4) + ',' + e[0].toFixed(4) + ',' + e[2].toFixed(4);
-      if (key !== it.key) { it.key = key; buildSection(it); }
+      if (!shown) { it.c.visible = false; it.s.visible = false; continue; }
+      if (S.moving) { it.c.visible = true; it.s.visible = false; continue; }
+      // kalit: tekislik holati, detalning mashinaga nisbatan burilishi va tekislikka tik siljishi.
+      // Tekislik tik (x = const), shuning uchun korpusning yuqori-pastga tebranishi kesimni o'zgartirmaydi.
+      rel.multiplyMatrices(rootInv, it.m.matrixWorld);
+      const e = rel.elements;
+      let key = S.k.toFixed(3) + ',' + e[12].toFixed(3);
+      for (const i of ROT) key += ',' + e[i].toFixed(3);
+      if (key !== it.key) { it.key = key; it.hit = buildSection(it); }
+      // kesilmagan detalning ichki yuzasi ko'rinmaydi — uni chizishga hojat yo'q
+      it.c.visible = !!it.hit;
+      it.s.visible = !!it.hit;
     }
   }
 
@@ -131,6 +147,7 @@ export function createCutaway({ renderer, meshes }) {
     for (let i = 0; i < nn.length; i += 3) { nn[i] = -N.x; nn[i + 1] = -N.y; nn[i + 2] = -N.z; }
     g.setAttribute('normal', new THREE.BufferAttribute(nn, 3));
     g.computeBoundingSphere();
+    return out.length > 0;
   }
 
   return { state: S, set, update };
