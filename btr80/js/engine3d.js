@@ -150,9 +150,26 @@ export function buildV8(asset, kamaz) {
     m.quaternion.setFromUnitVectors(unitY, new THREE.Vector3(d.x, d.y, 0));
     m.renderOrder = 7; m.raycast = () => {}; m.userData.noReg = true;
     gas.add(m);
-    gasCols.push({ m, c, i, d, top, z: (zMin + zMax) / 2 });
+    gasCols.push({ m, c, i, d, top, r, z: (zMin + zMax) / 2 });
   });
   const SMAX = R + L, CLEAR = 0.9;
+  // Porshen halqalari (plakat "Dvigatel mexanizmi": 12, 13 — kompression, 9–11 — moy sidiruvchi halqa).
+  // Porshenning bolasi sifatida qo'shiladi, shuning uchun u bilan birga harakatlanadi.
+  const ringC = new THREE.MeshStandardMaterial({ color: 0x3f4448, metalness: 0.85, roughness: 0.35 });
+  const ringO = new THREE.MeshStandardMaterial({ color: 0x9c7a3c, metalness: 0.8, roughness: 0.35 });
+  const zAxis = new THREE.Vector3(0, 0, 1);
+  for (const g of gasCols) {
+    const p = g.c.piston;
+    const pr = g.r / 0.94 * 1.01, maxP = g.top + g.c.s0;
+    const q = new THREE.Quaternion().setFromUnitVectors(zAxis, new THREE.Vector3(g.d.x, g.d.y, 0));
+    [['pring_c1_', 0.007, ringC], ['pring_c2_', 0.015, ringC], ['pring_o_', 0.024, ringO]].forEach(([nm, off, mat]) => {
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(pr, 0.0028 / K, 6, 28), mat);
+      ring.quaternion.copy(q);
+      ring.position.set(cAx.x + g.d.x * (maxP - off / K), cAx.y + g.d.y * (maxP - off / K), g.z);
+      ring.name = nm + g.i; ring.userData.part = 'crank'; ring.castShadow = true;
+      p.add(ring);
+    });
+  }
   // Forsunkalar (ta'minlash tizimi): har bir silindr kallagida, silindr o'qi bo'ylab; uchidan yoqilg'i purkaladi
   inner.updateMatrix();
   const injectors = [];

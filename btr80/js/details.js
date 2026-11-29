@@ -412,6 +412,98 @@ export function buildCooling() {
   return g;
 }
 
+/* ---------- Dvigatel yuritmalari va jihozlari (kafedra plakati "Dvigatel" bo'yicha) ----------
+   Tirsakli val shkivi tasmalar orqali suyuqlik nasosi, generator va rul gidrokuchaytirgichi nasosini aylantiradi.
+   Ichki koordinatalar: x — old tomon (dvigatel "old" yuzi orqaga, radiator tomonga qaragan), y — yuqori, z — yon. */
+export function buildAccessories() {
+  const g = new THREE.Group();
+  const unit = (name) => { const u = new THREE.Group(); u.name = name; u.userData.unit = true; g.add(u); return u; };
+  const metal = (c, o = {}) => M(c, { metalness: 0.6, roughness: 0.4, ...o });
+  const cylX = (r, len, m, seg = 24) => { const c = cyl(r, r, len, m, seg); c.rotation.z = Math.PI / 2; return c; };
+  const tube = (pts, r, m, seg = 40) => new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))), seg, r, 8), m);
+  const pulleyM = metal(0x5d6266), beltM = M(0x161616, { metalness: 0.05, roughness: 0.9 });
+  const XP = -3.58; // tasmalar tekisligi
+  // 5 — tirsakli val shkivi (ikki ariqli)
+  const cp = unit('u_cpulley');
+  const cpul = cylX(0.1, 0.07, pulleyM, 36); cpul.position.set(XP - 0.015, 0.78, 0); cp.add(cpul);
+  for (const dx of [-0.032, 0.002]) { const gr = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.006, 6, 36), metal(0x3c4044)); gr.rotation.y = Math.PI / 2; gr.position.set(XP + dx, 0.78, 0); cp.add(gr); }
+  const hub = cylX(0.03, 0.14, metal(STEEL)); hub.position.set(-3.49, 0.78, 0); cp.add(hub);
+  // suyuqlik nasosi shkivi (nasos vali tasmalar tekisligigacha uzaytirilgan)
+  const pp = unit('u_ppulley');
+  const ppul = cylX(0.06, 0.03, pulleyM, 28); ppul.position.set(XP, 0.98, 0); pp.add(ppul);
+  const psh = cylX(0.015, 0.2, metal(STEEL)); psh.position.set(-3.49, 0.98, 0); pp.add(psh);
+  // 10 — generator va uning shkivi
+  const gen = unit('u_gen');
+  const gb = cylX(0.085, 0.2, metal(0x8b9095), 28); gb.position.set(-3.48, 0.95, -0.32); gen.add(gb);
+  for (const dx of [-0.06, 0, 0.06]) { const rib = new THREE.Mesh(new THREE.TorusGeometry(0.086, 0.005, 6, 28), metal(0x6c7176)); rib.rotation.y = Math.PI / 2; rib.position.set(-3.48 + dx, 0.95, -0.32); gen.add(rib); }
+  const gp = cylX(0.05, 0.03, pulleyM); gp.position.set(XP, 0.95, -0.32); gen.add(gp);
+  const gfan = cylX(0.07, 0.015, metal(0x44484c)); gfan.position.set(XP + 0.035, 0.95, -0.32); gen.add(gfan);
+  const gbr = box(0.12, 0.05, 0.06, metal(0x50565b)); gbr.position.set(-3.42, 0.84, -0.24); gen.add(gbr);
+  // 8 — rul gidrokuchaytirgichi nasosi, 11 — uning bachogi
+  const ps = unit('u_pspump');
+  const pb = cylX(0.06, 0.15, metal(0x6f757a)); pb.position.set(-3.47, 0.7, 0.3); ps.add(pb);
+  const pspul = cylX(0.05, 0.03, pulleyM); pspul.position.set(XP - 0.03, 0.7, 0.3); ps.add(pspul);
+  const res = unit('u_psres');
+  const rb = cyl(0.05, 0.05, 0.12, metal(0x9aa0a6), 20); rb.position.set(-3.32, 1.1, 0.43); res.add(rb);
+  const rc = cyl(0.03, 0.03, 0.025, M(DARK), 16); rc.position.set(-3.32, 1.172, 0.43); res.add(rc);
+  res.add(tube([[-3.32, 1.04, 0.43], [-3.38, 0.86, 0.38], [-3.44, 0.75, 0.32]], 0.011, M(0x1c1d1c)));
+  // 6 va 4 — tasmalar: shkivlarni o'rab o'tadi (aylana nuqtalarining qavariq qobig'i)
+  function beltAround(x, circles, r = 0.008) {
+    const pts = [];
+    for (const [y, z, rr] of circles) for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI * 2; pts.push([z + Math.cos(a) * (rr + r), y + Math.sin(a) * (rr + r)]); }
+    pts.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+    const lo = [], up = [];
+    for (const p of pts) { while (lo.length >= 2 && cross(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
+    for (let i = pts.length - 1; i >= 0; i--) { const p = pts[i]; while (up.length >= 2 && cross(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); }
+    const hull = lo.slice(0, -1).concat(up.slice(0, -1));
+    const curve = new THREE.CatmullRomCurve3(hull.map(([z, y]) => new THREE.Vector3(x, y, z)), true);
+    const m = new THREE.Mesh(new THREE.TubeGeometry(curve, 200, r, 6, true), beltM);
+    m.scale.set(1, 1, 1);
+    return m;
+  }
+  const b1 = unit('u_belt1'); b1.add(beltAround(XP, [[0.78, 0, 0.1], [0.98, 0, 0.06], [0.95, -0.32, 0.05]]));
+  const b2 = unit('u_belt2'); b2.add(beltAround(XP - 0.03, [[0.78, 0, 0.1], [0.7, 0.3, 0.05]]));
+  // 16 — kompressor (KamAZ-740 da maxovik karteri ustida, shesternya orqali aylanadi)
+  const co = unit('u_comp');
+  const cb = box(0.2, 0.13, 0.13, metal(0x5f656a)); cb.position.set(-2.2, 1.3, -0.2); co.add(cb);
+  const ch = box(0.12, 0.05, 0.15, metal(0x777d82)); ch.position.set(-2.2, 1.39, -0.2); co.add(ch);
+  for (let i = 0; i < 4; i++) { const fin = box(0.13, 0.006, 0.16, metal(0x8a9095)); fin.position.set(-2.2, 1.42 + i * 0.014, -0.2); co.add(fin); }
+  const cg = cylX(0.055, 0.05, metal(0x4a4f54)); cg.position.set(-2.325, 1.28, -0.2); co.add(cg);
+  co.add(tube([[-2.2, 1.37, -0.12], [-2.1, 1.45, 0.0], [-2.0, 1.5, 0.1]], 0.012, metal(0x9aa0a6))); // havo chiqish quvuri
+  // 18 — filtrli moy quyish bo'g'zi
+  const of = unit('u_oilfill');
+  const ofp = cyl(0.025, 0.025, 0.24, metal(0x6f757a)); ofp.position.set(-2.4, 1.36, -0.38); of.add(ofp);
+  const ofc = cyl(0.042, 0.042, 0.035, M(DARK)); ofc.position.set(-2.4, 1.495, -0.38); of.add(ofc);
+  // 31 — moy satxi ko'rsatgichi va uning quvuri
+  const ds = unit('u_dipstick');
+  ds.add(tube([[-2.36, 0.6, 0.4], [-2.36, 0.95, 0.43], [-2.36, 1.3, 0.44]], 0.008, metal(0xa9aeb3)));
+  const dh = new THREE.Mesh(new THREE.TorusGeometry(0.02, 0.005, 6, 16), M(0xc0392b)); dh.position.set(-2.36, 1.33, 0.44); ds.add(dh);
+  // 32 — chiqarish kollektorlari (har bir silindr qatorining tashqi tomonida)
+  const ex = unit('u_exhaust');
+  const exM = metal(0x7a5a45, { metalness: 0.5, roughness: 0.6 });
+  for (const s of [-1, 1]) {
+    ex.add(tube([[-2.5, 1.2, 0.52 * s], [-2.9, 1.2, 0.52 * s], [-3.2, 1.2, 0.52 * s], [-3.3, 1.08, 0.54 * s], [-3.32, 0.82, 0.56 * s]], 0.03, exM, 50));
+    for (const x of [-2.6, -2.78, -2.96, -3.14]) ex.add(tube([[x, 1.2, 0.52 * s], [x, 1.19, 0.47 * s], [x, 1.18, 0.44 * s]], 0.02, exM, 6));
+  }
+  // 19 — havo filtri va havo yuborish quvuri
+  const af = unit('u_airf');
+  const afb = cyl(0.14, 0.14, 0.15, metal(0x6b7a5a, { metalness: 0.3, roughness: 0.6 }), 32); afb.position.set(-2.95, 1.72, 0); af.add(afb);
+  const afl = cyl(0.146, 0.146, 0.02, metal(0x55613f), 32); afl.position.set(-2.95, 1.805, 0); af.add(afl);
+  const afn = cyl(0.02, 0.02, 0.03, M(DARK), 10); afn.position.set(-2.95, 1.825, 0); af.add(afn);
+  af.add(tube([[-2.95, 1.645, 0], [-2.95, 1.57, 0], [-2.95, 1.5, 0]], 0.045, metal(0x4a4f54), 10));
+  // 17, 33, 34, 51, 52 — ishga tushirishdan oldingi isitgich: qozon, quyish varonkasi, yoqilg'i bachogi, quvurlar
+  const ht = unit('u_heater');
+  const hb = cylX(0.065, 0.3, metal(0x5e6b4a, { metalness: 0.35 })); hb.position.set(-2.32, 0.72, -0.64); ht.add(hb);
+  const hcap = cylX(0.07, 0.03, M(DARK)); hcap.position.set(-2.16, 0.72, -0.64); ht.add(hcap);
+  const fun = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.012, 0.06, 18, 1, true), metal(0x9aa0a6, { side: THREE.DoubleSide })); fun.position.set(-2.42, 1.08, -0.64); ht.add(fun);
+  ht.add(tube([[-2.42, 1.05, -0.64], [-2.42, 0.9, -0.64], [-2.4, 0.78, -0.64]], 0.009, metal(0x9aa0a6), 8));
+  const htank = box(0.1, 0.12, 0.08, metal(0x8b9095)); htank.position.set(-2.12, 0.95, -0.68); ht.add(htank);
+  ht.add(tube([[-2.12, 0.89, -0.68], [-2.14, 0.8, -0.66], [-2.17, 0.74, -0.64]], 0.006, M(0x1c1d1c), 8));
+  ht.add(tube([[-2.47, 0.72, -0.64], [-2.6, 0.7, -0.55], [-2.7, 0.72, -0.46]], 0.016, M(0x1c1d1c), 12));
+  return g;
+}
+
 /* ---------- Moylash tizimi (ma'ruza 5/1 sxemasi bo'yicha) ----------
    Ichki koordinatalar: x — old tomon, y — yuqori, z — chap/o'ng. Dvigatel x −3.5…−2.1 oralig'ida,
    tirsakli val o'qi y ≈ 0.79 da. Har bir agregat — alohida bo'lak (namoyish yoyilmasi uchun). */

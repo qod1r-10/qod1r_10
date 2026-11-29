@@ -358,6 +358,24 @@ button { font: inherit; color: inherit; }
 .thermo-scale span:nth-child(3) { left: 81.5%; }
 .thermo-scale span:nth-child(4) { right: 0; transform: none; }
 .thermo-state { margin: 2px 0 0; font-size: 13px; }
+/* Plakat ro'yxati (chap panelda) */
+.poster { margin: 10px 0 4px; border: 1px solid var(--line); border-radius: 7px; }
+.poster > summary { cursor: pointer; padding: 7px 10px; font: 600 15px/1.25 var(--font-display); letter-spacing: 0.02em; }
+.pl-legend { margin: 0 10px 6px !important; font-size: 11.5px; color: var(--muted); line-height: 1.4; }
+.plist { list-style: none; margin: 0; padding: 0 4px 6px; display: grid; gap: 1px; }
+.pl-item { width: 100%; display: flex; gap: 7px; align-items: baseline; text-align: left; padding: 3px 6px; border: 0; border-radius: 5px; background: none; font-size: 12.5px; line-height: 1.35; color: var(--fg); }
+button.pl-item { cursor: pointer; }
+button.pl-item:hover { background: var(--accent-soft); }
+.pl-item b { flex: none; min-width: 22px; text-align: center; padding: 1px 3px; border-radius: 99px; font: 700 10.5px/1.5 var(--font-mono); background: var(--hl); color: #1b1405; }
+.pl-none .pl-item { color: var(--muted); }
+.pl-none .pl-item b { background: none; color: var(--muted); border: 1px solid var(--line); }
+.pl-b button.pl-item b { background: #cfd5c0; }
+.pl-item.is-on { background: var(--hl); color: #1b1405; }
+.pl-item.is-on b { background: #1b1405; color: var(--hl); }
+.pl-t { min-width: 0; }
+.pl-tag { display: inline-block; margin-left: 6px; padding: 0 5px; border-radius: 3px; font: 600 9.5px/1.6 var(--font-mono); letter-spacing: 0.04em; text-transform: uppercase; background: #6b3a2a; color: #f6dccf; vertical-align: 1px; }
+.pl-note { display: block; font-size: 11px; color: var(--muted); }
+.pl-item.is-on .pl-note { color: #3a2a10; }
 .cat-extra { margin-top: 6px; border-top: 1px dashed var(--line); padding-top: 6px; }
 
 /* O'ng panel */

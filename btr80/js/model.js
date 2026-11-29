@@ -3,7 +3,7 @@
 // Har bir mesh'ga userData.part beriladi — u parts.js dagi qism id'si bilan bir xil.
 import * as THREE from 'three';
 import { buildEngine, buildGearbox, buildTransfer, buildDiff } from './mech.js';
-import { buildDashboard, buildRadio, buildFVU, buildWaterjet, buildCooling, buildSteeringWheel, buildCommanderKit, buildWinch, buildFireSuppression, buildRadiator, buildLubrication, buildStarter } from './details.js';
+import { buildDashboard, buildRadio, buildFVU, buildWaterjet, buildCooling, buildSteeringWheel, buildCommanderKit, buildWinch, buildFireSuppression, buildRadiator, buildLubrication, buildStarter, buildAccessories } from './details.js';
 import { driveshaftBetween, batteryModel, steerModel, seatModel, tankModel, extModel, gaugeSet } from './assets.js';
 
 const C = {
@@ -345,6 +345,8 @@ export function buildBTR80({ exterior = true, v8 = null, assets = {} } = {}) {
     add('fuel', fs);
   }
 
+  // Dvigatel yuritmalari va jihozlari (kafedra plakati "Dvigatel"): shkivlar, tasmalar, generator, kompressor va boshqalar
+  add('acc', buildAccessories());
   // Moylash tizimi (ma'ruza 5/1): moy nasosi, filtrlar, issiqlik almashtirgich, quvurlar
   add('oil', buildLubrication());
   // Ishga tushirish: starter, kuch kabeli, elektrofakel (alangali shamlar)
