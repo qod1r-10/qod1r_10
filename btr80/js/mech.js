@@ -180,8 +180,9 @@ export function buildGearbox(A = {}) {
   const bell = new THREE.Mesh(new THREE.CylinderGeometry(0.29, 0.25, 0.26, 32), castM(COL.cast)); bell.rotation.z = Math.PI / 2; bell.position.x = -0.14; root.add(casing(bell));
   const box = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.44, 0.36), castM(COL.cast)); box.position.x = 0.27; root.add(casing(box));
   const top = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.05, 0.22), castM(COL.red)); top.position.set(0.27, 0.245, 0); root.add(casing(top));
-  const lever = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.3, 8), mat(COL.castDark)); lever.position.set(0.3, 0.4, 0); root.add(lever);
-  const knob = new THREE.Mesh(new THREE.SphereGeometry(0.03, 12, 8), mat(0x222222, { metalness: 0.1, roughness: 0.6 })); knob.position.set(0.3, 0.55, 0); root.add(knob);
+  // uzatmalarni ulash mexanizmi: qisqa richag; uni haydovchi o'rnidagi dastak tortqi orqali buradi (model.js)
+  const arm = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.1, 0.03), mat(COL.castDark)); arm.position.set(0.27, 0.31, -0.05); arm.rotation.x = 0.4; root.add(arm);
+  const pivotB = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.05, 14), mat(COL.castDark)); pivotB.position.set(0.27, 0.27, 0); root.add(pivotB);
 
   // ilashish muftasi: yetaklanuvchi disk va bosim diski
   const clutch = new THREE.Group(); clutch.position.x = -0.16; root.add(clutch);

@@ -173,7 +173,11 @@ export function dshkModel(scene, s = 1.0) {
     const local = g.worldToLocal(c.clone());
     if (local.y > 0.18 || (sz.y < 0.15 && sz.z > 0.8 && local.y > 0.1)) drop.push(o);
   });
-  drop.forEach((o) => o.parent.remove(o));
+  // modelning o'z patron qutisi va lentasi (o'ng tomonda) hamda orqa dastalari minora devoridan chiqib qoladi —
+  // minora ichidagi KPVT patron qutisi (weapons.js) yetarli
+  const OUT = new Set(['Object_8', 'Object_10', 'Object_17', 'Object_22']);
+  g.traverse((o) => { if (o.isMesh && OUT.has(o.name)) drop.push(o); });
+  drop.forEach((o) => o.parent && o.parent.remove(o));
   return paint(g, null, 'kpvt');
 }
 

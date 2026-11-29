@@ -537,7 +537,15 @@ export function buildLubrication() {
   g.add(tube([[-2.55, 0.62, -0.06], [-2.55, 0.7, -0.4], [-2.55, 0.88, -0.52]]));
   g.add(tube([[-2.7, 0.6, -0.06], [-2.95, 0.66, -0.35], [-3.1, 0.935, -0.47]]));
   g.add(tube([[-3.1, 1.0, -0.4], [-3.1, 0.88, -0.36], [-3.1, 0.85, -0.32]], 0.012));
-  g.add(tube([[-2.98, 0.9, -0.38], [-3.0, 0.75, -0.42], [-3.04, 0.66, -0.44]], 0.012));
+  // moy radiatoridan qaytgan moy issiqlik almashtirgichga (radiator shlangining davomi)
+  g.add(tube([[-3.0, 1.3, -0.35], [-2.96, 1.05, -0.33], [-2.98, 0.8, -0.4], [-3.08, 0.68, -0.44]], 0.014));
+  // to'liq oqimli filtrdan bosh moy magistraliga (blokka)
+  g.add(tube([[-2.5, 1.1, -0.47], [-2.47, 1.05, -0.38], [-2.45, 0.98, -0.3]], 0.013));
+  // bosh magistraldan: kompressorga moy uzatish quvuri va undan to'kish quvuri; YuBYoN ga moy; gidromuftaga moy
+  g.add(tube([[-2.4, 0.95, -0.28], [-2.32, 1.1, -0.3], [-2.24, 1.24, -0.26]], 0.009));
+  g.add(tube([[-2.18, 1.235, -0.16], [-2.16, 1.05, -0.12], [-2.12, 0.9, -0.1]], 0.011));
+  g.add(tube([[-2.45, 1.12, 0.06], [-2.5, 1.26, 0.06], [-2.55, 1.29, 0.06]], 0.008));
+  g.add(tube([[-3.3, 0.95, 0.12], [-3.36, 1.15, 0.08], [-3.34, 1.34, 0.03]], 0.01));
   g.add(tube([[-2.74, 0.64, -0.44], [-2.7, 0.56, -0.25], [-2.75, 0.53, -0.04]]));
   return g;
 }
@@ -561,7 +569,7 @@ export function buildStarter() {
   gear.rotation.z = Math.PI / 2; pin.add(gear);
   // akkumulyatordan starterga kuch kabeli
   const cableM = M(0x161616, { metalness: 0.1, roughness: 0.85 });
-  const cable = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[1.55, 0.95, -0.62], [1.3, 0.62, -0.5], [0.5, 0.5, 0.05], [-1.3, 0.5, 0.55], [-2.3, 0.56, 0.45], [-2.62, 0.74, 0.34]].map((p) => new THREE.Vector3(...p))), 80, 0.012, 6), cableM);
+  const cable = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[-2.1, 1.33, -0.92], [-2.0, 1.0, -0.88], [-2.0, 0.6, -0.6], [-2.15, 0.5, 0.0], [-2.35, 0.55, 0.35], [-2.62, 0.74, 0.34]].map((p) => new THREE.Vector3(...p))), 80, 0.012, 6), cableM);
   cable.name = 'u_cable'; g.add(cable);
   // elektrofakel: elektromagnitli klapan va ikki alangali sham (har bir silindr qatorining kiritish kollektorida)
   const ef = unit('u_efakel');

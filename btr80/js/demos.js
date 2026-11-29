@@ -119,15 +119,15 @@ export const DEMOS = [
     from: 'oil',
     kind: 'Tizim',
     name: 'Moylash tizimi',
-    show: ['oil'], xray: [], context: ['engine'], faint: ['crank', 'valvetrain'],
+    show: ['oil'], xray: [], context: ['engine', 'acc'], faint: ['crank', 'valvetrain'],
     view: [0.15, 0.55, -1],
     swatches: [['#e0782a', 'issiq moy'], ['#f7d66a', 'sovigan, tozalangan moy'], ['#9a5f2a', 'karterga qaytayotgan moy']],
     desc: "Ishqalanuvchi detallarga moy uzatib, ularning yeyilishini kamaytiradi, sovitadi va tozalaydi. KamAZ-7403 da moylash kombinatsiyalangan: asosiy podshipniklar bosim bilan, silindr devorlari va boshqa detallar sachratib moylanadi.",
     circuits: {
       main: {
         title: 'Bosim bilan moylash',
-        when: "Moy nasosining moylash seksiyasi moyni poddondan so'rib, to'liq oqimli filtr orqali bosh moy magistraliga haydaydi. Magistraldan moy podshipniklar va koromislolarga boradi, so'ng karterga oqib tushadi.",
-        steps: ['Moy poddoni (karter)', 'Moy qabul qilgich va moy nasosi', "To'liq oqimli moy filtri", 'Bosh moy magistrali', "Tirsakli val o'zak va shatun podshipniklari", 'Taqsimlash vali podshipniklari', 'Koromislo vtulkalari, shtanga va turtkichlar', 'Ventilyator gidromuftasi', 'moy karterga oqib tushadi'],
+        when: "Moy nasosining moylash seksiyasi moyni poddondan so'rib, to'liq oqimli filtr orqali bosh moy magistraliga haydaydi. Magistraldan moy tirsakli val va taqsimlash vali podshipniklariga, koromislolarga, ventilyator gidromuftasiga, kompressor va YuBYoN podshipniklariga boradi, so'ng karterga oqib tushadi.",
+        steps: ['Moy poddoni (karter)', 'Moy qabul qilgich va moy nasosi', "To'liq oqimli moy filtri", 'Bosh moy magistrali', "Tirsakli val o'zak va shatun podshipniklari", 'Taqsimlash vali podshipniklari', 'Koromislo vtulkalari, shtanga va turtkichlar', 'Ventilyator gidromuftasi', 'Kompressor va YuBYoN podshipniklari', 'moy karterga oqib tushadi'],
       },
       rad: {
         title: 'Sovitish va tozalash',
@@ -183,7 +183,7 @@ export const DEMOS = [
     name: "O't oldirish (ishga tushirish) tizimi",
     show: ['starter'], xray: ['battery', 'crank'], context: ['engine'], faint: [],
     view: [0.1, 0.5, 1],
-    focus: [[-3.4, 0.45, -0.5], [-1.9, 1.6, 0.6]], // kamera dvigatel atrofiga qaratiladi (akkumulyator oldinda, kabel bo'ylab)
+    focus: [[-3.4, 0.45, -1.1], [-1.6, 1.6, 0.6]], // kamera dvigatel atrofiga qaratiladi (akkumulyator oldinda, kabel bo'ylab)
     swatches: [['#ffe14d', 'elektr toki'], ['#ffd24a', 'yoqilg\'i']],
     live: 'strokes',
     desc: "KamAZ-7403 dizel dvigatelida uchqun (svecha) yo'q: siqish taktining oxirida havo 500–700 °C gacha qiziydi va forsunka purkagan yoqilg'i unda o'z-o'zidan alangalanadi. Dvigatelni o't oldirish uchun uni starter bilan aylantirish kerak; sovuq havoda elektrofakel havoni oldindan qizdiradi.",

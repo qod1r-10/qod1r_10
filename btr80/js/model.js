@@ -262,6 +262,15 @@ export function buildBTR80({ exterior = true, v8 = null, assets = {} } = {}) {
   const engine = buildEngine(v8, assets.kamaz);
   addMech(engine, ENG);
   addMech(buildGearbox(assets), [GBX, 0.88, 0]);
+  // Uzatmalarni ulash tortqisi: haydovchi o'rnidagi dastakdan pol bo'ylab orqadagi uzatmalar qutisigacha
+  {
+    const rodM = mat(0x8a9096, { metalness: 0.7, roughness: 0.35 });
+    const gx = GBX + 0.27;
+    const pts = [[2.72, 0.52, -0.11], [2.55, 0.66, -0.3], [0.3, 0.68, -0.3], [gx + 0.35, 0.68, -0.3], [gx + 0.1, 0.95, -0.15], [gx, 1.16, -0.05]];
+    const rod = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))), 120, 0.009, 6), rodM);
+    add('gearbox', rod);
+    for (const x of [1.6, 0.3, -1.0]) { const br = box(0.03, 0.12, 0.04, C.darkSteel); br.position.set(x, 0.62, -0.3); add('gearbox', br); }
+  }
   addMech(buildTransfer(assets), [-0.05, 0.78, 0]);
 
   const shaft = (a, b, r) => (assets.driveshaft ? add('shafts', driveshaftBetween(assets.driveshaft, a, b, r * 1.9, assets.ujoint)) : add('shafts', cylBetween(a, b, r, C.shaft, 10)));
@@ -281,7 +290,7 @@ export function buildBTR80({ exterior = true, v8 = null, assets = {} } = {}) {
       const neck = cyl(0.05, 0.05, 0.08, C.darkSteel, 14); neck.position.set(0.1, 0.49, 0); t.add(neck);
       const capT = cyl(0.065, 0.065, 0.03, C.darkSteel, 14); capT.position.set(0.1, 0.54, 0); t.add(capT);
       const strap = box(0.03, 0.92, 0.36, C.darkSteel); strap.position.x = -0.12; t.add(strap); const strap2 = strap.clone(); strap2.position.x = 0.12; t.add(strap2);
-      t.position.set(-1.8, 1.3, s * 0.78); t.name = s < 0 ? 'u_tank_l' : 'u_tank_r'; t.userData.unit = true; add('fuel', t); continue; }
+      t.position.set(-2.9, 1.3, s * 0.8); t.name = s < 0 ? 'u_tank_l' : 'u_tank_r'; t.userData.unit = true; add('fuel', t); continue; }
     const tank = box(0.36, 0.95, 0.5, C.tank);
     tank.position.set(-1.8, 1.32, s * 0.72);
     add('fuel', tank);
@@ -306,8 +315,7 @@ export function buildBTR80({ exterior = true, v8 = null, assets = {} } = {}) {
     const knob = cyl(0.02, 0.02, 0.06, 0x141414, 10); knob.position.set(-2.2, 1.09, -0.12); uPrime.add(knob);
     const tnvd = box(0.36, 0.14, 0.14, 0x6f7377); tnvd.position.set(-2.62, 1.36, 0); uTnvd.add(tnvd);               // YuBYoN
     for (let k = 0; k < 8; k++) { const o = cyl(0.008, 0.008, 0.06, C.steel, 6); o.position.set(-2.76 + k * 0.04, 1.45, 0); uTnvd.add(o); }
-    fs.add(pipe([[-1.8, 0.86, -0.62], [-1.7, 0.85, -0.3], [-1.62, 0.92, -0.04]]));
-    fs.add(pipe([[-1.8, 0.86, 0.62], [-1.7, 0.85, 0.3], [-1.62, 0.92, 0.04]]));
+    for (const s of [-1, 1]) fs.add(pipe([[-2.9, 0.86, 0.64 * s], [-2.6, 0.62, 0.55 * s], [-2.0, 0.6, 0.35 * s], [-1.7, 0.8, 0.12 * s], [-1.62, 0.92, 0.04 * s]]));
     fs.add(pipe([[-1.62, 0.92, 0], [-1.85, 0.95, -0.25], [-2.05, 0.95, -0.32]]));
     fs.add(pipe([[-2.05, 0.95, -0.32], [-2.2, 0.95, -0.12]]));
     fs.add(pipe([[-2.2, 1.06, -0.12], [-2.15, 1.1, 0.15], [-2.12, 1.05, 0.32]]));
@@ -338,8 +346,8 @@ export function buildBTR80({ exterior = true, v8 = null, assets = {} } = {}) {
       }
     }
     // qaytarish quvuri: YuBYoN dan baklarga
-    const ret = [[-2.4, 1.42, 0], [-2.1, 1.55, 0], [-1.85, 1.7, 0.4], [-1.8, 1.77, 0.7]];
-    const ret2 = [[-2.1, 1.55, 0], [-1.85, 1.7, -0.4], [-1.8, 1.77, -0.7]];
+    const ret = [[-2.4, 1.42, 0], [-2.5, 1.6, 0.25], [-2.8, 1.72, 0.6], [-2.9, 1.77, 0.75]];
+    const ret2 = [[-2.4, 1.42, 0], [-2.5, 1.6, -0.25], [-2.8, 1.72, -0.6], [-2.9, 1.77, -0.75]];
     fs.add(pipe(ret, 0.009)); fs.add(pipe(ret2, 0.009));
     root.userData.fuelPaths = { hp: hpPaths, drain: drainPaths, ret: [ret, ret2] };
     add('fuel', fs);
@@ -529,13 +537,16 @@ export function buildBTR80({ exterior = true, v8 = null, assets = {} } = {}) {
     add('lights', ir);
   }
 
-  for (const zz of [-0.92, -0.62]) {
-    if (assets.battery) { const b = batteryModel(assets.battery); b.position.set(1.55, 0.78, zz); add('battery', b); continue; }
+  // Akkumulyatorlar: orqa g'ildirak ustida, korpus ichida (BTR ga oldidan qaraganda chap tomonda, ya'ni mashinaning o'ng bortida)
+  for (const xx of [-1.86, -2.38]) {
+    if (assets.battery) { const b = batteryModel(assets.battery); b.position.set(xx, 1.16, -0.98); add('battery', b); continue; }
     const bat = box(0.5, 0.26, 0.26, C.battery);
-    bat.position.set(1.55, 0.78, zz);
+    bat.position.set(xx, 1.16, -0.98);
     add('battery', bat);
-    for (const dz of [-0.07, 0.07]) { const term = cyl(0.02, 0.02, 0.04, 0xb33a2a, 8); term.position.set(1.55 + dz * 2, 0.93, zz); add('battery', term); }
+    for (const dz of [-0.07, 0.07]) { const term = cyl(0.02, 0.02, 0.04, 0xb33a2a, 8); term.position.set(xx + dz * 2, 1.31, -0.98); add('battery', term); }
   }
+  // akkumulyatorlar tokchasi
+  { const shelf = box(1.08, 0.03, 0.32, C.armorDark); shelf.position.set(-2.12, 1.02, -0.98); add('battery', shelf); }
 
   const fvu = buildFVU();
   fvu.position.set(1.28, 0.86, 0.82);
