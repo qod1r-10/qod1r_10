@@ -15,6 +15,7 @@ import { POSTERS } from './posters.js';
 import { buildCoolFlow } from './coolflow.js';
 import { buildOilFlow, buildFuelFlow, buildStartFlow } from './systemflows.js';
 import { createDemoExplode } from './demoexplode.js';
+import { tr, getLang, setLang, translateDom, localize } from './i18n.js';
 
 const $ = (s) => document.querySelector(s);
 // Oflayn (bitta fayl) versiyada fayllar ichki xotiradan olinadi
@@ -82,7 +83,7 @@ let renderer;
 try {
   renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
 } catch (e) {
-  $('#loading').textContent = "Brauzeringiz WebGL'ni qo'llab-quvvatlamaydi. Boshqa brauzerda oching.";
+  $('#loading').textContent = tr("Brauzeringiz WebGL'ni qo'llab-quvvatlamaydi. Boshqa brauzerda oching.");
   throw e;
 }
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -250,8 +251,57 @@ for (const m of meshes) if (m.name && !meshByName.has(m.name)) meshByName.set(m.
 
 /* ---------- Holat ---------- */
 const state = { cat: null, part: null, open: null, xray: false, demo: null, demoFrom: null, only: 0, paused: false, // 0 — atrof xira, 1 — faqat tizim, 2 — faqat tizim, hammasi yaxlit
-  circuits: { cool: 'large', oil: 'main', fuel: 'feed', start: 'starter' }, coolT: 95 };
+  circuits: { cool: 'large', oil: 'main', fuel: 'feed', start: 'starter' }, coolT: 95, labels: true };
+// {k} o'rniga qiymat qo'yiladigan tarjima
+const trf = (str, vars) => tr(str).replace(/\{(\w+)\}/g, (_, k) => vars[k]);
+// namoyish pastidagi tugmalar izohi (namoyish turiga qarab)
+const HINTS = {
+  Tizim: "«Yoyilma» shu tizimning o'z qismlarini ajratadi, ishlash to'xtamaydi. «Rentgen» atrofdagi BTR ni yashiradi: tizim qoladi, dvigatel korpusi shaffof bo'lib, ichidan o'tayotgan oqim ko'rinadi. «Faqat» atrofdagi BTR qismlarini yashiradi. «Raqamlar» modeldagi raqamlarni yoqadi yoki o'chiradi; raqam yoki qism bosilsa, uning nomi va vazifasi chiqadi. «Pauza» harakatni to'xtatadi, «Sekin» 4 marta sekinlashtiradi, «Kesim» ichini ochadi.",
+  Mexanizm: "«Yoyilma» shu mexanizmning o'z qismlarini ajratadi, ishlash to'xtamaydi. «Rentgen» atrofdagi BTR ni yashiradi: mexanizm qoladi, dvigatel korpusi shaffof bo'lib, ichidagi harakat ko'rinadi. «Faqat» atrofdagi BTR qismlarini yashiradi. «Raqamlar» modeldagi raqamlarni yoqadi yoki o'chiradi; raqam yoki qism bosilsa, uning nomi va vazifasi chiqadi. «Pauza» harakatni to'xtatadi, «Sekin» 4 marta sekinlashtiradi, «Kesim» ichini ochadi.",
+  Umumiy: "«Yoyilma» dvigatelning o'z qismlarini ajratadi, ishlash to'xtamaydi. «Rentgen» atrofdagi BTR ni yashiradi va dvigatel qismlarini shaffof qiladi. «Faqat» atrofdagi BTR qismlarini yashiradi. Qism bosilsa, uning nomi va vazifasi chiqadi. «Pauza» harakatni to'xtatadi, «Sekin» 4 marta sekinlashtiradi, «Kesim» ichini ochadi.",
+};
 const circuitOf = (id) => state.circuits[id];
+// o't oldirish bosqichlari: i — joriy bosqich, t — undagi vaqt, auto — o'zi keyingisiga o'tadimi
+const startPh = { i: 0, t: 0, auto: true, shown: -1 };
+function resetStartPhases() { startPh.i = 0; startPh.t = 0; startPh.auto = true; startPh.shown = -1; }
+// bosqich ko'rinishi: dvigatel aylanishi, shesternya, «MASSA» uzgichi, kalit, oqim to'plamlari va panel
+const KEY_ANG = [0, Math.PI / 4, Math.PI / 2, Math.PI / 4];
+function applyStartPhase(dt) {
+  const D = DEMO.get('start'), c = D.circuits.starter, ud = interior.userData, F = flows.start;
+  const cold = circuitOf('start') === 'cold';
+  if (!cold && startPh.auto) {
+    startPh.t += dt;
+    while (startPh.i < c.phases.length - 1 && startPh.t > c.phases[startPh.i].dur) { startPh.t -= c.phases[startPh.i].dur; startPh.i++; }
+    if (startPh.i === c.phases.length - 1) startPh.auto = false;
+  }
+  const i = cold ? 2 : startPh.i;
+  drive.state.spinMul = i < 2 ? 0 : i === 2 ? 0.26 : 1;
+  const pin = ud.starterPinion;
+  if (pin) {
+    if (pin.userData.x0 === undefined) pin.userData.x0 = pin.position.x;
+    const eng = i === 2;
+    pin.position.x += ((eng ? pin.userData.x0 : pin.userData.x0 - 0.03) - pin.position.x) * Math.min(1, dt * 10);
+    if (eng) pin.rotation.x = -drive.state.crank * 7.8;
+  }
+  if (ud.massaLever) ud.massaLever.rotation.z += ((i >= 1 ? 0 : 0.6) - ud.massaLever.rotation.z) * Math.min(1, dt * 8);
+  const sc = ud.startCtl;
+  if (sc) {
+    if (sc.massaBtn.userData.x0 === undefined) sc.massaBtn.userData.x0 = sc.massaBtn.position.x;
+    sc.massaBtn.position.x = sc.massaBtn.userData.x0 + (i >= 1 ? 0.006 : 0);
+    sc.ignKey.rotation.x += (KEY_ANG[i] - sc.ignKey.rotation.x) * Math.min(1, dt * 8);
+  }
+  if (F) {
+    F.sets.massa.visible = i >= 1;
+    if (!cold) { F.sets.starter.visible = i === 2; F.sets.gen.visible = i === 3; }
+  }
+  if (startPh.shown !== i && !cold) {
+    startPh.shown = i;
+    document.querySelectorAll('[data-phase]').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.phase === i)));
+    const tx = document.getElementById('ph-text'); if (tx) tx.textContent = tr(c.phases[i].text);
+    const kg = document.getElementById('ph-keyg'); if (kg) kg.setAttribute('transform', `rotate(${[0, 45, 90, 45][i]} 32 32)`);
+    const ms = document.getElementById('ph-massa'); if (ms) ms.classList.toggle('on', i >= 1);
+  }
+}
 
 function focusIds() {
   if (state.part) return new Set([state.part]);
@@ -260,16 +310,20 @@ function focusIds() {
   return null;
 }
 
+// namoyishda Rentgen: ro'yxatdagi o'rniga ko'ra holat (asosiy — ochiq, ichidan o'tadigan — yarim shaffof, korpus — arvoh)
+const XRAY_STATE = { show: 'show', xray: 'see', context: 'shell', faint: 'faint' };
 function applyMeshStates() {
   const D = state.demo ? DEMO.get(state.demo) : null;
   if (D) {
     // Namoyish: odatda mexanizm/tizim va dvigatel yaxlit (ochiq) ko'rinadi, atrofdagi BTR xira.
-    // "Rentgen" bosilsa faqat shu mexanizm yoki tizim qoladi (ichi ko'rinishi uchun ba'zi qismlari shaffof).
+    // "Rentgen" bosilsa atrofdagi BTR yashiriladi; mexanizm yoki tizim qoladi: asosiy qismlari ochiq, ichidan oqim
+    // o'tadigan qismlari yarim shaffof, dvigatel esa "arvoh" kabi xira ko'rinadi — suyuqlik, moy, yoqilg'i va tok
+    // aynan qaysi qismlardan o'tayotgani ko'rinib turadi.
     // "Faqat" atrofdagi BTR qismlarini yashiradi. Namoyishga aloqasi yo'q ichki qismlar chizilmaydi (tezlik uchun).
     for (const m of meshes) {
       const id = m.userData.part;
       const own = D.show.includes(id) ? 'show' : D.xray.includes(id) ? 'xray' : (D.context || []).includes(id) ? 'context' : D.faint.includes(id) ? 'faint' : null;
-      if (own) m.userData.state = !state.xray ? 'show' : own === 'show' || own === 'xray' ? own : 'hidden';
+      if (own) m.userData.state = !state.xray ? 'show' : XRAY_STATE[own];
       else m.userData.state = state.xray || state.only || m.userData.inside ? 'hidden' : 'dim';
       // plakat ro'yxatidan tanlangan qism yorishadi, tizimning qolgan qismlari xiralashadi
       if (pickSet) m.userData.state = pickSet.has(m) ? 'focus' : own ? 'context' : m.userData.state;
@@ -389,15 +443,15 @@ function posterHTML(D) {
   const rows = items.map((it) => {
     const key = `${D.poster}|${it.n}`;
     const on = pickKey === key;
-    const tag = it.b ? '<span class="pl-tag">benzin</span>' : '';
+    const tag = it.b ? `<span class="pl-tag">${esc(tr('benzin'))}</span>` : '';
     const note = it.note ? `<span class="pl-note">${esc(it.note)}</span>` : '';
     const body = `<b>${it.n}</b><span class="pl-t">${esc(it.text)}${tag}${note}</span>`;
     return it.t
       ? `<li class="${it.b ? 'pl-b' : ''}"><button type="button" class="pl-item${on ? ' is-on' : ''}" data-pi="${key}" aria-pressed="${on}">${body}</button></li>`
       : `<li class="pl-none${it.b ? ' pl-b' : ''}"><div class="pl-item">${body}</div></li>`;
   }).join('');
-  return `<details class="poster" open><summary>Plakat: ${esc(P.title)} · ${items.length} ta qism</summary>
-    <p class="pl-legend">Raqamlar kafedra plakatidagidek. Yorqin raqamli qatorni bossangiz (${shown} ta), qism modelda yorishadi; xira qatorlar — mayda detallar, faqat ro'yxatda. <span class="pl-tag">benzin</span> — ZIL-130 benzinli dvigateliga xos, BTR-80 dizelida yo'q.</p>
+  return `<details class="poster" open><summary>${esc(tr('Plakat'))}: ${esc(P.title)} · ${esc(trf('{n} ta qism', { n: items.length }))}</summary>
+    <p class="pl-legend">${esc(trf("Raqamlar kafedra plakatidagidek. Yorqin raqamli qatorni bossangiz ({n} ta), qism modelda yorishadi; xira qatorlar — mayda detallar, faqat ro'yxatda.", { n: shown }))} <span class="pl-tag">${esc(tr('benzin'))}</span> — ${esc(tr("ZIL-130 benzinli dvigateliga xos, BTR-80 dizelida yo'q."))}</p>
     <ol class="plist">${rows}</ol></details>`;
 }
 
@@ -416,14 +470,17 @@ function selectDemo(id, fromPart = null) {
   clearPick();
   setXray(false);
   state.demo = id; state.cat = null; state.part = null;
+  if (id === 'start') resetStartPhases();
+  drive.state.spinMul = 1;
   state.demoFrom = fromPart;
   state.open = fromPart ? PART.get(fromPart).cat.id : '_extra';
   // namoyishda "Yurgizish" va "Kuch oqimi" kerak emas
   $('#btn-drive').hidden = true; $('#btn-flow').hidden = true;
-  $('#btn-xray').title = "Faqat shu mexanizm yoki tizim ko'rinadi (dvigatel korpusi va atrof yashiriladi)";
-  $('#btn-explode').title = "Faqat shu mexanizm yoki tizimning o'z qismlari ajraladi";
+  $('#btn-xray').title = tr("Atrofdagi BTR yashiriladi; mexanizm yoki tizim qoladi, dvigatel korpusi shaffof bo'lib, ichidagi oqim ko'rinadi");
+  $('#btn-explode').title = tr("Faqat shu mexanizm yoki tizimning o'z qismlari ajraladi");
   $('#btn-only').hidden = false;
   syncOnlyBtn();
+  $('#btn-labels').hidden = false;
   for (const [k, f] of Object.entries(flows)) f.group.visible = k === id;
   if (flows[id]) flows[id].setCircuit(circuitOf(id));
   if (v8gas) v8gas.visible = GAS_DEMOS.has(id);
@@ -449,6 +506,7 @@ function selectDemo(id, fromPart = null) {
 function leaveDemo() {
   if (!state.demo) return;
   state.demo = null;
+  drive.state.spinMul = 1;
   state.demoFrom = null;
   clearPick();
   demoExp.reset();
@@ -459,34 +517,55 @@ function leaveDemo() {
   state.only = 0;
   syncOnlyBtn();
   $('#btn-only').hidden = true;
+  $('#btn-labels').hidden = true;
+  hidePop();
   setXray(false);
   $('#btn-drive').hidden = false; $('#btn-flow').hidden = false;
-  $('#btn-xray').title = "Zirh shaffof bo'ladi, ichki qismlar ko'rinadi";
-  $('#btn-explode').title = "BTR qismlarga ajralib havoda yoyiladi; qayta bosilsa yig'iladi";
+  $('#btn-xray').title = tr("Zirh shaffof bo'ladi, ichki qismlar ko'rinadi");
+  $('#btn-explode').title = tr("BTR qismlarga ajralib havoda yoyiladi; qayta bosilsa yig'iladi");
   labelsEl.innerHTML = ''; demoLabels = [];
 }
 function buildDemoLabels() {
   labelsEl.innerHTML = ''; demoLabels = [];
+  hidePop();
   const D = DEMO.get(state.demo);
   if (!D) return;
   const list = flows[state.demo]
     ? flows[state.demo].labels[circuitOf(state.demo)].map((l) => ({ ...l, local: new THREE.Vector3(...l.pos).add(ppOff) }))
     : (D.labels || []).map((l) => ({ ...l, at: l.at || [0.5, 0.5, 0.5], obj: l.gas !== undefined ? (v8gas && v8gas.children[l.gas]) : meshByName.get(l.mesh) })).filter((l) => l.obj);
-  // modelda faqat raqam; nomlari paneldagi ro'yxatda shu raqam bilan
+  // yorliq qaysi qismlarga tegishli (bosilganda shu qismlar yorishadi)
   for (const l of list) {
-    const el = document.createElement('div');
+    const set = new Set();
+    const unit = l.unit ? interior.getObjectByName(l.unit) : null;
+    if (unit) unit.traverse((o) => { if (o.isMesh && o.userData.part) set.add(o); });
+    else if (l.obj && l.obj.isMesh && l.gas === undefined) set.add(l.obj);
+    else if (l.part) (meshesByPart.get(l.part) || []).forEach((m) => set.add(m));
+    l.meshSet = set;
+  }
+  // modelda faqat raqam (chetga chiqarilgan, ingichka chiziq bilan qismga ulangan); bosilsa nomi va vazifasi chiqadi
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('class', 'dl-lines'); labelsEl.appendChild(svg);
+  list.forEach((l, i) => {
+    const el = document.createElement('button');
+    el.type = 'button';
     el.className = 'dl' + (typeof l.n === 'string' ? ' dl-side' : '');
     el.innerHTML = `<b>${esc(l.n)}</b>`;
     el.title = l.text;
+    el.dataset.dl = String(i);
     labelsEl.appendChild(el);
-    demoLabels.push({ ...l, el });
-  }
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line'); svg.appendChild(line);
+    const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); dot.setAttribute('r', '2.6'); svg.appendChild(dot);
+    demoLabels.push({ ...l, el, line, dot, sx: 0, sy: 0 });
+  });
+  labelsEl.hidden = !state.labels;
 }
 const lblBox = new THREE.Box3(), lblV = new THREE.Vector3(), lblInv = new THREE.Matrix4();
+// Yorliqlarni joylash: langar nuqtasi qism ustida, raqam esa barcha langarlar markazidan tashqariga ~46 px surilgan;
+// so'ng raqamlar bir-biriga tegmasligi uchun itariladi (bir joyga to'planib qolmaydi)
 function updateDemoLabels() {
-  if (!demoLabels.length) return;
+  if (!demoLabels.length || !state.labels) return;
   const w = viewer.clientWidth, h = viewer.clientHeight;
   lblInv.copy(interior.matrixWorld).invert();
+  const vis = [];
   for (const l of demoLabels) {
     if (l.local) {
       lblV.copy(l.local).applyMatrix4(interior.matrixWorld);
@@ -505,10 +584,87 @@ function updateDemoLabels() {
     lblV.project(camera);
     let hide = lblV.z > 1 || explode.state.on;
     if (l.obj && (!l.obj.visible || !l.obj.parent.visible)) hide = true; // masalan, yoyilmada yashirilgan gaz
-    l.el.hidden = hide;
-    l.el.style.transform = `translate(${Math.round((lblV.x * 0.5 + 0.5) * w)}px, ${Math.round((-lblV.y * 0.5 + 0.5) * h)}px) translate(-50%, -50%)`;
+    l.hide = hide;
+    l.ax = (lblV.x * 0.5 + 0.5) * w; l.ay = (-lblV.y * 0.5 + 0.5) * h;
+    if (!hide) vis.push(l);
+  }
+  let cx = 0, cy = 0;
+  vis.forEach((l) => { cx += l.ax; cy += l.ay; });
+  if (vis.length) { cx /= vis.length; cy /= vis.length; }
+  for (const l of vis) {
+    let dx = l.ax - cx, dy = l.ay - cy, d = Math.hypot(dx, dy);
+    if (d < 1) { dx = 0; dy = -1; d = 1; }
+    l.sx = l.ax + (dx / d) * 46; l.sy = l.ay + (dy / d) * 46;
+  }
+  const R = 25, M = 14;
+  for (let it = 0; it < 10; it++) {
+    for (let a = 0; a < vis.length; a++) for (let b = a + 1; b < vis.length; b++) {
+      const A = vis[a], B = vis[b];
+      let dx = B.sx - A.sx, dy = B.sy - A.sy, d = Math.hypot(dx, dy);
+      if (d >= R) continue;
+      if (d < 0.01) { dx = 1; dy = 0.3; d = 1.04; }
+      const push = (R - d) / 2;
+      A.sx -= (dx / d) * push; A.sy -= (dy / d) * push; B.sx += (dx / d) * push; B.sy += (dy / d) * push;
+    }
+    for (const l of vis) { l.sx = Math.min(w - M, Math.max(M, l.sx)); l.sy = Math.min(h - M, Math.max(M, l.sy)); }
+  }
+  for (const l of demoLabels) {
+    l.el.hidden = l.hide;
+    l.line.style.display = l.dot.style.display = l.hide ? 'none' : '';
+    if (l.hide) continue;
+    l.el.style.transform = `translate(${Math.round(l.sx)}px, ${Math.round(l.sy)}px) translate(-50%, -50%)`;
+    l.line.setAttribute('x1', l.ax.toFixed(1)); l.line.setAttribute('y1', l.ay.toFixed(1));
+    l.line.setAttribute('x2', l.sx.toFixed(1)); l.line.setAttribute('y2', l.sy.toFixed(1));
+    l.dot.setAttribute('cx', l.ax.toFixed(1)); l.dot.setAttribute('cy', l.ay.toFixed(1));
+    l.el.classList.toggle('is-on', pickKey === 'lbl|' + l.n);
   }
 }
+// Yorliq yoki qism bosilganda: nomi va vazifasi (kichik oynada) va shu qismlar modelda yorishadi
+const popEl = $('#dpop');
+function hidePop() { if (popEl) popEl.hidden = true; }
+function showPop(title, n, body, x, y) {
+  if (!popEl) return;
+  popEl.innerHTML = `<button type="button" class="dpop-x" aria-label="${esc(tr('Yopish'))}">×</button>` +
+    `<p class="dpop-h">${n !== null && n !== undefined ? `<b>${esc(n)}</b>` : ''}<span>${esc(title)}</span></p>` + (body ? `<p class="dpop-b">${esc(body)}</p>` : '');
+  popEl.hidden = false;
+  const r = viewer.getBoundingClientRect(), pw = popEl.offsetWidth, ph = popEl.offsetHeight;
+  const px = Math.min(r.width - pw - 8, Math.max(8, x - r.left + 14)), py = Math.min(r.height - ph - 8, Math.max(8, y - r.top + 14));
+  popEl.style.transform = `translate(${Math.round(px)}px, ${Math.round(py)}px)`;
+}
+function selectLabel(l, x, y) {
+  const key = 'lbl|' + l.n;
+  if (pickKey === key) { clearPick(); hidePop(); applyMeshStates(); render(); return; }
+  clearPick();
+  if (l.meshSet && l.meshSet.size) { pickKey = key; pickSet = l.meshSet; }
+  applyMeshStates();
+  showPop(l.text, l.n, l.fn || '', x, y);
+  render();
+}
+// namoyishda modeldagi qism bosilganda: unga tegishli yorliq, bo'lmasa qismning o'zi
+function pickDemo(x, y) {
+  const r = renderer.domElement.getBoundingClientRect();
+  ndc.set(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  const hits = ray.intersectObjects(meshes.filter((m) => m.visible && m.userData.op > 0.1), false);
+  if (!hits.length) { clearPick(); hidePop(); applyMeshStates(); render(); return; }
+  const m = hits[0].object;
+  const l = demoLabels.find((q) => q.meshSet && q.meshSet.has(m));
+  if (l) { selectLabel(l, x, y); return; }
+  const P = PART.get(m.userData.part);
+  if (!P) return;
+  clearPick(); pickKey = 'part|' + P.part.id; pickSet = new Set(meshesByPart.get(P.part.id) || []);
+  applyMeshStates();
+  showPop(P.part.name, null, firstSentence(P.part.desc), x, y);
+  render();
+}
+const firstSentence = (s) => { const k = s.search(/[.!?](\s|$)/); return k > 0 ? s.slice(0, k + 1) : s; };
+labelsEl.addEventListener('click', (e) => {
+  const b = e.target.closest('.dl');
+  if (!b) return;
+  const l = demoLabels[+b.dataset.dl];
+  if (l) selectLabel(l, e.clientX, e.clientY);
+});
+if (popEl) popEl.addEventListener('click', (e) => { if (e.target.closest('.dpop-x')) { clearPick(); hidePop(); applyMeshStates(); render(); } });
 // 1-silindrdagi takt va klapanlar holati (tirsakli val burchagidan)
 let liveT = 0;
 function updateDemoLive(dt) {
@@ -528,16 +684,16 @@ function updateDemoLive(dt) {
   const txt = el.querySelector('.live-text');
   if (D.live === 'valves') {
     const inOpen = cyc < Math.PI, exOpen = cyc > Math.PI * 3;
-    txt.textContent = `Kiritish klapani: ${inOpen ? 'ochiq' : 'yopiq'} · Chiqarish klapani: ${exOpen ? 'ochiq' : 'yopiq'} · sikl burchagi ${deg}°`;
-  } else txt.textContent = `${STROKES[k][0]} takti: ${STROKES[k][1]} (sikl burchagi ${deg}° / 720°)`;
+    txt.textContent = `${tr('Kiritish klapani')}: ${tr(inOpen ? 'ochiq' : 'yopiq')} · ${tr('Chiqarish klapani')}: ${tr(exOpen ? 'ochiq' : 'yopiq')} · ${tr('sikl burchagi')} ${deg}°`;
+  } else txt.textContent = `${trf('{s} takti', { s: STROKES[k][0] })}: ${STROKES[k][1]} (${tr('sikl burchagi')} ${deg}° / 720°)`;
 }
 // Termostat holati harorat bo'yicha (KamAZ-740: 80 °C da ochila boshlaydi, 93 °C da to'liq ochiq)
 function thermoOpen(t) { return Math.max(0, Math.min(1, (t - 80) / 13)); }
 function thermoText(t) {
   const k = thermoOpen(t);
-  if (k <= 0) return "Termostat yopiq: suyuqlik faqat kichik doirada aylanadi, dvigatel tezroq qiziydi.";
-  if (k >= 1) return "Termostat to'liq ochiq: hamma suyuqlik radiator orqali o'tib soviydi.";
-  return `Termostat qisman ochiq (taxminan ${Math.round(k * 100)} %): suyuqlikning bir qismi radiatorga, qolgani kichik doiraga o'tadi.`;
+  if (k <= 0) return tr("Termostat yopiq: suyuqlik faqat kichik doirada aylanadi, dvigatel tezroq qiziydi.");
+  if (k >= 1) return tr("Termostat to'liq ochiq: hamma suyuqlik radiator orqali o'tib soviydi.");
+  return trf("Termostat qisman ochiq (taxminan {p} %): suyuqlikning bir qismi radiatorga, qolgani kichik doiraga o'tadi.", { p: Math.round(k * 100) });
 }
 function setCoolT(t, final) {
   state.coolT = t;
@@ -553,33 +709,46 @@ function setCoolT(t, final) {
 document.addEventListener('input', (e) => { if (e.target.id === 'cool-t') setCoolT(+e.target.value, false); });
 document.addEventListener('change', (e) => { if (e.target.id === 'cool-t') setCoolT(+e.target.value, true); });
 
+// O't oldirish bosqichlari: kalit holati (0 — o'chiq, I — asboblar, II — START), «MASSA» belgisi va bosqichlar ro'yxati
+function phasesHTML(c) {
+  return `<div class="phases" id="phases">
+    <div class="ph-ctl" aria-hidden="true">
+      <svg viewBox="0 0 64 64" class="ph-key"><circle cx="32" cy="32" r="25" class="ph-kb"/><text x="32" y="12">0</text><text x="48" y="18">I</text><text x="55" y="36">II</text>
+        <g id="ph-keyg"><rect x="29" y="12" width="6" height="22" rx="2"/><circle cx="32" cy="32" r="6"/></g></svg>
+      <span class="ph-massa" id="ph-massa">${esc(tr('MASSA'))}</span>
+    </div>
+    <ol class="ph-list">${c.phases.map((p, i) => `<li><button type="button" class="ph-btn" data-phase="${i}" aria-pressed="false"><b>${i}</b>${esc(tr(p.title))}</button></li>`).join('')}</ol>
+    <p class="ph-text" id="ph-text"></p>
+    <button type="button" class="demo-link" data-phase-replay="1">${esc(tr('▶ Qaytadan ko\'rsatish'))}</button>
+  </div>`;
+}
 function demoHTML(D) {
-  let h = `<p class="eyebrow">${state.demoFrom ? esc(PART.get(state.demoFrom).cat.name) : "Qo'shimcha"} · ${esc(D.kind)}</p><h2>${esc(D.name)}</h2><p>${esc(D.desc)}</p>`;
+  let h = `<p class="eyebrow">${state.demoFrom ? esc(PART.get(state.demoFrom).cat.name) : esc(tr("Qo'shimcha"))} · ${esc(tr(D.kind))}</p><h2>${esc(D.name)}</h2><p>${esc(D.desc)}</p>`;
   if (D.thermostat) {
-    h += `<div class="thermo"><label for="cool-t">Sovitish suyuqligi harorati: <b id="cool-tv">${state.coolT} °C</b></label>
+    h += `<div class="thermo"><label for="cool-t">${esc(tr('Sovitish suyuqligi harorati'))}: <b id="cool-tv">${state.coolT} °C</b></label>
       <input type="range" id="cool-t" min="40" max="105" step="1" value="${state.coolT}">
       <div class="thermo-scale" aria-hidden="true"><span>40</span><span>80</span><span>93</span><span>105 °C</span></div>
       <p id="cool-ts" class="thermo-state">${thermoText(state.coolT)}</p></div>`;
   }
   if (D.circuits) {
-    h += `<div class="seg" role="group" aria-label="Suyuqlik aylanish doirasi">${Object.entries(D.circuits).map(([k, c]) =>
+    h += `<div class="seg" role="group" aria-label="${esc(tr('Ish rejimi'))}">${Object.entries(D.circuits).map(([k, c]) =>
       `<button type="button" class="seg-btn" data-circuit="${k}" aria-pressed="${circuitOf(D.id) === k}">${esc(c.title)}</button>`).join('')}</div>`;
     const c = D.circuits[circuitOf(D.id)];
     // kichik harf bilan boshlangan qadam — boshiga qaytish (masalan, "yana suyuqlik nasosiga")
-    h += `<p class="circ-when">${esc(c.when)}</p><ol class="steps">${c.steps.map((s, i) => /^[a-z]/.test(s)
+    h += `<p class="circ-when">${esc(c.when)}</p>${c.phases ? phasesHTML(c) : ''}<ol class="steps">${c.steps.map((s, i) => /^\p{Ll}/u.test(s)
       ? `<li class="back" data-n="↺">${esc(s)}</li>` : `<li data-n="${i + 1}">${esc(s)}</li>`).join('')}</ol>`;
     const extra = flows[D.id].labels[circuitOf(D.id)].filter((l) => typeof l.n === 'string');
     if (extra.length) h += `<ul class="steps steps-side">${extra.map((l) => `<li data-n="${esc(l.n)}">${esc(l.text)}</li>`).join('')}</ul>`;
     if (D.swatches) h += `<p class="swatches">${D.swatches.map(([c, t]) => `<span><i class="sw" style="background:${c}"></i>${esc(t)}</span>`).join('')}</p>`;
   }
   if (D.live) {
-    h += `<div class="live" id="demo-live"><p class="eyebrow">1-silindr hozir</p><div class="strokes">${STROKES.map(([n]) => `<span class="stroke">${esc(n)}</span>`).join('')}</div><p class="live-text"></p></div>`;
+    h += `<div class="live" id="demo-live"><p class="eyebrow">${esc(tr('1-silindr hozir'))}</p><div class="strokes">${STROKES.map(([n]) => `<span class="stroke">${esc(n)}</span>`).join('')}</div><p class="live-text"></p></div>`;
   }
-  if (D.labels) h += `<p class="eyebrow legend-t">Modeldagi raqamlar</p><ol class="steps">${D.labels.map((l) => `<li data-n="${esc(l.n)}">${esc(l.text)}</li>`).join('')}</ol>`;
+  if (D.labels) h += `<p class="eyebrow legend-t">${esc(tr('Modeldagi raqamlar'))}</p><ol class="steps">${D.labels.map((l) => `<li data-n="${esc(l.n)}">${esc(l.text)}</li>`).join('')}</ol>`;
   if (D.list) h += `<dl class="specs">${D.list.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`;
   if (D.note) h += `<p class="hint">${esc(D.note)}</p>`;
   h += posterHTML(D);
-  h += `<p class="hint">"Yoyilma" shu ${D.kind === 'Tizim' ? 'tizimning' : D.kind === 'Mexanizm' ? 'mexanizmning' : 'dvigatelning'} o'z qismlarini ajratadi, ishlash to'xtamaydi. "Rentgen" bosilsa faqat shu ${D.kind === 'Tizim' ? 'tizim' : D.kind === 'Mexanizm' ? 'mexanizm' : 'dvigatel qismlari'} qoladi. "Faqat" atrofdagi BTR qismlarini yashiradi. "Pauza" harakatni to'xtatadi. "Sekin" harakatni 4 marta sekinlashtiradi, "Kesim" ichini ochadi.</p>`;
+  h += `<p class="hint">${esc(tr(HINTS[D.kind] || HINTS.Umumiy))}</p>`;
   return h + figsHTML(D.fig);
 }
 
@@ -590,20 +759,20 @@ function specsHTML(specs) {
   return `<dl class="specs">${specs.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`;
 }
 
-function figsHTML(key, heading = "Ma'ruzadan rasmlar") {
+function figsHTML(key, heading = tr("Ma'ruzadan rasmlar")) {
   const list = FIGS[key];
   if (!list || !list.length) return '';
   return `<div class="figs"><p class="eyebrow">${esc(heading)}</p>${list.map(([src, title, legend, source], i) => `
     <figure class="fig">
-      <button class="fig-img" type="button" data-fig="${key}|${i}" aria-label="Kattalashtirish: ${esc(title)}"><img src="${asset('img/' + src)}" alt="${esc(title)}" loading="lazy"></button>
-      <figcaption><b>${esc(title)}</b>${legend ? `<details><summary>Belgilar</summary><p>${esc(legend)}</p></details>` : ''}<span class="src">${esc(source)}</span></figcaption>
+      <button class="fig-img" type="button" data-fig="${key}|${i}" aria-label="${esc(tr('Kattalashtirish'))}: ${esc(title)}"><img src="${asset('img/' + src)}" alt="${esc(title)}" loading="lazy"></button>
+      <figcaption><b>${esc(title)}</b>${legend ? `<details><summary>${esc(tr('Belgilar'))}</summary><p>${esc(legend)}</p></details>` : ''}<span class="src">${esc(source)}</span></figcaption>
     </figure>`).join('')}</div>`;
 }
 
 function openFig(key, i) {
   const [src, title, legend, source] = FIGS[key][i];
   const box = $('#lightbox');
-  box.innerHTML = `<div class="lb-inner"><img src="${asset('img/' + src)}" alt="${esc(title)}"><div class="lb-cap"><b>${esc(title)}</b>${legend ? `<p>${esc(legend)}</p>` : ''}<span class="src">${esc(source)}</span></div><button class="lb-close" type="button" aria-label="Yopish">✕</button></div>`;
+  box.innerHTML = `<div class="lb-inner"><img src="${asset('img/' + src)}" alt="${esc(title)}"><div class="lb-cap"><b>${esc(title)}</b>${legend ? `<p>${esc(legend)}</p>` : ''}<span class="src">${esc(source)}</span></div><button class="lb-close" type="button" aria-label="${esc(tr('Yopish'))}">✕</button></div>`;
   box.hidden = false;
   box.querySelector('.lb-close').focus();
 }
@@ -614,11 +783,11 @@ function extraHTML() {
   const item = (d) => `
       <li><button class="part${state.demo === d.id ? ' is-active' : ''}" data-demo="${d.id}" aria-pressed="${state.demo === d.id}">
         <span class="dot" aria-hidden="true"></span>${esc(d.name)}</button></li>`;
-  const group = (kind, title) => `<li class="sub-h">${title}</li>${DEMOS.filter((d) => d.kind === kind).map(item).join('')}`;
+  const group = (kind, title) => `<li class="sub-h">${esc(tr(title))}</li>${DEMOS.filter((d) => d.kind === kind).map(item).join('')}`;
   const items = open ? `<ul class="parts" id="parts-extra">${group('Umumiy', 'Dvigatel')}${group('Mexanizm', 'Mexanizmlar')}${group('Tizim', 'Tizimlar')}</ul>` : '';
   return `<li class="cat cat-extra${state.demo && !state.demoFrom ? ' is-active' : ''}${open ? ' is-open' : ''}">
     <button class="cat-btn" data-extra="1" aria-expanded="${open}" aria-controls="parts-extra">
-      <span class="cat-name">Qo'shimcha: dvigatel mexanizmlari va tizimlari</span>
+      <span class="cat-name">${esc(tr("Qo'shimcha: dvigatel mexanizmlari va tizimlari"))}</span>
       <span class="count">${DEMOS.length}</span>
       <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2.5 7.5 6 4 9.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>${items}</li>`;
@@ -631,7 +800,7 @@ function render() {
   if (state.part) crumbs.push(`<span class="crumb current">${esc(PART.get(state.part).part.name)}</span>`);
   if (state.demo) {
     const fromCat = state.demoFrom ? PART.get(state.demoFrom).cat : null;
-    crumbs.push(fromCat ? `<button class="crumb" data-cat-crumb="${fromCat.id}">${esc(fromCat.name)}</button>` : `<span class="crumb current">Qo'shimcha</span>`,
+    crumbs.push(fromCat ? `<button class="crumb" data-cat-crumb="${fromCat.id}">${esc(fromCat.name)}</button>` : `<span class="crumb current">${esc(tr("Qo'shimcha"))}</span>`,
       `<span class="crumb current">${esc(DEMO.get(state.demo).name)}</span>`);
   }
   $('#crumbs').innerHTML = crumbs.join('<span class="sep" aria-hidden="true">›</span>');
@@ -643,13 +812,13 @@ function render() {
     info.innerHTML = `<p class="eyebrow">${esc(cat.name)}</p><h2>${esc(part.name)}</h2><p>${esc(part.desc)}</p>${specsHTML(part.specs)}${figsHTML(part.id)}`;
   } else if (state.cat) {
     const cat = CAT.get(state.cat);
-    info.innerHTML = `<p class="eyebrow">Asosiy qism · ${cat.parts.length} ta ichki qism</p><h2>${esc(cat.name)}</h2><p>${esc(cat.desc)}</p><p class="hint">Ichki qismlardan birini tanlang: uning BTR ichidagi joyi ko'rsatiladi.</p>`;
+    info.innerHTML = `<p class="eyebrow">${esc(trf('Asosiy qism · {n} ta ichki qism', { n: cat.parts.length }))}</p><h2>${esc(cat.name)}</h2><p>${esc(cat.desc)}</p><p class="hint">${esc(tr("Ichki qismlardan birini tanlang: uning BTR ichidagi joyi ko'rsatiladi."))}</p>`;
   } else if (drive.state.on || drive.state.flow) {
-    info.innerHTML = `<p class="eyebrow">Yurgizish rejimi</p><h2>Kuch qanday uzatiladi</h2>
-      <p>Dvigateldan chiqqan aylanish sakkizala g'ildirakka shu zanjir orqali yetib boradi. "Kuch oqimi" tugmasini bosing: yo'l modelda ko'rinadi.</p>
+    info.innerHTML = `<p class="eyebrow">${esc(tr('Yurgizish rejimi'))}</p><h2>${esc(tr('Kuch qanday uzatiladi'))}</h2>
+      <p>${esc(tr("Dvigateldan chiqqan aylanish sakkizala g'ildirakka shu zanjir orqali yetib boradi. «Kuch oqimi» tugmasini bosing: yo'l modelda ko'rinadi."))}</p>
       <ol class="flow">${FLOW_STEPS.map(([n, d]) => `<li><b>${esc(n)}</b><span>${esc(d)}</span></li>`).join('')}</ol>${figsHTML('_flow')}`;
   } else {
-    info.innerHTML = `<p class="eyebrow">Taktik-texnik ma'lumotlar</p><h2>${esc(VEHICLE.full)}</h2><p>${esc(VEHICLE.desc)}</p>${specsHTML(VEHICLE.specs)}${figsHTML('_vehicle')}`;
+    info.innerHTML = `<p class="eyebrow">${esc(tr("Taktik-texnik ma'lumotlar"))}</p><h2>${esc(VEHICLE.full)}</h2><p>${esc(VEHICLE.desc)}</p>${specsHTML(VEHICLE.specs)}${figsHTML('_vehicle')}`;
   }
 
   $('#cats').innerHTML = CATEGORIES.map((cat, i) => {
@@ -681,8 +850,11 @@ document.addEventListener('click', (e) => {
   else if (t.dataset.circuit && state.demo) {
     state.circuits[state.demo] = t.dataset.circuit; flows[state.demo].setCircuit(t.dataset.circuit);
     if (state.demo === 'cool') state.coolT = t.dataset.circuit === 'small' ? 65 : 95;
+    if (state.demo === 'start') resetStartPhases();
     buildDemoLabels(); render();
   }
+  else if (t.dataset.phase !== undefined && state.demo === 'start') { startPh.i = +t.dataset.phase; startPh.t = 0; startPh.auto = false; startPh.shown = -1; }
+  else if (t.dataset.phaseReplay && state.demo === 'start') resetStartPhases();
   else if (t.dataset.part) selectPart(t.dataset.part);
   else if (t.dataset.catCrumb) selectCategory(t.dataset.catCrumb, { toggle: false });
   else if (t.dataset.act === 'home') resetView();
@@ -729,7 +901,7 @@ $('#btn-explode').addEventListener('click', (e) => {
   if (state.demo) {
     // namoyishda: faqat shu mexanizm/tizim qismlari yoyiladi
     const on = !demoExp.state.on;
-    demoExp.set(on, meshes.filter((m) => ['show', 'xray', 'context', 'faint'].includes(m.userData.state)));
+    demoExp.set(on, meshes.filter((m) => ['show', 'xray', 'context', 'faint', 'see', 'shell'].includes(m.userData.state)));
     e.currentTarget.setAttribute('aria-pressed', on);
     // ajralgan qismlar sig'ishi uchun kamera biroz uzoqlashadi (yig'ilganda qaytadi)
     const k = on ? 1.5 : 1 / 1.5;
@@ -745,9 +917,16 @@ $('#btn-explode').addEventListener('click', (e) => {
   }
 });
 // "Faqat": atrofdagi BTR qismlarini yashiradi / qayta xira ko'rsatadi
+// "Raqamlar": modeldagi raqamli yorliqlarni yoqish/o'chirish
+$('#btn-labels').addEventListener('click', (e) => {
+  state.labels = !state.labels;
+  e.currentTarget.setAttribute('aria-pressed', String(state.labels));
+  labelsEl.hidden = !state.labels;
+  if (state.labels) updateDemoLabels();
+});
 function syncOnlyBtn() {
   const b = $('#btn-only');
-  b.title = state.only ? "Atrofdagi BTR qismlari yana xira ko'rinadi" : "Atrofdagi BTR qismlari yashiriladi, faqat dvigatel qoladi";
+  b.title = tr(state.only ? "Atrofdagi BTR qismlari yana xira ko'rinadi" : "Atrofdagi BTR qismlari yashiriladi, faqat dvigatel qoladi");
   b.setAttribute('aria-pressed', String(!!state.only));
 }
 $('#btn-only').addEventListener('click', () => {
@@ -759,7 +938,7 @@ $('#btn-only').addEventListener('click', () => {
 $('#btn-pause').addEventListener('click', (e) => {
   state.paused = !state.paused;
   e.currentTarget.setAttribute('aria-pressed', String(state.paused));
-  e.currentTarget.textContent = state.paused ? 'Davom ettirish' : 'Pauza';
+  e.currentTarget.textContent = tr(state.paused ? 'Davom ettirish' : 'Pauza');
 });
 $('#btn-slow').addEventListener('click', (e) => {
   drive.state.slow = !drive.state.slow;
@@ -807,7 +986,7 @@ renderer.domElement.addEventListener('pointerup', (e) => {
   lastTap = { t: now, x: e.clientX, y: e.clientY };
   const x = e.clientX, y = e.clientY;
   clearTimeout(tapTimer);
-  tapTimer = setTimeout(() => { if (state.demo) return; const id = pick(x, y); if (id) selectPart(id, true); }, 260);
+  tapTimer = setTimeout(() => { if (state.demo) { pickDemo(x, y); return; } const id = pick(x, y); if (id) selectPart(id, true); }, 260);
 });
 let hoverReq = null;
 renderer.domElement.addEventListener('pointermove', (e) => {
@@ -867,7 +1046,7 @@ function adaptQuality(dt) {
   resize();
 }
 
-const TARGET_OP = { normal: 1, focus: 1, dim: 0.07, ghost: 0.16, hidden: 0, show: 1, xray: 0.38, context: 0.24, faint: 0.12 };
+const TARGET_OP = { normal: 1, focus: 1, dim: 0.07, ghost: 0.16, hidden: 0, show: 1, xray: 0.38, context: 0.24, faint: 0.12, see: 0.5, shell: 0.2 };
 
 function frame() {
   const dt = Math.min(clock.getDelta(), 0.1);
@@ -903,7 +1082,7 @@ function frame() {
   // starter shesternyasi maxovik gardishi bilan ilashib aylanadi; sovuq havoda alangali shamlar yonadi
   const ud = interior.userData;
   if (state.demo === 'start') {
-    if (ud.starterPinion) ud.starterPinion.rotation.x = -drive.state.crank * 7.8;
+    applyStartPhase(mdt);
     if (ud.efFlames) {
       ud.efFlames.visible = circuitOf('start') === 'cold' && assembled;
       const fl = 0.85 + 0.25 * Math.sin(t * 23) * Math.sin(t * 7.3);
@@ -963,6 +1142,24 @@ function frame() {
   requestAnimationFrame(frame);
 }
 
-render();
+// Til: o'zbek / rus / ingliz. Ma'lumot matnlari joyida almashtiriladi, sahifa qayta chiziladi.
+function applyLang(l) {
+  if (l) setLang(l);
+  for (const o of [VEHICLE, CATEGORIES, FIGS, DEMOS, STROKES, POSTERS, FLOW_STEPS]) localize(o);
+  for (const f of Object.values(flows)) localize(f.labels);
+  translateDom();
+  document.title = tr('BTR-80 tuzilishi');
+  document.querySelectorAll('[data-lang-set]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.langSet === getLang())));
+  syncOnlyBtn();
+  $('#btn-pause').textContent = tr(state.paused ? 'Davom ettirish' : 'Pauza');
+  $('#btn-xray').title = state.demo ? tr("Atrofdagi BTR yashiriladi; mexanizm yoki tizim qoladi, dvigatel korpusi shaffof bo'lib, ichidagi oqim ko'rinadi") : tr("Zirh shaffof bo'ladi, ichki qismlar ko'rinadi");
+  $('#btn-explode').title = state.demo ? tr("Faqat shu mexanizm yoki tizimning o'z qismlari ajraladi") : tr("BTR qismlarga ajralib havoda yoyiladi; qayta bosilsa yig'iladi");
+  startPh.shown = -1;
+  render();
+  if (state.demo) buildDemoLabels();
+  queueFit();
+}
+document.querySelectorAll('[data-lang-set]').forEach((b) => b.addEventListener('click', () => applyLang(b.dataset.langSet)));
+applyLang();
 applyMeshStates();
 requestAnimationFrame(() => { frame(); $('#loading').hidden = true; });

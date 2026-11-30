@@ -19,8 +19,9 @@ const ball = (r = 0.03) => new THREE.Mesh(new THREE.SphereGeometry(r, 12, 10), S
 export function buildSteering(axleZ) {
   const g = new THREE.Group();
   const [z1, z2] = axleZ;           // old ikki ko'prik
-  const KX = 0.82, YT = 0.5;        // burilish richaglari uchi, tortqilar balandligi
-  const GB = new THREE.Vector3(0.5, 0.78, 2.72); // rul mexanizmi (haydovchi ostida, chapda)
+  // tortqilar korpus tubidan yuqorida (pastga chiqib turmaydi), ko'ndalang tortqilar reduktorlar ortidan o'tadi
+  const KX = 0.82, YT = 0.6, TZ = -0.3; // burilish richaglari uchi, tortqilar balandligi, ko'prikdan siljishi
+  const GB = new THREE.Vector3(0.5, 0.85, 2.72); // rul mexanizmi (haydovchi ostida, chapda)
 
   // rul mexanizmi korpusi va gidronasos
   const gbox = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.2, 0.22), OLIVE); gbox.position.copy(GB); g.add(gbox);
@@ -40,7 +41,7 @@ export function buildSteering(axleZ) {
     const a = steer;                                   // g'ildirak burilish burchagi (rad)
     // soshka: rul mexanizmidan pastga, burilishga qarab oldinga-orqaga tebranadi
     const pTop = GB.clone().add(v(0, -0.1, 0));
-    const pEnd = pTop.clone().add(v(0, -0.2 * Math.cos(a * 1.4), 0.2 * Math.sin(a * 1.4)));
+    const pEnd = pTop.clone().add(v(0, -0.15 * Math.cos(a * 1.4), 0.15 * Math.sin(a * 1.4)));
     setRod(pitman, pTop, pEnd);
     // 1-ko'prik chap burilish richagi (bo'ylama tortqi shunga ulanadi)
     const k1 = v(KX, YT, z1), arm1End = k1.clone().add(v(Math.sin(a) * 0.04, 0.12, -0.18 * Math.cos(a) - 0.0));
@@ -51,13 +52,13 @@ export function buildSteering(axleZ) {
     // ko'ndalang tortqilar va burilish richaglari (har ikkala ko'prikda)
     [[z1, a, 0], [z2, a * 0.55, 1]].forEach(([z, ang, i]) => {
       const L = v(KX, YT, z), R = v(-KX, YT, z);
-      const lEnd = L.clone().add(v(-0.18 * Math.sin(0.25 + ang) * 0 - 0.04, 0, -0.2)).add(v(Math.sin(ang) * 0.12, 0, 0));
-      const rEnd = R.clone().add(v(0.04, 0, -0.2)).add(v(Math.sin(ang) * 0.12, 0, 0));
+      const lEnd = L.clone().add(v(-0.04, 0, TZ)).add(v(Math.sin(ang) * 0.12, 0, 0));
+      const rEnd = R.clone().add(v(0.04, 0, TZ)).add(v(Math.sin(ang) * 0.12, 0, 0));
       setRod(arms[i][0], L, lEnd); setRod(arms[i][1], R, rEnd); setRod(tie[i], lEnd, rEnd);
       joints[i * 2].position.copy(lEnd); joints[i * 2 + 1].position.copy(rEnd);
     });
     // oraliq richag va 1-2 ko'priklar orasidagi tortqi
-    const idTop = v(0.62, 0.62, (z1 + z2) / 2), idEnd = idTop.clone().add(v(0, -0.14, Math.sin(a) * 0.12));
+    const idTop = v(0.62, 0.74, (z1 + z2) / 2), idEnd = idTop.clone().add(v(0, -0.12, Math.sin(a) * 0.12));
     setRod(idler, idTop, idEnd);
     const k2arm = v(KX, YT + 0.1, z2 - 0.15 + Math.sin(a * 0.55) * 0.05);
     setRod(link12, arm1End.clone().add(v(0, -0.06, -0.02)), k2arm);

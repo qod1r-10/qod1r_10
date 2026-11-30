@@ -130,19 +130,19 @@ button { font: inherit; color: inherit; }
   text-wrap: balance;
 }
 
-/* Uch ustun: chapda tanlangan qism haqida ma'lumot, o'rtada BTR, o'ngda asosiy qismlar menyusi */
+/* Uch ustun: chapda asosiy qismlar menyusi, o'rtada BTR, o'ngda tanlangan qism haqida ma'lumot */
 .main {
   min-height: 0;
   display: grid;
-  grid-template-columns: var(--info-w) minmax(0, 1fr) var(--panel-w);
-  grid-template-areas: "info view menu";
+  grid-template-columns: var(--panel-w) minmax(0, 1fr) var(--info-w);
+  grid-template-areas: "menu view info";
 }
 .viewer { grid-area: view; }
 .side-info {
   grid-area: info;
   min-height: 0;
   overflow-y: auto;
-  border-right: 1px solid var(--line);
+  border-left: 1px solid var(--line);
   background: var(--surface);
   color: var(--fg);
 }
@@ -298,6 +298,11 @@ button { font: inherit; color: inherit; }
 
 /* "Qo'shimcha" namoyishi: modeldagi raqamli yorliqlar */
 .dlabels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.dlabels[hidden] { display: none; }
+/* raqam qism ustida emas, chetroqda turadi va ingichka chiziq bilan qismdagi nuqtaga ulanadi */
+.dl-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.dl-lines line { stroke: rgb(255 255 255 / 0.55); stroke-width: 1.2; }
+.dl-lines circle { fill: #f2a33a; stroke: rgb(14 16 11 / 0.8); stroke-width: 1; }
 .dl {
   position: absolute; left: 0; top: 0;
   display: grid; place-items: center;
@@ -305,14 +310,51 @@ button { font: inherit; color: inherit; }
   border-radius: 99px;
   background: rgb(14 16 11 / 0.7);
   border: 1px solid rgb(255 255 255 / 0.22);
+  pointer-events: auto; cursor: pointer;
 }
+.dl:hover b, .dl.is-on b { background: #fff3c4; box-shadow: 0 0 0 2px #f2a33a; }
+.dl:focus-visible { outline: 2px solid #fff3c4; outline-offset: 1px; }
+/* yorliq yoki qism bosilganda: nomi va vazifasi */
+.dpop {
+  position: absolute; left: 0; top: 0; z-index: 6;
+  max-width: min(300px, calc(100% - 16px));
+  padding: 9px 30px 10px 11px;
+  border-radius: 8px;
+  background: rgb(16 19 13 / 0.94);
+  border: 1px solid rgb(242 163 58 / 0.55);
+  color: #eef0e6;
+  box-shadow: 0 6px 22px rgb(0 0 0 / 0.45);
+  font-size: 13px; line-height: 1.42;
+}
+.dpop[hidden] { display: none; }
+.dpop-h { margin: 0 0 4px; display: flex; gap: 7px; align-items: baseline; font-weight: 600; font-size: 14px; }
+.dpop-h b { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 4px; border-radius: 99px; background: #f2a33a; color: #1b1405; font: 700 11.5px/1 var(--font-mono); flex: none; }
+.dpop-b { margin: 0; color: #d3d7c8; }
+.dpop-x { position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; border: 0; border-radius: 6px; background: none; color: #d3d7c8; font-size: 17px; line-height: 1; cursor: pointer; }
+.dpop-x:hover { background: rgb(255 255 255 / 0.1); }
 .dl b {
   display: grid; place-items: center;
-  min-width: 22px; height: 22px; padding: 0 4px; border-radius: 99px;
+  min-width: 20px; height: 20px; padding: 0 4px; border-radius: 99px;
   background: #f2a33a; color: #1b1405;
   font: 700 12.5px/1 var(--font-mono);
 }
 .dl-side b { background: #cfd5c0; }
+/* O't oldirish bosqichlari: kalit (0 / I / II), «MASSA» belgisi, bosqichlar ro'yxati */
+.phases { margin: 8px 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; display: grid; grid-template-columns: 64px 1fr; gap: 4px 10px; }
+.ph-ctl { grid-row: span 2; display: grid; justify-items: center; gap: 4px; align-content: start; }
+.ph-key { width: 60px; height: 60px; }
+.ph-key .ph-kb { fill: #23261f; stroke: #8a9096; stroke-width: 2; }
+.ph-key text { fill: #cfd5c0; font: 700 8px var(--font-mono); text-anchor: middle; }
+.ph-key g { fill: #e9c46a; transition: transform 0.4s ease; }
+.ph-massa { font: 700 10px/1 var(--font-mono); letter-spacing: 0.06em; padding: 4px 6px; border-radius: 5px; background: #3a2a26; color: #b9a8a0; }
+.ph-massa.on { background: #2f6b33; color: #e8ffe6; }
+.ph-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
+.ph-btn { width: 100%; display: flex; gap: 7px; align-items: center; text-align: left; border: 1px solid var(--line); border-radius: 6px; background: none; color: var(--fg); padding: 4px 7px; font-size: 12.5px; cursor: pointer; }
+.ph-btn b { display: inline-grid; place-items: center; min-width: 18px; height: 18px; border-radius: 99px; background: var(--line); font: 700 10.5px/1 var(--font-mono); }
+.ph-btn[aria-pressed="true"] { border-color: #f2a33a; background: rgb(242 163 58 / 0.12); }
+.ph-btn[aria-pressed="true"] b { background: #f2a33a; color: #1b1405; }
+.ph-text { grid-column: 1 / -1; margin: 4px 0 2px; font-size: 12.5px; line-height: 1.45; min-height: 3.6em; }
+.phases .demo-link { grid-column: 1 / -1; justify-self: start; }
 /* Namoyish paneli: doira tanlovi, qadamlar, ranglar, takt ko'rsatkichi */
 .seg { display: flex; margin: 10px 0 8px; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
 .seg-btn { flex: 1; border: 0; background: none; padding: 8px 10px; font: 600 15px/1.2 var(--font-display); letter-spacing: 0.02em; color: var(--muted); cursor: pointer; }
@@ -378,11 +420,11 @@ button.pl-item:hover { background: var(--accent-soft); }
 .pl-item.is-on .pl-note { color: #3a2a10; }
 .cat-extra { margin-top: 6px; border-top: 1px dashed var(--line); padding-top: 6px; }
 
-/* O'ng panel */
+/* Chap panel (asosiy qismlar menyusi) */
 .panel {
   min-height: 0;
   overflow-y: auto;
-  border-left: 1px solid var(--line);
+  border-right: 1px solid var(--line);
   background: var(--surface);
   color: var(--fg);
 }
@@ -505,7 +547,7 @@ button.pl-item:hover { background: var(--accent-soft); }
   .info { border-bottom: 0; }
 }
 
-/* Chap ma'lumot paneli katta ekranda ixchamroq: ko'proq matn bir ekranga sig'adi */
+/* O'ng ma'lumot paneli katta ekranda ixchamroq: ko'proq matn bir ekranga sig'adi */
 @media (min-width: 861px) {
   .side-info { font-size: 13px; line-height: 1.45; }
   .side-info .crumbs { padding: 8px 12px 0; font-size: 11px; }
@@ -539,8 +581,8 @@ button.pl-item:hover { background: var(--accent-soft); }
   .app { height: auto; display: block; }
   .main { display: block; }
   .viewer { height: 58vh; min-height: 320px; }
-  .panel { border-left: 0; border-top: 1px solid var(--line); overflow: visible; }
-  .side-info { border-right: 0; border-top: 1px solid var(--line); overflow: visible; }
+  .panel { border-right: 0; border-top: 1px solid var(--line); overflow: visible; }
+  .side-info { border-left: 0; border-top: 1px solid var(--line); overflow: visible; }
   .top h1 { font-size: 19px; }
   .top { flex-wrap: wrap; row-gap: 6px; }
   .top-text { flex: 1 1 calc(100% - 52px); }

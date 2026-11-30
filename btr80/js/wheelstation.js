@@ -42,16 +42,15 @@ export function buildWheelStation(real, steer, spin, c, list) {
 
   /* Osma — kuzovga mahkamlangan (real guruhida, dunyo koordinatalarida) */
   const sus = new THREE.Group();
-  const kx = c.x + inX * 0.32, px = c.x + inX * 0.72;   // shkvoren (bo'g'in) va kuzov sharnirlari
-  for (const [dy, w] of [[0.24, 0.18], [-0.2, 0.24]]) {        // yuqori va pastki richag (A shakl)
+  // Richaglarning kuzov sharnirlari g'ildirak nishasi ichida (korpus tubidan pastga chiqmaydi); torsion vallar korpus ichida
+  const kx = c.x + inX * 0.3, px = c.x + inX * 0.5;   // shkvoren (bo'g'in) va kuzov sharnirlari
+  for (const [dy, w] of [[0.24, 0.17], [-0.1, 0.2]]) {        // yuqori va pastki richag (A shakl)
     for (const dz of [-w, w]) sus.add(rod([px, c.y + dy + 0.03, c.z + dz], [kx, c.y + dy, c.z], 0.028, OLIVE));
     const bush = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, w * 2 + 0.06, 12), DARK); bush.rotation.x = Math.PI / 2; bush.position.set(px, c.y + dy + 0.03, c.z); sus.add(bush);
     const ball = new THREE.Mesh(new THREE.SphereGeometry(0.04, 12, 10), STEEL); ball.position.set(kx, c.y + dy, c.z); sus.add(ball);
   }
-  sus.add(rod([kx, c.y + 0.24, c.z], [kx, c.y - 0.2, c.z], 0.035, OLIVE));                       // burilish mushti (shkvoren)
-  sus.add(rod([px, c.y - 0.17, c.z], [px, c.y - 0.17, c.z - 0.95], 0.03, STEEL, 12));           // bo'ylama torsion val
-  const anchor = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.08), OLIVE); anchor.position.set(px, c.y - 0.17, c.z - 0.95); sus.add(anchor);
-  const shockA = [c.x + inX * 0.38, c.y - 0.16, c.z + 0.12], shockB = [c.x + inX * 0.62, c.y + 0.52, c.z + 0.2];
+  sus.add(rod([kx, c.y + 0.24, c.z], [kx, c.y - 0.1, c.z], 0.035, OLIVE));                       // burilish mushti (shkvoren)
+  const shockA = [c.x + inX * 0.38, c.y - 0.06, c.z + 0.12], shockB = [c.x + inX * 0.5, c.y + 0.52, c.z + 0.2];
   sus.add(rod(shockA, [ (shockA[0] + shockB[0]) / 2, (shockA[1] + shockB[1]) / 2, (shockA[2] + shockB[2]) / 2 ], 0.032, STEEL));
   sus.add(rod([(shockA[0] + shockB[0]) / 2, (shockA[1] + shockB[1]) / 2, (shockA[2] + shockB[2]) / 2], shockB, 0.045, OLIVE, 14));
   const bump = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.08, 12), RUBBER); bump.position.set(kx + inX * 0.12, c.y + 0.36, c.z); sus.add(bump);
@@ -59,7 +58,7 @@ export function buildWheelStation(real, steer, spin, c, list) {
 
   /* Yarim o'q va sharnir chexollari */
   const hs = new THREE.Group();
-  const inner = [c.x + inX * (Math.abs(c.x) - 0.2), c.y - 0.03, c.z], outer = [c.x + inX * 0.3, c.y, c.z];
+  const inner = [c.x + inX * (Math.abs(c.x) - 0.2), c.y + 0.11, c.z], outer = [c.x + inX * 0.3, c.y, c.z]; // reduktor chiqishi korpus ichida, yuqoriroqda
   hs.add(rod(inner, outer, 0.028, STEEL, 12));
   for (const [p, dir] of [[outer, inX], [inner, -inX]]) {
     const boot = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.065, 0.13, 14), RUBBER);

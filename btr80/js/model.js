@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { buildEngine, buildGearbox, buildTransfer, buildDiff } from './mech.js';
 import { buildDashboard, buildRadio, buildFVU, buildWaterjet, buildCooling, buildSteeringWheel, buildCommanderKit, buildWinch, buildFireSuppression, buildRadiator, buildLubrication, buildStarter, buildAccessories } from './details.js';
-import { PP_OFF, toPP } from './layout.js';
+import { PP_OFF, toPP, MASSA_SW } from './layout.js';
 import { driveshaftBetween, batteryModel, steerModel, seatModel, tankModel, extModel, gaugeSet } from './assets.js';
 
 const C = {
@@ -242,7 +242,8 @@ export function buildBTR80({ exterior = true, v8 = null, assets = {} } = {}) {
     // BTR-80 da osma mustaqil: ko'prik bu korpusga mahkamlangan bosh uzatma, g'ildiraklarga yarim o'qlar boradi.
     // Yaxlit balka faqat soddalashtirilgan (haqiqiy modelsiz) ko'rinishda chiziladi.
     if (exterior) add('axles', cylBetween([x, 0.56, -1.08], [x, 0.56, 1.08], 0.075, C.darkSteel));
-    addMech(buildDiff(assets), [x, 0.58, 0]);
+    // bosh uzatma (reduktor) korpus ichida, tubdan pastga chiqmaydi; 4-ko'prikdagisi dvigatel karteri ostida
+    { const d = buildDiff(assets); addMech(d, [x, exterior ? 0.58 : (x < -2 ? 0.63 : 0.67), 0]); if (!exterior) d.root.scale.setScalar(0.75); }
     // bosh uzatma korpus tubidan biroz ko'tarilib turadi: ustida pol qopqog'i (korpus qismi)
     if (!exterior && x > 1.5) { // 1-ko'prik boshqaruv bo'limida; 2- va 3-ko'prik pol listlari ostida, 4-si dvigatel ostida
       const cov = new THREE.Group();
@@ -298,7 +299,7 @@ export function buildBTR80({ exterior = true, v8 = null, assets = {} } = {}) {
   shaft(gbOut, [0.16, 0.8, 0], 0.045);
   for (const x of AX) {
     const from = x > 0 ? [0.16, 0.74, 0.08] : [-0.26, 0.74, -0.08];
-    shaft(from, [x + (x > 0 ? -0.2 : 0.2), 0.6, 0], 0.04);
+    shaft(from, [x + (x > 0 ? -0.16 : 0.16), x < -2 ? 0.64 : 0.68, 0], 0.04);
   }
   // Suv to'piga val: taqsimlash qutisidan pol ostida, 3- va 4-ko'prik reduktorlari yonidan suv to'pi kardaniga
   { const wp = [[-0.4, 0.72, 0.12], [-0.75, 0.7, 0.32], [-2.5, 0.7, 0.32], [-2.74, 0.71, 0.24], [-2.66, 0.72, 0.02]];
@@ -479,6 +480,15 @@ export function buildBTR80({ exterior = true, v8 = null, assets = {} } = {}) {
   const dashB = buildDashboard(); // ko'rsatkichlari yurishda jonli o'zgaradi
   dashB.group.position.set(0.8, 0.36, 0.12); drv.add(dashB.group);
   root.userData.dash = dashB;
+  // «MASSA» tugmasi va o't oldirish kaliti — paneldagi "МАССА" va "СТАРТЕР" belgilari ustida (o't oldirish namoyishida harakatlanadi)
+  const massaBtn = cyl(0.014, 0.014, 0.016, 0x2a2c29, 18); massaBtn.rotation.z = Math.PI / 2; massaBtn.position.set(0.706, 0.25, 0.417); massaBtn.name = 'massaBtn'; drv.add(massaBtn);
+  const ign = new THREE.Group(); ign.name = 'u_ignkey'; ign.position.set(0.712, 0.294, 0.3345); drv.add(ign);
+  { const bez = cyl(0.022, 0.022, 0.012, 0x8a9096, 20); bez.rotation.z = Math.PI / 2; bez.position.x = -0.004; ign.add(bez);
+    for (const [a, c] of [[0, 0xdedfd6], [-Math.PI / 4, 0x9fd36b], [-Math.PI / 2, 0xe0a33a]]) { const mk = box(0.002, 0.006, 0.003, c); mk.position.set(-0.011, Math.cos(a) * 0.026, -Math.sin(a) * 0.026); ign.add(mk); } }
+  const ignKey = new THREE.Group(); ignKey.name = 'ignKey'; ignKey.position.x = -0.012; ign.add(ignKey);
+  { const blade = box(0.014, 0.03, 0.007, 0x2b2d31); blade.position.x = -0.007; ignKey.add(blade);
+    const bow = box(0.006, 0.022, 0.026, 0x1d1f22); bow.position.set(-0.016, 0.018, 0); ignKey.add(bow); }
+  root.userData.startCtl = { massaBtn, ignKey };
   // Boshqaruv bo'limi isitgichi (otopitel): haydovchi va komandir o'rtasida, chig'ir ustida
   {
     const ht = new THREE.Group(); ht.name = 'u_cabheater';
@@ -661,6 +671,23 @@ export function buildBTR80({ exterior = true, v8 = null, assets = {} } = {}) {
   }
   // akkumulyatorlar tokchasi
   { const shelf = box(1.08, 0.03, 0.32, C.armorDark); shelf.position.set(-2.12, 1.445, 0.98); add('battery', shelf); }
+  // Akkumulyatorlar uzgichi (massa uzgichi): masofadan boshqariladi — haydovchi «MASSA» tugmasini bosganda
+  // kontakt richagi akkumulyatorlar minusini korpusga ulaydi (o't oldirish namoyishida harakatlanadi)
+  {
+    const ms = new THREE.Group(); ms.name = 'u_massa'; ms.userData.unit = true;
+    const [mx, my, mz] = MASSA_SW, fz = mz - 0.045; // old (ichki) yuzasi
+    const body = box(0.1, 0.12, 0.09, 0x3b3f3a); body.position.set(mx, my, mz); ms.add(body);
+    const coil = cyl(0.028, 0.028, 0.06, 0x6b7075, 14); coil.position.set(mx, my + 0.09, mz); ms.add(coil);
+    for (const dx of [-0.03, 0.03]) { const st = cyl(0.009, 0.009, 0.014, 0xb87333, 10); st.rotation.x = Math.PI / 2; st.position.set(mx + dx, my + 0.02, fz - 0.007); ms.add(st); }
+    const lever = new THREE.Group(); lever.name = 'massaLever'; lever.position.set(mx - 0.03, my + 0.02, fz - 0.016); ms.add(lever);
+    const bar = box(0.07, 0.012, 0.008, 0xc98a3c); bar.position.x = 0.03; lever.add(bar);
+    lever.rotation.z = 0.6; // uzilgan holat
+    const cab = (pts) => { const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))), 24, 0.008, 6), mat(C.rubber)); ms.add(m); };
+    cab([[-1.72, 1.76, 0.98], [-1.64, 1.72, 0.95], [-1.54, 1.62, 0.89], [mx - 0.03, my + 0.02, fz - 0.012]]);      // akkumulyator minusidan
+    cab([[mx + 0.03, my + 0.02, fz - 0.012], [mx + 0.06, my - 0.03, fz], [mx + 0.06, my - 0.08, mz + 0.1], [mx + 0.05, my - 0.1, mz + 0.16]]); // korpusga (massa)
+    add('battery', ms);
+    root.userData.massaLever = lever;
+  }
 
   const fvu = buildFVU();
   fvu.position.set(1.5, 1.2, -0.62); // ФВУ chap bortda, 2- va 1-ko'prik arkalari orasida, pol listi ustida (TO va IE, rasm 4.1, 14)

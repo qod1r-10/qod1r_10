@@ -100,25 +100,25 @@ export function buildCoolFlow() {
 
   // Raqamli yorliqlar: suyuqlik o'tadigan qismlar tartibi bilan (paneldagi ro'yxat bilan bir xil).
   // unit — yoyilmada yorliq qaysi bo'lak bilan birga siljishi.
-  const L = (n, text, pos, unit) => ({ n, text, pos, unit });
+  const L = (n, text, pos, unit, fn) => ({ n, text, pos, unit, fn });
   const common = [
-    L(1, 'Suyuqlik nasosi', [-3.3, 0.86, 0.12], 'u_pump'),
-    L(2, "Silindrlar bloki g'ilofi", [-2.75, 0.88, 0.34], 'u_engine'),
-    L(3, "Silindrlar kallagi g'ilofi", [-2.45, 1.3, 0.34], 'u_engine'),
-    L(4, "Suv yig'uvchi quvurlar", [-3.08, 1.31, 0.3], 'u_coll_r'),
+    L(1, 'Suyuqlik nasosi', [-3.3, 0.86, 0.12], 'u_pump', "Tirsakli valdan tasma orqali aylanib, suyuqlikni dvigatel g'iloflari va radiator orqali majburan aylantiradi."),
+    L(2, "Silindrlar bloki g'ilofi", [-2.75, 0.88, 0.34], 'u_engine', "Silindr gilzalarini o'rab turgan bo'shliq: suyuqlik gilzalar issiqligini olib ketadi."),
+    L(3, "Silindrlar kallagi g'ilofi", [-2.45, 1.3, 0.34], 'u_engine', "Kallakdagi yonish kamerasi va klapanlar atrofini sovitadi."),
+    L(4, "Suv yig'uvchi quvurlar", [-3.08, 1.31, 0.3], 'u_coll_r', "Ikkala qator kallagidan isigan suyuqlikni yig'ib, termostatga olib boradi."),
   ];
   const labels = {
     small: [...common,
-      L(5, 'Termostat (yopiq)', [-3.2, 1.5, 0.32], 'u_thermo'),
-      L(6, "Aylanib o'tish shlangi", [-3.27, 1.12, 0.22], 'u_bypass'),
+      L(5, 'Termostat (yopiq)', [-3.2, 1.5, 0.32], 'u_thermo', "Suyuqlik 80 °C dan sovuq: termostat yopiq, suyuqlikni radiatorga o'tkazmaydi — dvigatel tezroq qiziydi."),
+      L(6, "Aylanib o'tish shlangi", [-3.27, 1.12, 0.22], 'u_bypass', "Termostat yopiqligida suyuqlikni radiatorni chetlab yana nasosga qaytaradi."),
     ],
     large: [...common,
-      L(5, 'Termostat (ochiq)', [-3.2, 1.5, 0.32], 'u_thermo'),
-      L(6, 'Yuqori shlang', [-3.34, 1.66, 0.3], 'u_hose_up'),
-      L(7, 'Radiator', [RX, RY + 0.05, -0.42], 'u_radiator'),
-      L(8, 'Pastki shlang', [-3.47, 1.0, -0.32], 'u_hose_low'),
-      L('A', 'Kengaytiruvchi bakcha', [-3.66, 1.16, 0.6], 'u_tank'),
-      L('B', 'Ventilyator', [RX - 0.15, RY - 0.3, 0], 'u_fan'),
+      L(5, 'Termostat (ochiq)', [-3.2, 1.5, 0.32], 'u_thermo', "80 °C da ochila boshlab, 93 °C da to'liq ochiladi va issiq suyuqlikni radiatorga yo'naltiradi."),
+      L(6, 'Yuqori shlang', [-3.34, 1.66, 0.3], 'u_hose_up', "Termostatdan chiqqan issiq suyuqlikni radiatorning yuqori bakchasiga olib boradi."),
+      L(7, 'Radiator', [RX, RY + 0.05, -0.42], 'u_radiator', "Issiq suyuqlik yupqa naychalarda oqib, ventilyator haydagan havoga issiqlik beradi va soviydi."),
+      L(8, 'Pastki shlang', [-3.47, 1.0, -0.32], 'u_hose_low', "Radiatorda sovigan suyuqlikni nasosga qaytaradi."),
+      L('A', 'Kengaytiruvchi bakcha', [-3.66, 1.16, 0.6], 'u_tank', "Qiziganda kengaygan suyuqlikni qabul qiladi, tizimni to'ldirib turadi va bug'ni chiqaradi."),
+      L('B', 'Ventilyator', [RX - 0.15, RY - 0.3, 0], 'u_fan', "Radiator orqali havo oqimini hosil qiladi; dvigateldan gidromufta orqali aylanadi."),
     ],
   };
   return { group: F.group, sets: F.sets, setCircuit: F.setCircuit, update: F.update, labels, get circuit() { return F.circuit; } };

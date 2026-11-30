@@ -45,12 +45,13 @@ export const DEMOS = [
     note: "Bitta ish sikli tirsakli valning ikki aylanishida (720°) bajariladi: har bir taktda porshen bir chetki nuqtadan (YuChN yoki PChN) ikkinchisiga yuradi. Yuqoridagi ko'rsatkich 1-silindrda hozir qaysi takt ketayotganini bildiradi.",
     // raqamlar plakat "Dvigatel mexanizmi" bilan bir xil
     labels: [
-      { n: 8, mesh: 'piston_0', at: [0.5, 1, 0.5], text: 'Porshen' },
-      { n: 13, mesh: 'pring_c1_0', at: [0.5, 0.5, 0.5], text: 'Yuqori kompression xalqa' },
-      { n: 6, mesh: 'rod_0', at: [0.5, 0.5, 0.5], text: 'Shatun' },
-      { n: 61, mesh: 'crank', at: [0.25, 0.5, 0.5], text: 'Tirsakli val' },
-      { n: 57, mesh: 'crank', at: [1, 0.95, 0.5], text: 'Maxovikni tishli gardishi' },
-      { n: 'G', gas: 0, text: "Silindr ichidagi gaz: ko'k — havo, oq — siqilgan havo, sariq-qizil — yonish, kulrang — ishlatilgan gazlar" },
+      // har bir yorliq boshqa silindrda: raqamlar bir joyga to'planmaydi
+      { n: 8, mesh: 'piston_2', at: [0.5, 1, 0.5], text: 'Porshen', fn: "Yonish gazlari bosimini qabul qilib, uni porshen barmog'i va shatun orqali tirsakli valga uzatadi; kiritish, siqish va chiqarish taktlarida havo va gazlarni suradi." },
+      { n: 13, mesh: 'pring_c1_5', at: [0.5, 0.5, 0.5], text: 'Yuqori kompression xalqa', fn: "Porshen bilan silindr devori orasini zichlaydi: siqilgan havo va gazlarning karterga o'tishiga yo'l qo'ymaydi, porshen issiqligini silindr devoriga uzatadi." },
+      { n: 6, mesh: 'rod_6', at: [0.5, 0.5, 0.5], text: 'Shatun', fn: "Porshenni tirsakli val bo'yni bilan bog'laydi: porshenning ilgarilama-qaytma harakatini valning aylanma harakatiga aylantiradi." },
+      { n: 61, mesh: 'crank', at: [0.25, 0.5, 0.5], text: 'Tirsakli val', fn: "Shatunlardan kelgan kuchlarni burovchi momentga aylantiradi va uni maxovik orqali transmissiyaga uzatadi; gaz taqsimlash mexanizmi va yordamchi agregatlarni aylantiradi." },
+      { n: 57, mesh: 'crank', at: [1, 0.95, 0.5], text: 'Maxovikni tishli gardishi', fn: "Maxovik tirsakli valning bir tekis aylanishini ta'minlaydi va porshenlarni chetki nuqtalardan o'tkazadi; uning tishli gardishiga ishga tushirishda starter shesternyasi ilashadi." },
+      { n: 'G', gas: 0, text: "Silindr ichidagi gaz: ko'k — havo, oq — siqilgan havo, sariq-qizil — yonish, kulrang — ishlatilgan gazlar", fn: "1-silindrdagi takt: kiritishda havo kiradi, siqishda u qiziydi, ish yo'lida purkalgan yoqilg'i yonadi, chiqarishda ishlatilgan gazlar chiqariladi." },
     ],
     poster: 'mexanizm', posterRange: [[1, 17], [57, 65], [67, 67]],
     fig: 'crank',
@@ -73,11 +74,11 @@ export const DEMOS = [
     note: "Tirsakli val ikki marta aylanganda har bir klapan bir marta ochiladi. Pastdagi ko'rsatkich 1-silindr klapanlarining holatini bildiradi.",
     // raqamlar plakat "Dvigatel mexanizmi" bilan bir xil
     labels: [
-      { n: 61, mesh: 'crank', at: [0.25, 0.2, 0.5], text: 'Tirsakli val (harakat manbai)' },
-      { n: 28, mesh: 'cam', at: [0.3, 0.5, 0.5], text: 'Taqsimlash vali mushtumchalari' },
-      { n: 31, mesh: 'push_0', at: [0.5, 0.5, 0.5], text: 'Turtgich shtangasi' },
-      { n: 32, mesh: 'valve_0', at: [0.5, 1, 0.5], text: 'Kiritish klapani' },
-      { n: 'G', gas: 0, text: "Silindr ichidagi gaz: klapan ochilganda havo kiradi yoki gaz chiqadi" },
+      { n: 61, mesh: 'crank', at: [0.25, 0.2, 0.5], text: 'Tirsakli val (harakat manbai)', fn: "Taqsimlash shesternyalari orqali taqsimlash valini o'zidan 2 marta sekin aylantiradi." },
+      { n: 28, mesh: 'cam', at: [0.7, 0.5, 0.5], text: 'Taqsimlash vali mushtumchalari', fn: "Har bir mushtumcha o'z vaqtida turtgichni ko'tarib, tegishli klapanni ochadi; mushtumcha o'tib ketgach, klapanni prujina yopadi." },
+      { n: 31, mesh: 'push_3', at: [0.5, 0.5, 0.5], text: 'Turtgich shtangasi', fn: "Turtgich harakatini kallakdagi koromisloga uzatadi." },
+      { n: 32, mesh: 'valve_9', at: [0.5, 1, 0.5], text: 'Kiritish klapani', fn: "Kiritish taktida ochilib silindrga havo kiritadi, qolgan taktlarda prujina uni yopiq ushlaydi." },
+      { n: 'G', gas: 0, text: "Silindr ichidagi gaz: klapan ochilganda havo kiradi yoki gaz chiqadi", fn: "Kiritish klapani ochiq — havo kiradi; chiqarish klapani ochiq — ishlatilgan gazlar chiqadi; ikkalasi yopiq — siqish va ish yo'li." },
     ],
     poster: 'mexanizm', posterRange: [[18, 56], [66, 66]],
     fig: 'valvetrain',
@@ -184,14 +185,21 @@ export const DEMOS = [
     show: ['starter'], xray: ['battery', 'crank'], context: ['engine'], faint: [],
     view: [0.1, 0.5, 1],
     focus: [[-3.3, 0.75, -0.6], [-1.55, 1.95, 1.1]], // kamera dvigatel atrofiga qaratiladi (akkumulyator oldinda, kabel bo'ylab)
-    swatches: [['#ffe14d', 'elektr toki'], ['#ffd24a', 'yoqilg\'i']],
+    swatches: [['#ffe14d', 'akkumulyator toki'], ['#9fd3ff', 'boshqaruv toki (kalitdan)'], ['#6dff8a', 'generator toki'], ['#ffd24a', 'yoqilg\'i']],
     live: 'strokes',
     desc: "KamAZ-7403 dizel dvigatelida uchqun (svecha) yo'q: siqish taktining oxirida havo 500–700 °C gacha qiziydi va forsunka purkagan yoqilg'i unda o'z-o'zidan alangalanadi. Dvigatelni o't oldirish uchun uni starter bilan aylantirish kerak; sovuq havoda elektrofakel havoni oldindan qizdiradi.",
     circuits: {
       starter: {
         title: 'Starter bilan ishga tushirish',
-        when: "Kalit burilganda akkumulyatordan tok tortish relesiga boradi: rele shesternyani maxovik gardishiga kiritadi va starter dvigatelini ulaydi. Starter tirsakli valni aylantiradi, silindrlarda havo siqilib, purkalgan yoqilg'i o'z-o'zidan alangalanadi.",
-        steps: ['Akkumulyator batareyalari (24 V)', 'Kuch kabeli', 'Starter tortish relesi', 'Starter elektrodvigateli', 'Shesternya va maxovik tishli gardishi'],
+        when: "Avval «MASSA» tugmasi bosiladi, keyin kalit «START» holatiga buraladi. Akkumulyator faqat ishga tushirish paytida starterga tok beradi; dvigatel ishlagach tokni generator beradi va akkumulyatorni zaryadlaydi.",
+        steps: ["«MASSA» tugmasi va akkumulyatorlar uzgichi", 'Akkumulyator batareyalari (24 V)', "O't oldirish kaliti", 'Kuch kabeli', 'Starter tortish relesi', 'Starter elektrodvigateli', 'Shesternya va maxovik tishli gardishi', 'Generator'],
+        // bosqichlar avtomatik ketma-ket ko'rsatiladi (har biri bosilsa, o'sha bosqichda to'xtaydi)
+        phases: [
+          { title: "Dvigatel to'xtagan", text: "Massa uzilgan: akkumulyatorlar mashina tarmog'idan ajratilgan, zanjirlarda tok yo'q.", dur: 1.6 },
+          { title: "«MASSA» tugmasi bosildi", text: "Akkumulyatorlar uzgichi minusni korpusga ulaydi — mashina tarmog'iga tok beriladi. Kalit I holatga buraladi: asboblar va boshqaruv zanjirlari tok oladi.", dur: 2.8 },
+          { title: "Kalit «START» holatida", text: "Kalitdan tortish relesiga boshqaruv toki boradi. Rele shesternyani maxovik gardishiga kiritadi va starterni akkumulyatorga ulaydi: starter tirsakli valni aylantiradi, silindrlarda havo siqilib qiziydi, purkalgan yoqilg'i alangalanadi.", dur: 4.6 },
+          { title: 'Dvigatel ishladi', text: "Kalit qo'yib yuboriladi va I holatga qaytadi: rele uziladi, shesternya maxovikdan chiqadi, starter to'xtaydi. Endi barcha iste'molchilarni generator ta'minlaydi va akkumulyatorni zaryadlaydi — akkumulyator tok bermaydi." },
+        ],
       },
       cold: {
         title: 'Sovuq havoda: elektrofakel',

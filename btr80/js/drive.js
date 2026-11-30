@@ -26,7 +26,7 @@ export const FLOW_STEPS = [
 
 export function createDrive(ctx) {
   const { scene, real, interior, axles, getGrid, shadowGround } = ctx;
-  const S = { elev: 0, on: false, idle: false, slow: false, crank: 0, wheelAng: 0, flow: false, v: 0, heading: 0, steer: 0, turret: 0, px: 0, pz: 0, rpm: 800, gear: 'N', t: 0 };
+  const S = { elev: 0, on: false, idle: false, slow: false, spinMul: 1, crank: 0, wheelAng: 0, flow: false, v: 0, heading: 0, steer: 0, turret: 0, px: 0, pz: 0, rpm: 800, gear: 'N', t: 0 };
   const keys = new Set();
 
   /* --- harakatlanuvchi qismlar --- */
@@ -281,7 +281,8 @@ export function createDrive(ctx) {
     }
     const running = S.on || S.idle;
     const slow = S.slow ? 0.25 : 1;
-    const engineSpin = running ? S.rpm / 60 * Math.PI * 2 * 0.1 * slow : 0;
+    // spinMul: o't oldirish namoyishida bosqichga qarab (0 — to'xtagan, ≈0,25 — starter aylantiradi, 1 — ishlayapti)
+    const engineSpin = running ? S.rpm / 60 * Math.PI * 2 * 0.1 * slow * S.spinMul : 0;
     S.crank += engineSpin * dt;
 
     // g'ildiraklar

@@ -30,6 +30,40 @@ const PART = { crank: 'crank', piston: 'crank', rod: 'crank', cam: 'valvetrain',
 // Model koordinatalari -> dvigatel koordinatalari (dvigatel o'qi +x, tirsakli val o'qi y = -0.16 da)
 const K = 0.0075;
 
+// Modeldagi maxovik (tirsakli val mesh'ining orqa uchi, z < Z0) o'qqa nisbatan biroz qiya va siljigan:
+// aylanganda "razvali qochgandek" tebranadi. Disk tekisligini o'qqa tik qilib, markazini o'qqa keltiramiz.
+function fixFlywheel(g, [ax, ay]) {
+  const p = g.attributes.position, nr = g.attributes.normal, Z0 = -33.5;
+  let Sxx = 0, Sxy = 0, Sx = 0, Syy = 0, Sy = 0, n = 0, Sxz = 0, Syz = 0, Sz = 0;
+  let xmin = 1e9, xmax = -1e9, ymin = 1e9, ymax = -1e9;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i) - ax, y = p.getY(i) - ay, z = p.getZ(i), r = Math.hypot(x, y);
+    if (z > Z0 || r < 14) continue;
+    Sxx += x * x; Sxy += x * y; Sx += x; Syy += y * y; Sy += y; n++; Sxz += x * z; Syz += y * z; Sz += z;
+    if (r > 28) { xmin = Math.min(xmin, x); xmax = Math.max(xmax, x); ymin = Math.min(ymin, y); ymax = Math.max(ymax, y); }
+  }
+  if (n < 50 || xmax < xmin) return;
+  // z = a*x + b*y + c tekislik (eng kichik kvadratlar, Kramer qoidasi)
+  const A = [[Sxx, Sxy, Sx], [Sxy, Syy, Sy], [Sx, Sy, n]], B = [Sxz, Syz, Sz];
+  const det = (m) => m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1]) - m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0]) + m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]);
+  const D = det(A); if (Math.abs(D) < 1e-9) return;
+  const col = (k) => A.map((row, i) => row.map((v, j) => (j === k ? B[i] : v)));
+  const a = det(col(0)) / D, b = det(col(1)) / D;
+  const cx = (xmin + xmax) / 2, cy = (ymin + ymax) / 2, cz = Sz / n;
+  const normal = new THREE.Vector3(-a, -b, 1).normalize();
+  const q = new THREE.Quaternion().setFromUnitVectors(normal, new THREE.Vector3(0, 0, 1));
+  const v = new THREE.Vector3(), piv = new THREE.Vector3(cx, cy, cz);
+  for (let i = 0; i < p.count; i++) {
+    if (p.getZ(i) > Z0) continue;
+    v.set(p.getX(i) - ax, p.getY(i) - ay, p.getZ(i)).sub(piv).applyQuaternion(q).add(piv);
+    p.setXYZ(i, v.x - cx + ax, v.y - cy + ay, v.z);
+    if (nr) { v.fromBufferAttribute(nr, i).applyQuaternion(q); nr.setXYZ(i, v.x, v.y, v.z); }
+  }
+  p.needsUpdate = true; if (nr) nr.needsUpdate = true;
+  g.computeBoundingSphere(); g.computeBoundingBox();
+  g.userData.flywheelFix = { tiltDeg: +(Math.atan(Math.hypot(a, b)) * 180 / Math.PI).toFixed(2), offset: [+cx.toFixed(2), +cy.toFixed(2)] };
+}
+
 export function buildV8(asset, kamaz) {
   const { scene, meta } = asset;
   const root = new THREE.Group();
@@ -52,6 +86,7 @@ export function buildV8(asset, kamaz) {
     inner.add(o);
     byName[o.name] = o;
   });
+  if (byName.crank) fixFlywheel(byName.crank.geometry, meta.crankAxis);
 
   const { R, L } = meta;
   const sOf = (psi) => R * Math.cos(psi) + Math.sqrt(L * L - R * R * Math.sin(psi) ** 2);
