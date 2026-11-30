@@ -569,7 +569,7 @@ export function buildStarter() {
   gear.rotation.z = Math.PI / 2; pin.add(gear);
   // akkumulyatordan starterga kuch kabeli
   const cableM = M(0x161616, { metalness: 0.1, roughness: 0.85 });
-  const cable = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[-2.1, 1.76, -0.92], [-1.92, 1.82, -0.6], [-1.92, 1.84, 0.2], [-1.95, 1.6, 0.52], [-2.0, 0.85, 0.52], [-2.4, 0.7, 0.44], [-2.62, 0.74, 0.34]].map((p) => new THREE.Vector3(...p))), 80, 0.012, 6), cableM);
+  const cable = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[-2.1, 1.76, 0.92], [-1.95, 1.5, 0.74], [-2.0, 0.95, 0.6], [-2.4, 0.72, 0.46], [-2.62, 0.74, 0.34]].map((p) => new THREE.Vector3(...p))), 80, 0.012, 6), cableM);
   cable.name = 'u_cable'; g.add(cable);
   // elektrofakel: elektromagnitli klapan va ikki alangali sham (har bir silindr qatorining kiritish kollektorida)
   const ef = unit('u_efakel');

@@ -549,19 +549,20 @@ export function buildBTR80({ exterior = true, v8 = null, assets = {} } = {}) {
     add('lights', ir);
   }
 
-  // Akkumulyatorlar: orqa g'ildirak ustida, korpus ichida (BTR ga oldidan qaraganda chap tomonda, ya'ni mashinaning o'ng bortida)
+  // Akkumulyatorlar: orqa g'ildirak arkasi ustidagi nishada, mashinaning o'ng bortida (TO va IE, rasm 4.2, 13-pozitsiya)
   for (const xx of [-1.86, -2.38]) {
-    if (assets.battery) { const b = batteryModel(assets.battery); b.position.set(xx, 1.59, -0.98); add('battery', b); continue; }
+    if (assets.battery) { const b = batteryModel(assets.battery); b.position.set(xx, 1.59, 0.98); add('battery', b); continue; }
     const bat = box(0.5, 0.26, 0.26, C.battery);
-    bat.position.set(xx, 1.59, -0.98);
+    bat.position.set(xx, 1.59, 0.98);
     add('battery', bat);
-    for (const dz of [-0.07, 0.07]) { const term = cyl(0.02, 0.02, 0.04, 0xb33a2a, 8); term.position.set(xx + dz * 2, 1.74, -0.98); add('battery', term); }
+    for (const dz of [-0.07, 0.07]) { const term = cyl(0.02, 0.02, 0.04, 0xb33a2a, 8); term.position.set(xx + dz * 2, 1.74, 0.98); add('battery', term); }
   }
   // akkumulyatorlar tokchasi
-  { const shelf = box(1.08, 0.03, 0.32, C.armorDark); shelf.position.set(-2.12, 1.445, -0.98); add('battery', shelf); }
+  { const shelf = box(1.08, 0.03, 0.32, C.armorDark); shelf.position.set(-2.12, 1.445, 0.98); add('battery', shelf); }
 
   const fvu = buildFVU();
-  fvu.position.set(1.28, 0.86, 0.82);
+  fvu.position.set(1.28, 0.86, -0.82); // ФВУ chap bortda (TO va IE, rasm 4.1, 14 — ФВУ filtri lyuki)
+  fvu.scale.z = -1; // ko'zgu: filtr devor tomonda qoladi
   add('fvu', fvu);
 
   root.userData.mechs = mechs;

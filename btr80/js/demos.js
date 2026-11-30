@@ -183,7 +183,7 @@ export const DEMOS = [
     name: "O't oldirish (ishga tushirish) tizimi",
     show: ['starter'], xray: ['battery', 'crank'], context: ['engine'], faint: [],
     view: [0.1, 0.5, 1],
-    focus: [[-3.4, 0.45, -1.1], [-1.6, 1.6, 0.6]], // kamera dvigatel atrofiga qaratiladi (akkumulyator oldinda, kabel bo'ylab)
+    focus: [[-3.4, 0.45, -0.6], [-1.6, 1.9, 1.1]], // kamera dvigatel atrofiga qaratiladi (akkumulyator oldinda, kabel bo'ylab)
     swatches: [['#ffe14d', 'elektr toki'], ['#ffd24a', 'yoqilg\'i']],
     live: 'strokes',
     desc: "KamAZ-7403 dizel dvigatelida uchqun (svecha) yo'q: siqish taktining oxirida havo 500–700 °C gacha qiziydi va forsunka purkagan yoqilg'i unda o'z-o'zidan alangalanadi. Dvigatelni o't oldirish uchun uni starter bilan aylantirish kerak; sovuq havoda elektrofakel havoni oldindan qizdiradi.",

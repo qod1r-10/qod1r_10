@@ -107,22 +107,22 @@ export function buildFuelFlow(ud) {
 const AMP = C('#ffe14d'), AMP2 = C('#fff6b0');
 export function buildStartFlow() {
   const F = makeFlow('startflow', ['starter', 'cold']);
-  const cable = [[-2.1, 1.76, -0.92], [-1.92, 1.82, -0.6], [-1.92, 1.84, 0.2], [-1.95, 1.6, 0.52], [-2.0, 0.85, 0.52], [-2.4, 0.7, 0.44], [-2.62, 0.74, 0.34]];
+  const cable = [[-2.1, 1.76, 0.92], [-1.95, 1.5, 0.74], [-2.0, 0.95, 0.6], [-2.4, 0.72, 0.46], [-2.62, 0.74, 0.34]];
   for (const k of ['starter', 'cold']) F.seg(k, cable, AMP2, AMP, 0.016);
   F.seg('starter', [[-2.62, 0.72, 0.32], [-2.5, 0.62, 0.3], [-2.38, 0.6, 0.25]], AMP, AMP, 0.012);
-  F.seg('cold', [[-1.95, 1.6, 0.52], [-2.6, 1.45, 0.4], [-3.05, 1.45, 0.2], [-3.25, 1.43, 0.16]], AMP, AMP, 0.01);
+  F.seg('cold', [[-1.95, 1.5, 0.74], [-2.6, 1.45, 0.4], [-3.05, 1.45, 0.2], [-3.25, 1.43, 0.16]], AMP, AMP, 0.01);
   F.seg('cold', [[-3.05, 1.45, 0.2], [-3.2, 1.47, 0], [-3.25, 1.43, -0.16]], AMP, AMP, 0.01);
   F.seg('cold', [[-2.12, 1.28, 0.32], [-2.6, 1.55, 0.12], [-3.0, 1.52, 0.02], [-3.15, 1.47, 0]], FUEL, FUEL, 0.009);
   const labels = {
     starter: [
-      L(1, 'Akkumulyator batareyalari (24 V)', [-2.12, 1.9, -0.98]),
-      L(2, 'Kuch kabeli', [-1.92, 1.95, 0.0], 'u_cable'),
+      L(1, 'Akkumulyator batareyalari (24 V)', [-2.12, 1.9, 0.98]),
+      L(2, 'Kuch kabeli', [-2.0, 1.1, 0.62], 'u_cable'),
       L(3, 'Starter tortish relesi', [-2.5, 0.78, 0.33], 'u_starter'),
       L(4, 'Starter elektrodvigateli', [-2.68, 0.5, 0.33], 'u_starter'),
       L(5, 'Shesternya va maxovik tishli gardishi', [-2.33, 0.52, 0.2], 'u_starter'),
     ],
     cold: [
-      L(1, 'Akkumulyator batareyalari (24 V)', [-2.12, 1.9, -0.98]),
+      L(1, 'Akkumulyator batareyalari (24 V)', [-2.12, 1.9, 0.98]),
       L(2, "Elektromagnitli yoqilg'i klapani", [-3.15, 1.53, 0], 'u_efakel'),
       L(3, 'Alangali shamlar (kiritish kollektorlarida)', [-3.25, 1.47, 0.18], 'u_efakel'),
       L(4, "Mayin filtrdan yoqilg'i", [-2.6, 1.6, 0.12]),

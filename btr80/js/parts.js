@@ -111,7 +111,7 @@ export const CATEGORIES = [
       { id: 'radio', name: 'R-163-50U radiostansiyasi', desc: "UQT diapazonidagi radiostansiya bo'linma va yuqori komandir bilan aloqani ta'minlaydi. Ekipaj ichki aloqasi R-174 qurilmasi orqali." },
       { id: 'antenna', name: 'Antenna', desc: "Radiostansiyaning egiluvchan tayoqcha antennasi korpus tomida o'rnatilgan." },
       { id: 'lights', name: 'Faralar va yoritish', desc: "Oldingi faralar, gabarit chiroqlari va tunda harakatlanish uchun infraqizil yoritgichlar." },
-      { id: 'battery', name: 'Akkumulyator batareyalari', desc: "Dvigatelni ishga tushirish va generator ishlamaganda iste'molchilarni elektr bilan ta'minlash uchun. Ikkita batareya orqa g'ildirak ustida, korpus ichidagi tokchada turadi.", specs: [['Kuchlanish', '24 V']] },
+      { id: 'battery', name: 'Akkumulyator batareyalari', desc: "Dvigatelni ishga tushirish va generator ishlamaganda iste'molchilarni elektr bilan ta'minlash uchun. Ikkita batareya orqa g'ildirak ustida, o'ng bortdagi nishada turadi; nishaning tashqi qopqog'i korpusning o'ng tomonida.", specs: [['Kuchlanish', '24 V']] },
       { id: 'starter', name: "O't oldirish (ishga tushirish) tizimi", desc: "Elektr starter akkumulyatordan tok olib, shesternyasi orqali maxovik tishli gardishini aylantiradi va dvigatelni o't oldiradi. Sovuq havoda kiritish kollektorlaridagi alangali shamlar (elektrofakel) havoni qizdiradi. Dizelda uchqun yo'q: forsunka purkagan yoqilg'i siqilib qizigan havoda o'z-o'zidan alangalanadi.", specs: [['Kuchlanish', '24 V'], ['Elektrofakel', '2 ta alangali sham']] },
       { id: 'fvu', name: 'Filtr-ventilyatsiya qurilmasi', desc: "Ekipaj va desantni ommaviy qirg'in qurolidan himoya qiladi: havoni tozalaydi va ichkarida ortiqcha bosim hosil qiladi." },
     ],
