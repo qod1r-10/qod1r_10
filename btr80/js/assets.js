@@ -4,12 +4,12 @@
 //  Uzatmalar qutisi — avredu (CC BY 4.0) · Taqsimlash qutisi NP261 — ypro (CC BY 4.0)
 //  Differensial korpusi — Anoopbg (CC BY 4.0) · Kardan vali — PolyPhantom (CC BY 4.0)
 //  Radiator — Terllok (CC BY 4.0) · Akkumulyator — NatharaQuetzl · Rul — NIXO · Kardan sharniri — ravindra.mohan09 · O'rindiq — DeWolfePilot · Kanistr — ROY (CC BY 4.0)
-//  O't o'chirgich — Renend Studio (Sketchfab Standard) · DShK — Sleepykingzzz · Asboblar — Kryox Shade (CC BY 4.0)
+//  O't o'chirgich — Renend Studio (Sketchfab Standard) · Asboblar — Kryox Shade (CC BY 4.0)
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 
-const NAMES = ['kamaz', 'clutch', 'gearbox', 'diff', 'driveshaft', 'pkt', 'battery', 'ujoint', 'seat', 'tank', 'ext', 'dshk'];
+const NAMES = ['kamaz', 'clutch', 'gearbox', 'diff', 'driveshaft', 'pkt', 'battery', 'ujoint', 'seat', 'tank', 'ext'];
 
 export async function loadAssets(loadBin) {
   const loader = new GLTFLoader();
@@ -158,27 +158,6 @@ export function tankModel(scene) {
 // Qo'l o't o'chirgichi (balandligi ≈0.5 m)
 export function extModel(scene) {
   return paint(wrap(scene, { pivot: [0, -1.81, 0], scale: 0.16 }), null, 'fire');
-}
-
-// Yirik kalibrli pulemyot (DShK modeli KPVT o'rnida): lentasi va patron qutisi bilan.
-// Qurol beshigi koordinatalarida: stvol o'qi (x -0.01, y -0.04), +z ga qaragan.
-export function dshkModel(scene, s = 1.0) {
-  const g = wrap(scene, { pivot: [0.16, 0.744, 1.23], scale: s, pos: [-0.01, -0.04, 1.32] });
-  // Qo'shaloq qurilmaning ramkasi (tepadagi to'sin va orqa ustun) olib tashlanadi
-  g.updateMatrixWorld(true);
-  const drop = [];
-  g.traverse((o) => {
-    if (!o.isMesh) return;
-    const b = new THREE.Box3().setFromObject(o), c = b.getCenter(new THREE.Vector3()), sz = b.getSize(new THREE.Vector3());
-    const local = g.worldToLocal(c.clone());
-    if (local.y > 0.18 || (sz.y < 0.15 && sz.z > 0.8 && local.y > 0.1)) drop.push(o);
-  });
-  // modelning o'z patron qutisi va lentasi (o'ng tomonda) hamda orqa dastalari minora devoridan chiqib qoladi —
-  // minora ichidagi KPVT patron qutisi (weapons.js) yetarli
-  const OUT = new Set(['Object_8', 'Object_10', 'Object_17', 'Object_22']);
-  g.traverse((o) => { if (o.isMesh && OUT.has(o.name)) drop.push(o); });
-  drop.forEach((o) => o.parent && o.parent.remove(o));
-  return paint(g, null, 'kpvt');
 }
 
 // Eski uslubdagi 4 ta qora asbob (ko'rsatkich) — har biri markazlashtirilgan guruh, yuzi -x ga qaragan

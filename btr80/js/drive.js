@@ -1,8 +1,8 @@
 // Yurgizish rejimi: harakat, rul, minora va kuch uzatilishini ko'rsatish.
 // Mashina joyida turadi, yer (to'r va belgilar) uning ostidan harakatlanadi.
 import * as THREE from 'three';
+import { PP_OFF } from './layout.js';
 import { buildKPVT, buildPKT, pktModel, buildTurretInterior, buildSightBody } from './weapons.js';
-import { dshkModel } from './assets.js';
 import { buildWheelStation } from './wheelstation.js';
 import { buildSteering } from './steering.js';
 
@@ -91,14 +91,15 @@ export function createDrive(ctx) {
     [...turretPivot.children].forEach((o) => {
       if (!o.isMesh || !/^(kpvt|pkt)__/.test(o.name)) return;
       // Haqiqiy DShK/PKT modeli bo'lsa, BTR modelidagi eski stvol olib tashlanadi (ikki stvol bo'lmasligi uchun)
-      if ((/^kpvt__/.test(o.name) && ctx.assets && ctx.assets.dshk) || (/^pkt__/.test(o.name) && ctx.assets && ctx.assets.pkt)) { o.parent.remove(o); o.userData.removed = true; return; }
+      if (/^pkt__/.test(o.name) && ctx.assets && ctx.assets.pkt) { o.parent.remove(o); o.userData.removed = true; return; }
       gunPivot.attach(o);
     });
     // Pulemyotlarning minora ichidagi qismlari (beshik bilan birga harakatlanadi)
     const rig = new THREE.Group();
     rig.rotation.x = -GUN_REST;
     const A = ctx.assets || {};
-    rig.add(A.dshk ? dshkModel(A.dshk) : buildKPVT(), A.pkt ? pktModel(A.pkt) : buildPKT());
+    // KPVT: tashqi stvoli asosiy modeldan, minora ichidagi zatvor qutisi, lenta va patron qutisi buildKPVT dan
+    rig.add(buildKPVT(), A.pkt ? pktModel(A.pkt) : buildPKT());
     // Minora ichi: minora bilan birga buriladi
     const ti = buildTurretInterior(); turretPivot.add(ti);
     const sb = buildSightBody(); sb.position.set(0, 2.28, 0.29); turretPivot.add(sb);
@@ -182,7 +183,8 @@ export function createDrive(ctx) {
   flow.visible = false;
   interior.add(flow);
   const chains = [];
-  const E = [-2.85, 0.95, 0], G = [-2.12, 0.88, 0], T = [-0.05, 0.78, 0];
+  // kuch agregati layout.js dagi siljish bilan: dvigatel, uzatmalar qutisi, taqsimlash qutisi
+  const E = [-2.85 + PP_OFF[0], 0.95 + PP_OFF[1], 0], G = [-1.6 + PP_OFF[0], 0.88 + PP_OFF[1], 0], T = [-0.05, 0.78, 0];
   for (const ax of axles) for (const s of [-1, 1]) {
     chains.push([E, G, T, [ax, 0.6, 0], [ax, 0.56, s * 1.14]].map((p) => new THREE.Vector3(...p)));
   }

@@ -237,7 +237,10 @@ const signature = real ? await addSignature(real).catch((e) => { console.warn(e)
 // Sovutish suyuqligi oqimi ("Qo'shimcha" bo'limidagi namoyish uchun; qismlar ro'yxatiga kirmaydi)
 // Tizimlardagi oqimlar ("Qo'shimcha" namoyishlari uchun; qismlar ro'yxatiga kirmaydi)
 const flows = { cool: buildCoolFlow(), oil: buildOilFlow(), fuel: buildFuelFlow(interior.userData), start: buildStartFlow() };
-for (const f of Object.values(flows)) { f.group.visible = false; interior.add(f.group); }
+// oqimlar kuch agregati koordinatalarida quriladi va shu guruhga qo'shiladi (layout.js)
+const ppGroup = interior.userData.pp || interior;
+const ppOff = ppGroup === interior ? new THREE.Vector3() : ppGroup.position.clone();
+for (const f of Object.values(flows)) { f.group.visible = false; ppGroup.add(f.group); }
 const GAS_DEMOS = new Set(['kshm', 'gtm', 'fuel', 'start']); // silindr ichidagi gaz ko'rinadigan namoyishlar
 const DEMO = new Map(DEMOS.map((d) => [d.id, d]));
 const demoExp = createDemoExplode(interior);
@@ -467,7 +470,7 @@ function buildDemoLabels() {
   const D = DEMO.get(state.demo);
   if (!D) return;
   const list = flows[state.demo]
-    ? flows[state.demo].labels[circuitOf(state.demo)].map((l) => ({ ...l, local: new THREE.Vector3(...l.pos) }))
+    ? flows[state.demo].labels[circuitOf(state.demo)].map((l) => ({ ...l, local: new THREE.Vector3(...l.pos).add(ppOff) }))
     : (D.labels || []).map((l) => ({ ...l, at: l.at || [0.5, 0.5, 0.5], obj: l.gas !== undefined ? (v8gas && v8gas.children[l.gas]) : meshByName.get(l.mesh) })).filter((l) => l.obj);
   // modelda faqat raqam; nomlari paneldagi ro'yxatda shu raqam bilan
   for (const l of list) {

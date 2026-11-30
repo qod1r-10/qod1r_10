@@ -3,8 +3,10 @@
 // Rang: ko'k — radiatorda sovigan suyuqlik, sariq — iliq, qizil — dvigateldan chiqqan issiq suyuqlik.
 // Koordinatalar model.js dagi ichki tizimda: x — old tomon, y — yuqori, z — chap/o'ng.
 import * as THREE from 'three';
+import { RAD, HOSE_UP, HOSE_LOW } from './details.js';
 
-const RX = -3.5, RY = 1.45, H = 0.56; // details.js dagi radiator bilan bir xil
+// Koordinatalar kuch agregati guruhida (layout.js): radiator va shlanglar details.js dagi bilan bir xil
+const { RX, RY, H } = RAD;
 const PUMP = [-3.3, 0.98, 0];
 const COLD = new THREE.Color('#2f9bff'), WARM = new THREE.Color('#ffb02e'), HOT = new THREE.Color('#ff3b1f');
 const SPACING = 0.09; // strelkalar orasidagi masofa, m
@@ -87,13 +89,13 @@ export function buildCoolFlow() {
 
   // KATTA DOIRA: termostat ochiq — yuqori shlang, radiator, pastki shlang, nasos
   engineLoop(sets.large, COLD, WARM, HOT);
-  seg(sets.large, [[-3.22, 1.4, 0.3], [-3.22, 1.48, 0.3], [-3.3, 1.68, 0.3], [-3.42, 1.77, 0.3], [RX, 1.77, 0.3]], HOT, HOT);
-  // radiator: yuqori bakcha bo'ylab tarqaladi, o'zakdagi naychalardan pastga tushadi, pastki bakchada yig'iladi
-  seg(sets.large, [[RX, 1.77, 0.3], [RX, 1.77, 0], [RX, 1.77, -0.38]], HOT, HOT);
   const tops = RY + H / 2 + 0.04, bots = RY - H / 2 - 0.04;
+  seg(sets.large, [[-3.22, 1.4, 0.3], ...HOSE_UP, [RX, tops, 0.3]], HOT, HOT);
+  // radiator: yuqori bakcha bo'ylab tarqaladi, o'zakdagi naychalardan pastga tushadi, pastki bakchada yig'iladi
+  seg(sets.large, [[RX, tops, 0.3], [RX, tops, 0], [RX, tops, -0.38]], HOT, HOT);
   for (const z of [0.36, 0.12, -0.12, -0.36]) seg(sets.large, [[RX, tops - 0.03, z], [RX, RY, z], [RX, bots + 0.03, z]], HOT, COLD, 0.011);
   seg(sets.large, [[RX, bots, 0.38], [RX, bots, 0], [RX, bots, -0.3]], COLD, COLD);
-  seg(sets.large, [[RX, bots, -0.3], [-3.42, 1.13, -0.3], [-3.36, 1.05, -0.2], [-3.3, 1.0, -0.08], PUMP], COLD, COLD);
+  seg(sets.large, [[RX, bots, -0.3], ...HOSE_LOW, PUMP], COLD, COLD);
 
 
   // Raqamli yorliqlar: suyuqlik o'tadigan qismlar tartibi bilan (paneldagi ro'yxat bilan bir xil).
@@ -112,11 +114,11 @@ export function buildCoolFlow() {
     ],
     large: [...common,
       L(5, 'Termostat (ochiq)', [-3.2, 1.5, 0.32], 'u_thermo'),
-      L(6, 'Yuqori shlang', [-3.32, 1.72, 0.3], 'u_hose_up'),
+      L(6, 'Yuqori shlang', [-3.34, 1.66, 0.3], 'u_hose_up'),
       L(7, 'Radiator', [RX, RY + 0.05, -0.42], 'u_radiator'),
-      L(8, 'Pastki shlang', [-3.44, 0.98, -0.32], 'u_hose_low'),
-      L('A', 'Kengaytiruvchi bakcha', [-3.66, 1.92, 0.37], 'u_tank'),
-      L('B', 'Ventilyator', [RX - 0.2, RY - 0.42, 0], 'u_fan'),
+      L(8, 'Pastki shlang', [-3.47, 1.0, -0.32], 'u_hose_low'),
+      L('A', 'Kengaytiruvchi bakcha', [-3.66, 1.16, 0.6], 'u_tank'),
+      L('B', 'Ventilyator', [RX - 0.15, RY - 0.3, 0], 'u_fan'),
     ],
   };
   return { group: F.group, sets: F.sets, setCircuit: F.setCircuit, update: F.update, labels, get circuit() { return F.circuit; } };

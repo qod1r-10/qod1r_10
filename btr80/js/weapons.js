@@ -156,10 +156,19 @@ export function buildTurretInterior() {
   g.add(ammo(-0.38, 0.0, 0.16, 0.26, 0.36, 'kpvt'));
   g.add(ammo(0.36, 0.42, 0.12, 0.2, 0.26, 'pkt'));
   // osma o'q otuvchi o'rindig'i (karkas halqasiga ilingan)
+  // TO va IE rasm 5.5: o'rindiq minora karkasiga osilgan — yumaloq yumshoq o'rindiq, qiya suyanchiq, ramka, oyoq tayanchi
   const seat = new THREE.Group();
-  const cushion = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.06, 0.3), M(0x5a3b28, { metalness: 0.05, roughness: 0.8 })); seat.add(cushion);
-  const back = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.22, 0.04), M(0x5a3b28, { metalness: 0.05, roughness: 0.8 })); back.position.set(0, 0.14, -0.16); seat.add(back);
-  for (const sx of [-0.15, 0.15]) { const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.34, 8), M(OL)); arm.position.set(sx, -0.16, -0.12); arm.rotation.x = 0.5; seat.add(arm); }
+  const LEATHER = M(0x3a2b24, { metalness: 0.05, roughness: 0.78 }), FRAME = M(OL);
+  const rounded = (w, h, r) => { const s = new THREE.Shape(); s.moveTo(-w / 2 + r, -h / 2); s.lineTo(w / 2 - r, -h / 2); s.quadraticCurveTo(w / 2, -h / 2, w / 2, -h / 2 + r); s.lineTo(w / 2, h / 2 - r); s.quadraticCurveTo(w / 2, h / 2, w / 2 - r, h / 2); s.lineTo(-w / 2 + r, h / 2); s.quadraticCurveTo(-w / 2, h / 2, -w / 2, h / 2 - r); s.lineTo(-w / 2, -h / 2 + r); s.quadraticCurveTo(-w / 2, -h / 2, -w / 2 + r, -h / 2); return s; };
+  const pad = (w, h, d) => { const g2 = new THREE.ExtrudeGeometry(rounded(w, h, 0.05), { depth: d, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.015, bevelSegments: 3, curveSegments: 6 }); g2.translate(0, 0, -d / 2); return new THREE.Mesh(g2, LEATHER); };
+  const cushion = pad(0.32, 0.3, 0.04); cushion.rotation.x = -Math.PI / 2; seat.add(cushion);
+  const pan = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.015, 0.32), FRAME); pan.position.y = -0.035; seat.add(pan);
+  const back = pad(0.28, 0.22, 0.035); back.position.set(0, 0.16, -0.17); back.rotation.x = -0.18; seat.add(back);
+  for (const sx of [-0.16, 0.16]) {
+    const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.36, 8), FRAME); arm.position.set(sx, -0.17, -0.12); arm.rotation.x = 0.5; seat.add(arm);
+    const up = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.3, 8), FRAME); up.position.set(sx, 0.12, -0.19); up.rotation.x = -0.18; seat.add(up);
+  }
+  const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.3, 8), FRAME); foot.rotation.z = Math.PI / 2; foot.position.set(0, -0.32, 0.2); seat.add(foot);
   seat.position.set(0, 1.28, -0.3); g.add(part(seat, 'gunner'));
   return g;
 }

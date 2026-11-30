@@ -20,7 +20,7 @@ export const DEMOS = [
     name: 'Dvigatelning umumiy tuzilishi',
     show: ['engine', 'acc', 'starter'], xray: ['radiator', 'oil', 'fuel'], context: ['gearbox'], faint: [],
     view: [0.45, 0.55, 1],
-    focus: [[-3.75, 0.45, -0.75], [-1.95, 1.85, 0.75]], // kamera faqat dvigatel atrofiga qaratiladi
+    focus: [[-3.55, 0.75, -0.75], [-1.7, 1.95, 0.75]], // kamera faqat dvigatel atrofiga qaratiladi
     desc: "KamAZ-7403 — 8 silindrli, V-simon, to'rt taktli, turbonaddivli dizel dvigatel. U ikki mexanizm (krivoship-shatun va gaz taqsimlash) va to'rt tizimdan (sovitish, moylash, ta'minlash, o't oldirish) iborat. Plakat ro'yxatidan qismni bossangiz, u modelda yorishadi.",
     list: [['Quvvat', '260 o.k. (2600 ayl/daq)'], ['Ish hajmi', '10,85 l'], ['Siqish darajasi', '16'], ['Ishlash tartibi', '1-5-4-2-6-3-7-8']],
     note: "Kafedra plakati ZIL-130 benzinli dvigateli bo'yicha chizilgan. «benzin» belgili qismlar (karbyurator, svecha, o't oldirish taqsimlagichi va boshqalar) BTR-80 ning KamAZ-7403 dizel dvigatelida yo'q: bosilsa, BTR-80 dagi o'rnini bosuvchi qism ko'rsatiladi.",
@@ -183,7 +183,7 @@ export const DEMOS = [
     name: "O't oldirish (ishga tushirish) tizimi",
     show: ['starter'], xray: ['battery', 'crank'], context: ['engine'], faint: [],
     view: [0.1, 0.5, 1],
-    focus: [[-3.4, 0.45, -0.6], [-1.6, 1.9, 1.1]], // kamera dvigatel atrofiga qaratiladi (akkumulyator oldinda, kabel bo'ylab)
+    focus: [[-3.3, 0.75, -0.6], [-1.55, 1.95, 1.1]], // kamera dvigatel atrofiga qaratiladi (akkumulyator oldinda, kabel bo'ylab)
     swatches: [['#ffe14d', 'elektr toki'], ['#ffd24a', 'yoqilg\'i']],
     live: 'strokes',
     desc: "KamAZ-7403 dizel dvigatelida uchqun (svecha) yo'q: siqish taktining oxirida havo 500–700 °C gacha qiziydi va forsunka purkagan yoqilg'i unda o'z-o'zidan alangalanadi. Dvigatelni o't oldirish uchun uni starter bilan aylantirish kerak; sovuq havoda elektrofakel havoni oldindan qizdiradi.",
