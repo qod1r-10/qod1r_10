@@ -1,4 +1,4 @@
-// BTR-80 qismlari: o'ng paneldagi ro'yxat va 3D modeldagi obyektlar shu id'lar orqali bog'lanadi.
+// BTR-80 qismlari: chap paneldagi menyu va 3D modeldagi obyektlar shu id'lar orqali bog'lanadi.
 
 export const VEHICLE = {
   name: 'BTR-80',

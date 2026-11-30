@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { buildEngine, buildGearbox, buildTransfer, buildDiff } from './mech.js';
 import { buildDashboard, buildRadio, buildFVU, buildWaterjet, buildCooling, buildSteeringWheel, buildCommanderKit, buildWinch, buildFireSuppression, buildRadiator, buildLubrication, buildStarter, buildAccessories } from './details.js';
 import { PP_OFF, toPP, MASSA_SW } from './layout.js';
-import { driveshaftBetween, batteryModel, steerModel, seatModel, tankModel, extModel, gaugeSet } from './assets.js';
+import { driveshaftBetween, batteryModel, seatModel, extModel } from './assets.js';
 
 const C = {
   armor: 0x5a6640, armorDark: 0x46502f, rubber: 0x1d1e1b, hub: 0x4c5534,

@@ -1,15 +1,14 @@
 // Sketchfab'dan olingan haqiqiy 3D modellarni BTR ichiga joylash.
 // Har bir model ixtiyoriy: yuklanmasa, mech.js dagi sxematik detallar qoladi.
 //  KamAZ 740.3 — ChB corp. (CC BY 4.0) · Ilashish muftasi — Er.Praveen.Kumar (CC BY 4.0)
-//  Uzatmalar qutisi — avredu (CC BY 4.0) · Taqsimlash qutisi NP261 — ypro (CC BY 4.0)
-//  Differensial korpusi — Anoopbg (CC BY 4.0) · Kardan vali — PolyPhantom (CC BY 4.0)
-//  Radiator — Terllok (CC BY 4.0) · Akkumulyator — NatharaQuetzl · Rul — NIXO · Kardan sharniri — ravindra.mohan09 · O'rindiq — DeWolfePilot · Kanistr — ROY (CC BY 4.0)
-//  O't o'chirgich — Renend Studio (Sketchfab Standard) · Asboblar — Kryox Shade (CC BY 4.0)
+//  Uzatmalar qutisi — avredu (CC BY 4.0) · Differensial korpusi — Anoopbg (CC BY 4.0)
+//  Kardan vali — PolyPhantom (CC BY 4.0) · Akkumulyator — NatharaQuetzl · Kardan sharniri — ravindra.mohan09
+//  O'rindiq — DeWolfePilot · O't o'chirgich — Renend Studio (Sketchfab Standard)
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 
-const NAMES = ['kamaz', 'clutch', 'gearbox', 'diff', 'driveshaft', 'pkt', 'battery', 'ujoint', 'seat', 'tank', 'ext'];
+const NAMES = ['kamaz', 'clutch', 'gearbox', 'diff', 'driveshaft', 'pkt', 'battery', 'ujoint', 'seat', 'ext'];
 
 export async function loadAssets(loadBin) {
   const loader = new GLTFLoader();
@@ -92,10 +91,6 @@ export function gearboxGears(scene) {
   return { group: w, update(crank) { pivots.forEach((p) => { p.rotation.x = crank * p.userData.k; }); } };
 }
 
-export function transferHousing(scene) {
-  const w = wrap(scene, { pivot: [0.17, 249.5, 0.5], scale: 0.0009, rot: [0, Math.PI / 2, 0] });
-  return paint(w, { color: 0x6f7377, metalness: 0.5, roughness: 0.55 }, 'transfer', true);
-}
 
 export function diffHousing(scene) {
   const w = wrap(scene, { pivot: [136.86, 100.46, -64.4], scale: 0.0042, rot: [0, -Math.PI / 2, 0] });
@@ -128,56 +123,20 @@ export function driveshaftBetween(scene, a, b, thick = 0.075, uj = null) {
   return g;
 }
 
-export function radiatorModel(scene) {
-  // Bitta radiator (ikkita ventilyatori bilan) dvigatel bo'limi tomi ostida yotadi: eni mashina bo'ylab ko'ndalang
-  const w = wrap(scene, { pivot: [0, 806, 2567], scale: 0.0016, rot: [-Math.PI / 2, 0, Math.PI / 2] });
-  paint(w, null, 'radiator');
-  // Model teksturasi juda qora — ko'rinishi uchun biroz yorqinlashtiriladi
-  w.traverse((o) => { if (o.isMesh && o.material) { o.material = o.material.clone(); o.material.color.setScalar(1.8); } });
-  return w;
-}
 
 // Akkumulyator batareyasi (uzunligi ≈0.5 m)
 export function batteryModel(scene) {
   return paint(wrap(scene, { pivot: [0, 0.35, 0], scale: 0.053 }), null, 'battery');
 }
 
-// Rul chambaragi (diametri ≈0.4 m), yuzasi +z ga qaragan
-export function steerModel(scene) {
-  return paint(wrap(scene, { pivot: [0, 3.15, -0.5], scale: 0.065 }), null, 'driver');
-}
 
 // Yuk mashinasi o'rindig'i (asosi y=0 da, yuzi +x ga — mashina oldiga qaraydi)
 export function seatModel(scene, scale = 0.0037, part = 'driver') {
   return paint(wrap(scene, { pivot: [0, 401.6, 0], scale, rot: [0, Math.PI / 2, 0] }), null, part);
 }
 // Yonilg'i baki o'rniga harbiy kanistr shaklidagi bak (zaytun rangida)
-export function tankModel(scene) {
-  return paint(wrap(scene, { pivot: [0.03, 0, 0.01], scale: 1.9, rot: [0, Math.PI / 2, 0] }), { color: 0x56603a, metalness: 0.3, roughness: 0.6 }, 'fuel');
-}
 // Qo'l o't o'chirgichi (balandligi ≈0.5 m)
 export function extModel(scene) {
   return paint(wrap(scene, { pivot: [0, -1.81, 0], scale: 0.16 }), null, 'fire');
 }
 
-// Eski uslubdagi 4 ta qora asbob (ko'rsatkich) — har biri markazlashtirilgan guruh, yuzi -x ga qaragan
-export function gaugeSet(scene) {
-  const CENTERS = [[-5.1, -0.1], [-7.6, -0.1], [-5.1, -2.3], [-7.6, -2.4]];
-  const src = scene.clone(true); src.updateMatrixWorld(true);
-  const groups = CENTERS.map(() => new THREE.Group());
-  const items = [];
-  src.traverse((o) => { if (o.isMesh) items.push(o); });
-  items.forEach((o) => {
-    const b = new THREE.Box3().setFromObject(o), c = b.getCenter(new THREE.Vector3()), sz = b.getSize(new THREE.Vector3());
-    if (Math.max(sz.x, sz.y) > 2.5) return;
-    const k = CENTERS.findIndex(([x, y]) => Math.hypot(c.x - x, c.y - y) < 1.0);
-    if (k < 0) return;
-    const m = o.clone(); m.position.set(0, 0, 0); m.rotation.set(0, 0, 0); m.scale.set(1, 1, 1); m.applyMatrix4(o.matrixWorld);
-    m.position.x -= CENTERS[k][0]; m.position.y -= CENTERS[k][1];
-    groups[k].add(m);
-  });
-  return groups.map((grp) => {
-    const w = new THREE.Group(); w.add(grp); grp.scale.setScalar(0.06); w.rotation.y = Math.PI / 2;
-    return paint(w, null, 'driver');
-  });
-}

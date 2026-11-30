@@ -1,6 +1,6 @@
 /* Layout: chap tomonda to'liq balandlikdagi 3D ko'rinish, o'ngda qismlar paneli; telefonda ustma-ust. */
 /* Ko'rinish rejimi: sarlavhadagi "Kunduzgi | Tungi" tugmasi bilan tanlanadi (standart: tungi).
-   O'ng panel har doim tungi (yashil-qora) ranglarda qoladi. */
+   Chap menyu paneli har doim tungi (yashil-qora) ranglarda qoladi. */
 :root {
   --font-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
   --font-body: 'IBM Plex Sans', system-ui, sans-serif;
@@ -400,7 +400,7 @@ button { font: inherit; color: inherit; }
 .thermo-scale span:nth-child(3) { left: 81.5%; }
 .thermo-scale span:nth-child(4) { right: 0; transform: none; }
 .thermo-state { margin: 2px 0 0; font-size: 13px; }
-/* Plakat ro'yxati (chap panelda) */
+/* Plakat ro'yxati (o'ng ma'lumot panelida) */
 .poster { margin: 10px 0 4px; border: 1px solid var(--line); border-radius: 7px; }
 .poster > summary { cursor: pointer; padding: 7px 10px; font: 600 15px/1.25 var(--font-display); letter-spacing: 0.02em; }
 .pl-legend { margin: 0 10px 6px !important; font-size: 11.5px; color: var(--muted); line-height: 1.4; }

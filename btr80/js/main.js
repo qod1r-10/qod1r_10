@@ -23,7 +23,7 @@ const asset = (p) => (window.__asset ? window.__asset(p) : p);
 
 /* ---------- Ko'rinish rejimi: kunduzgi / tungi ----------
    Foydalanuvchi sarlavhadagi tugma bilan tanlaydi, tanlov shu brauzerda eslab qolinadi (standart: tungi).
-   O'ng panel CSS da har doim tungi ranglarda. */
+   Chap menyu paneli CSS da har doim tungi ranglarda. */
 function setMode(mode, save) {
   document.documentElement.dataset.mode = mode;
   document.querySelectorAll('[data-mode-set]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.modeSet === mode)));
@@ -34,7 +34,7 @@ try { savedMode = localStorage.getItem('btr80-mode'); } catch (e) { /* saqlangan
 setMode(savedMode === 'light' ? 'light' : 'dark', false);
 document.querySelectorAll('[data-mode-set]').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.modeSet, true)));
 
-/* ---------- O'ng panelni ekranga sig'dirish ----------
+/* ---------- Chap menyu panelini ekranga sig'dirish ----------
    Yotiq va past ekranlarda (masalan, sensorli interaktiv doska) panel ichidagi hamma narsa — ma'lumot va
    "Asosiy qismlar" ro'yxati — aylantirmasdan ko'rinishi uchun panel ichi zoom bilan kichraytiriladi. */
 const panelEl = $('.panel'), panelIn = $('.panel-in');
@@ -957,15 +957,16 @@ $('#btn-flow').addEventListener('click', (e) => {
 /* ---------- 3D da bosish va ko'rsatish ---------- */
 const ray = new THREE.Raycaster();
 const ndc = new THREE.Vector2();
-function pick(clientX, clientY) {
+function pickMesh(clientX, clientY) {
   const r = renderer.domElement.getBoundingClientRect();
   ndc.set(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(ndc, camera);
   const hits = ray.intersectObjects(meshes.filter((m) => m.visible), false);
   if (!hits.length) return null;
   const visible = hits.find((h) => h.object.userData.state !== 'dim' && h.object.userData.state !== 'ghost');
-  return (visible || hits[0]).object.userData.part;
+  return (visible || hits[0]).object;
 }
+function pick(clientX, clientY) { const m = pickMesh(clientX, clientY); return m ? m.userData.part : null; }
 // Bosish: qisqa va joyidan siljimagan bosish qismni tanlaydi; aylantirish uchun bosish tanlamaydi.
 // Ikki marta tez bosish (yoki ikki marta teginish) umumiy ko'rinishga qaytaradi.
 let down = null, lastTap = null, tapTimer = null;
@@ -994,10 +995,12 @@ renderer.domElement.addEventListener('pointermove', (e) => {
   if (hoverReq) return;
   hoverReq = requestAnimationFrame(() => {
     hoverReq = null;
-    const id = pick(e.clientX, e.clientY);
+    const m = pickMesh(e.clientX, e.clientY), id = m && m.userData.part;
     if (!id) { tipEl.hidden = true; renderer.domElement.style.cursor = ''; return; }
     const r = viewer.getBoundingClientRect();
-    tipEl.textContent = PART.get(id).part.name;
+    // namoyishda: aynan shu detalning raqami va nomi (yorlig'i bo'lsa)
+    const l = state.demo ? demoLabels.find((q) => q.meshSet && q.meshSet.has(m)) : null;
+    tipEl.textContent = l ? `${l.n}. ${l.text}` : PART.get(id).part.name;
     tipEl.style.transform = `translate(${e.clientX - r.left + 14}px, ${e.clientY - r.top + 14}px)`;
     tipEl.hidden = false;
     renderer.domElement.style.cursor = 'pointer';
