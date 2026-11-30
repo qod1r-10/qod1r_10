@@ -265,11 +265,12 @@ export function buildWinch() {
   for (const s of [-1, 1]) { const side = box(0.05, 0.22, 0.03, frameM); side.position.z = s * 0.16; fair.add(side); const tb = box(0.05, 0.025, 0.35, frameM); tb.position.y = s * 0.11; fair.add(tb); }
   for (const s of [-1, 1]) { const hr = cyl(0.026, 0.026, 0.3, steel, 14); hr.rotation.x = Math.PI / 2; hr.position.y = s * 0.04; fair.add(hr); }
   for (const s of [-1, 1]) { const vr = cyl(0.026, 0.026, 0.18, steel, 14); vr.position.z = s * 0.11; fair.add(vr); }
-  fair.position.set(0.27, -0.06, 0); g.add(fair); // trosni chiqarish lyukida (old pastki list)
+  // trosni chiqarish lyukida: old pastki qiya list ichki sirtiga parallel
+  fair.position.set(0.17, -0.06, 0); fair.rotation.z = -0.84; g.add(fair);
   // trosning drabandan yo'naltirgichgacha bo'lgan qismi va ilgak
   const top = new THREE.Vector3(0.02, R + 0.05, 0.02);
   const free = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([top, new THREE.Vector3(0.2, 0.02, 0.01), new THREE.Vector3(0.42, -0.07, 0), new THREE.Vector3(0.6, -0.08, 0)]), 24, 0.009, 6), rope); g.add(free);
-  const hook = new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.012, 8, 18, Math.PI * 1.5), M(DARK)); hook.position.set(0.36, -0.12, 0); hook.rotation.z = Math.PI / 2; g.add(hook);
+  const hook = new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.012, 8, 18, Math.PI * 1.5), M(DARK)); hook.position.set(0.33, -0.04, 0); hook.rotation.z = Math.PI / 2; g.add(hook);
   return { group: g, drum };
 }
 
@@ -537,7 +538,7 @@ export function buildAccessories() {
   // 19 — havo filtri va havo yuborish quvuri
   // TO va IE rasm 2.6 (13): havo filtri bo'limning o'ng tomonida, old devor yonida; tozalangan havo turbokompressorlarga boradi
   const af = unit('u_airf');
-  const AFX = -1.84, AFY = 0.67, AFZ = 0.6;
+  const AFX = -1.84, AFY = 0.7, AFZ = 0.6;
   const afb = cyl(0.15, 0.15, 0.42, metal(0x6b7a5a, { metalness: 0.3, roughness: 0.6 }), 32); afb.position.set(AFX, AFY, AFZ); af.add(afb);
   for (const dy of [-0.12, 0.12]) { const band = new THREE.Mesh(new THREE.TorusGeometry(0.152, 0.008, 6, 32), M(DARK)); band.rotation.x = Math.PI / 2; band.position.set(AFX, AFY + dy, AFZ); af.add(band); }
   const afl = cyl(0.12, 0.155, 0.05, metal(0x55613f), 32); afl.position.set(AFX, AFY + 0.235, AFZ); af.add(afl);
