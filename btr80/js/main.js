@@ -246,7 +246,7 @@ const meshByName = new Map();
 for (const m of meshes) if (m.name && !meshByName.has(m.name)) meshByName.set(m.name, m);
 
 /* ---------- Holat ---------- */
-const state = { cat: null, part: null, open: null, xray: false, demo: null, only: 0, paused: false, // 0 — atrof xira, 1 — faqat tizim, 2 — faqat tizim, hammasi yaxlit
+const state = { cat: null, part: null, open: null, xray: false, demo: null, demoFrom: null, only: 0, paused: false, // 0 — atrof xira, 1 — faqat tizim, 2 — faqat tizim, hammasi yaxlit
   circuits: { cool: 'large', oil: 'main', fuel: 'feed', start: 'starter' }, coolT: 95 };
 const circuitOf = (id) => state.circuits[id];
 
@@ -318,6 +318,9 @@ function selectPart(id, fromModel = false) {
   else if (!fromModel) window.scrollTo({ top: 0, behavior: reduceMotionPref() ? 'auto' : 'smooth' }); // telefonda: menyudan tanlansa, model ko'rinadi
   const info = PART.get(id);
   if (!info) return;
+  // Mexanizm yoki tizim bo'lgan qism (sovitish, moylash, KShM, ...) "Qo'shimcha"dagi namoyish bilan aynan bir xil ochiladi
+  const demoFor = DEMOS.find((d) => d.from === id);
+  if (demoFor) { selectDemo(demoFor.id, id); return; }
   leaveDemo();
   state.part = id; state.cat = info.cat.id; state.open = info.cat.id;
   applyMeshStates();
@@ -398,7 +401,8 @@ function posterHTML(D) {
 /* ---------- "Qo'shimcha": mexanizm va tizimlar namoyishi ---------- */
 const labelsEl = $('#dlabels');
 let demoLabels = [];
-function selectDemo(id) {
+// fromPart — "Asosiy qismlar" menyusidan tanlangan bo'lsa, shu qism id'si (menyu va yo'l ko'rsatkichida shu bo'lim ochiq turadi)
+function selectDemo(id, fromPart = null) {
   const D = DEMO.get(id);
   if (!D) return;
   if (explode.state.on) { explode.set(false); explode.undo(); }
@@ -408,7 +412,9 @@ function selectDemo(id) {
   if (drive.state.flow) $('#btn-flow').click();
   clearPick();
   setXray(false);
-  state.demo = id; state.cat = null; state.part = null; state.open = '_extra';
+  state.demo = id; state.cat = null; state.part = null;
+  state.demoFrom = fromPart;
+  state.open = fromPart ? PART.get(fromPart).cat.id : '_extra';
   // namoyishda "Yurgizish" va "Kuch oqimi" kerak emas
   $('#btn-drive').hidden = true; $('#btn-flow').hidden = true;
   $('#btn-xray').title = "Faqat shu mexanizm yoki tizim ko'rinadi (dvigatel korpusi va atrof yashiriladi)";
@@ -440,6 +446,7 @@ function selectDemo(id) {
 function leaveDemo() {
   if (!state.demo) return;
   state.demo = null;
+  state.demoFrom = null;
   clearPick();
   demoExp.reset();
   $('#btn-explode').setAttribute('aria-pressed', 'false');
@@ -544,7 +551,7 @@ document.addEventListener('input', (e) => { if (e.target.id === 'cool-t') setCoo
 document.addEventListener('change', (e) => { if (e.target.id === 'cool-t') setCoolT(+e.target.value, true); });
 
 function demoHTML(D) {
-  let h = `<p class="eyebrow">Qo'shimcha · ${esc(D.kind)}</p><h2>${esc(D.name)}</h2><p>${esc(D.desc)}</p>`;
+  let h = `<p class="eyebrow">${state.demoFrom ? esc(PART.get(state.demoFrom).cat.name) : "Qo'shimcha"} · ${esc(D.kind)}</p><h2>${esc(D.name)}</h2><p>${esc(D.desc)}</p>`;
   if (D.thermostat) {
     h += `<div class="thermo"><label for="cool-t">Sovitish suyuqligi harorati: <b id="cool-tv">${state.coolT} °C</b></label>
       <input type="range" id="cool-t" min="40" max="105" step="1" value="${state.coolT}">
@@ -606,7 +613,7 @@ function extraHTML() {
         <span class="dot" aria-hidden="true"></span>${esc(d.name)}</button></li>`;
   const group = (kind, title) => `<li class="sub-h">${title}</li>${DEMOS.filter((d) => d.kind === kind).map(item).join('')}`;
   const items = open ? `<ul class="parts" id="parts-extra">${group('Umumiy', 'Dvigatel')}${group('Mexanizm', 'Mexanizmlar')}${group('Tizim', 'Tizimlar')}</ul>` : '';
-  return `<li class="cat cat-extra${state.demo ? ' is-active' : ''}${open ? ' is-open' : ''}">
+  return `<li class="cat cat-extra${state.demo && !state.demoFrom ? ' is-active' : ''}${open ? ' is-open' : ''}">
     <button class="cat-btn" data-extra="1" aria-expanded="${open}" aria-controls="parts-extra">
       <span class="cat-name">Qo'shimcha: dvigatel mexanizmlari va tizimlari</span>
       <span class="count">${DEMOS.length}</span>
@@ -619,16 +626,18 @@ function render() {
   const crumbs = [`<button class="crumb" data-act="home">${VEHICLE.name}</button>`];
   if (state.cat) crumbs.push(`<button class="crumb" data-cat-crumb="${state.cat}">${esc(CAT.get(state.cat).name)}</button>`);
   if (state.part) crumbs.push(`<span class="crumb current">${esc(PART.get(state.part).part.name)}</span>`);
-  if (state.demo) crumbs.push(`<span class="crumb current">Qo'shimcha</span>`, `<span class="crumb current">${esc(DEMO.get(state.demo).name)}</span>`);
+  if (state.demo) {
+    const fromCat = state.demoFrom ? PART.get(state.demoFrom).cat : null;
+    crumbs.push(fromCat ? `<button class="crumb" data-cat-crumb="${fromCat.id}">${esc(fromCat.name)}</button>` : `<span class="crumb current">Qo'shimcha</span>`,
+      `<span class="crumb current">${esc(DEMO.get(state.demo).name)}</span>`);
+  }
   $('#crumbs').innerHTML = crumbs.join('<span class="sep" aria-hidden="true">›</span>');
 
   if (state.demo) {
     info.innerHTML = demoHTML(DEMO.get(state.demo));
   } else if (state.part) {
     const { part, cat } = PART.get(state.part);
-    const demoFor = DEMOS.find((d) => d.from === part.id);
-    const demoBtn = demoFor ? `<button type="button" class="demo-link" data-demo="${demoFor.id}">Ishlashini ko'rsatish ›</button>` : '';
-    info.innerHTML = `<p class="eyebrow">${esc(cat.name)}</p><h2>${esc(part.name)}</h2>${demoBtn}<p>${esc(part.desc)}</p>${specsHTML(part.specs)}${figsHTML(part.id)}`;
+    info.innerHTML = `<p class="eyebrow">${esc(cat.name)}</p><h2>${esc(part.name)}</h2><p>${esc(part.desc)}</p>${specsHTML(part.specs)}${figsHTML(part.id)}`;
   } else if (state.cat) {
     const cat = CAT.get(state.cat);
     info.innerHTML = `<p class="eyebrow">Asosiy qism · ${cat.parts.length} ta ichki qism</p><h2>${esc(cat.name)}</h2><p>${esc(cat.desc)}</p><p class="hint">Ichki qismlardan birini tanlang: uning BTR ichidagi joyi ko'rsatiladi.</p>`;
@@ -642,9 +651,10 @@ function render() {
 
   $('#cats').innerHTML = CATEGORIES.map((cat, i) => {
     const open = state.open === cat.id;
-    const active = state.cat === cat.id;
+    const active = state.cat === cat.id || (state.demoFrom && PART.get(state.demoFrom).cat.id === cat.id);
+    const sel = (p) => state.part === p.id || state.demoFrom === p.id;
     const parts = open ? `<ul class="parts" id="parts-${cat.id}">${cat.parts.map((p) => `
-        <li><button class="part${state.part === p.id ? ' is-active' : ''}" data-part="${p.id}" aria-pressed="${state.part === p.id}">
+        <li><button class="part${sel(p) ? ' is-active' : ''}" data-part="${p.id}" aria-pressed="${sel(p)}">
           <span class="dot" aria-hidden="true"></span>${esc(p.name)}</button></li>`).join('')}</ul>` : '';
     return `<li class="cat${active ? ' is-active' : ''}${open ? ' is-open' : ''}">
       <button class="cat-btn" data-cat="${cat.id}" aria-expanded="${open}" aria-controls="parts-${cat.id}">
