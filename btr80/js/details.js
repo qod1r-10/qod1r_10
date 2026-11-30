@@ -544,7 +544,8 @@ export function buildAccessories() {
   const afl = cyl(0.12, 0.155, 0.05, metal(0x55613f), 32); afl.position.set(AFX, AFY + 0.235, AFZ); af.add(afl);
   const afd = cyl(0.13, 0.1, 0.08, metal(0x55613f), 32); afd.position.set(AFX, AFY - 0.25, AFZ); af.add(afd); // chang to'plagich
   const ind = cyl(0.018, 0.018, 0.05, M(0xb33a2a), 10); ind.position.set(AFX + 0.1, AFY + 0.28, AFZ - 0.06); af.add(ind); // ifloslanish ko'rsatkichi
-  af.add(tube([[AFX, AFY + 0.26, AFZ], [AFX, AFY + 0.33, AFZ], [AFX - 0.12, AFY + 0.4, AFZ - 0.06], [-2.15, 1.18, 0.38], [-2.3, 1.22, 0.3]], 0.045, metal(0x4a4f54), 30));
+  // o'ng turbokompressorning kompressor kirish bo'g'iziga (oldindan)
+  af.add(tube([[AFX, AFY + 0.26, AFZ], [AFX, AFY + 0.33, AFZ], [AFX - 0.1, AFY + 0.5, 0.58], [-2.06, 1.32, 0.54], [-2.1, 1.32, 0.52]], 0.04, metal(0x4a4f54), 30));
   // 17, 33, 34, 51, 52 — ishga tushirishdan oldingi isitgich: qozon, quyish varonkasi, yoqilg'i bachogi, quvurlar
   const ht = unit('u_heater');
   const hb = cylX(0.065, 0.3, metal(0x5e6b4a, { metalness: 0.35 })); hb.position.set(-2.32, 0.72, -0.64); ht.add(hb);

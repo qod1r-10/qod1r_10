@@ -448,12 +448,12 @@ export function buildBTR80({ exterior = true, v8 = null, assets = {} } = {}) {
 
   /* ---------- CHIG'IR (burun qismida) ---------- */
   const wB = buildWinch();
-  wB.group.position.set(2.8, 0.84, 0.07);
+  wB.group.position.set(2.8, 0.88, 0.07); // burun qismida pol ko'tarilgani uchun ramka pastki qirrasi pol ustida
   root.userData.winchDrum = wB.drum;
   add('winch', wB.group);
   // chig'ir yuritmasining kardan vallari: taqsimlash qutisidan reduktorgacha
-  add('winch', cylBetween([0.24, 0.74, 0.2], [2.05, 0.72, 0.41], 0.022, C.shaft, 10)); // pol listlari ostidan
-  add('winch', cylBetween([2.05, 0.72, 0.41], [2.22, 0.69, 0.41], 0.022, C.shaft, 10));
+  add('winch', cylBetween([0.24, 0.74, 0.2], [2.05, 0.73, 0.41], 0.022, C.shaft, 10)); // pol listlari ostidan
+  add('winch', cylBetween([2.05, 0.73, 0.41], [2.22, 0.73, 0.41], 0.022, C.shaft, 10));
 
   /* ---------- AVTOMATIK YONG'INGA QARSHI TIZIM ---------- */
   add('ppo', buildFireSuppression());
@@ -467,7 +467,7 @@ export function buildBTR80({ exterior = true, v8 = null, assets = {} } = {}) {
     return g;
   }
   const drv = new THREE.Group();
-  if (assets.seat) { const m = seatModel(assets.seat); m.position.set(-0.05, -0.44, 0.08); drv.add(m); } // g'ildirak arkasidan ichkarida
+  if (assets.seat) { const m = seatModel(assets.seat); m.position.set(-0.05, -0.44, 0.055); m.scale.x *= 0.85; drv.add(m); } // arka va 1-ko'prik reduktori qopqog'i orasida
   else { const dSeat = seat(); dSeat.position.set(0, 0, 0); drv.add(dSeat); }
   const col = cylBetween([0.62, 0.05, 0], [0.38, 0.38, 0], 0.03, C.darkSteel, 8); drv.add(col);
   // Rul chambaragi: haqiqiy model bo'lsa o'sha, bo'lmasa halqa. steerSpin guruhi yurishda rul bilan buriladi.
@@ -516,7 +516,7 @@ export function buildBTR80({ exterior = true, v8 = null, assets = {} } = {}) {
   add('driver', drv);
 
   const cmd = new THREE.Group();
-  if (assets.seat) { const m = seatModel(assets.seat); m.position.set(-0.05, -0.44, -0.08); cmd.add(m); }
+  if (assets.seat) { const m = seatModel(assets.seat); m.position.set(-0.05, -0.44, -0.055); m.scale.x *= 0.85; cmd.add(m); }
   else { const cSeat = seat(); cmd.add(cSeat); }
   cmd.add(buildCommanderKit()); // TKN-3, IQ yoritgich, R-174, komandir pulti
   cmd.position.set(2.3, 0.95, 0.47);
@@ -619,7 +619,7 @@ export function buildBTR80({ exterior = true, v8 = null, assets = {} } = {}) {
   for (const s of [-1, 1]) for (const x of [-1.5, -0.95, 0.55, 1.6]) {
     // TO va IE rasm 5.32–5.34: ambrazura — zirhli gardish ichida sharsimon tayanch (avtomat/pulemyot uchun), qopqoq va zashchyolka
     const port = new THREE.Group();
-    const fl = cyl(0.1, 0.1, 0.02, C.armorDark, 24); fl.rotation.x = Math.PI / 2; port.add(fl);
+    const fl = cyl(0.09, 0.09, 0.02, C.armorDark, 24); fl.rotation.x = Math.PI / 2; port.add(fl);
     const ball = new THREE.Mesh(new THREE.SphereGeometry(0.058, 20, 14), mat(C.darkSteel)); ball.position.z = -s * 0.02; port.add(ball);
     const bore = cyl(0.018, 0.018, 0.13, 0x0c0c0c, 12); bore.rotation.x = Math.PI / 2; bore.position.z = -s * 0.03; port.add(bore);
     const latch = box(0.05, 0.02, 0.02, C.steel); latch.position.set(0, 0.085, -s * 0.015); port.add(latch);
