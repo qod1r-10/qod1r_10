@@ -1,5 +1,5 @@
 // O'zimiz yasagan batafsil detallar: haydovchi asboblar paneli (ko'rsatkichlari jonli),
-// R-163-50U radiostansiyasi, filtr-ventilyatsiya qurilmasi, suv otgich (parragi aylanadi).
+// R-163-50U radiostansiyasi, filtr-ventilyatsiya qurilmasi, suv-reaktiv harakatlantirgich (parragi aylanadi).
 import * as THREE from 'three';
 import { toPP } from './layout.js';
 
@@ -150,19 +150,38 @@ export function buildRadio() {
   return g;
 }
 
-/* ---------- Filtr-ventilyatsiya qurilmasi ---------- */
+/* ---------- Filtr-ventilyatsiya qurilmasi (FVU) ----------
+   TO va IE rasm 2.5 (19, 20, 24) va 4.1 (14): desant bo'limining orqa chap burchagida, dvigatel bo'limi
+   to'sig'i yonida. Lokal o'qlar: x — old, y — yuqori, z — ichkariga (bortdan uzoqlashadi).
+   Tashqi havo tomdagi qalpoq orqali nagnetatel-separatorga keladi (chang ajratiladi), so'ng filtr-yutgich
+   (FPT) orqali yoki chetlab o'tish zaslonkasi orqali ichkariga haydaladi va ortiqcha bosim hosil qiladi.
+   FPT ni almashtirish uchun chap bortda lyuk bor. */
 export function buildFVU() {
   const g = new THREE.Group();
-  const filt = cyl(0.15, 0.15, 0.42, M(0x6f7f8f), 28); filt.position.y = 0.1; g.add(filt);
-  for (let i = 0; i < 5; i++) { const r = new THREE.Mesh(new THREE.TorusGeometry(0.152, 0.008, 6, 28), M(0x56636f)); r.rotation.x = Math.PI / 2; r.position.y = -0.08 + i * 0.09; g.add(r); }
-  const cap = cyl(0.12, 0.15, 0.05, M(0x56636f), 28); cap.position.y = 0.34; g.add(cap);
-  const fan = cyl(0.13, 0.13, 0.16, M(0x4f5a37), 24); fan.rotation.z = Math.PI / 2; fan.position.set(0.0, -0.22, 0); g.add(fan);
-  const motor = cyl(0.08, 0.08, 0.14, M(DARK), 18); motor.rotation.z = Math.PI / 2; motor.position.set(-0.15, -0.22, 0); g.add(motor);
-  const duct = cyl(0.045, 0.045, 0.38, M(STEEL), 14); duct.position.set(0.08, 0.52, 0.12); duct.rotation.x = 0.3; g.add(duct); // tomdagi havo olish qalpog'iga
+  const body = M(0x6f7f8f), dark = M(0x56636f), olv = M(OLIVE), steel = M(STEEL, { metalness: 0.75, roughness: 0.35 });
+  const alongX = (m) => { m.rotation.z = Math.PI / 2; return m; };
+  // filtr-yutgich FPT: bort bo'ylab yotiq silindr, qovurg'ali, ikki uchida qopqoq
+  const fpt = alongX(cyl(0.12, 0.12, 0.4, body, 28)); g.add(fpt);
+  for (let i = 0; i < 4; i++) { const r = new THREE.Mesh(new THREE.TorusGeometry(0.121, 0.007, 6, 28), dark); r.rotation.y = Math.PI / 2; r.position.x = -0.15 + i * 0.1; g.add(r); }
+  for (const e of [-1, 1]) { const c = alongX(cyl(0.1, 0.12, 0.03, dark, 28)); c.position.x = e * 0.215; c.rotation.z = e * Math.PI / 2; g.add(c); }
+  for (const e of [-1, 1]) { const strap = box(0.03, 0.2, 0.26, olv); strap.position.set(e * 0.13, -0.08, 0); g.add(strap); } // bortga mahkamlash qisqichlari
+  // nagnetatel-separator (spiral korpus) va elektr dvigateli — FPT ning ichki tomonida
+  const fan = cyl(0.1, 0.1, 0.12, olv, 24); fan.rotation.x = Math.PI / 2; fan.position.set(0.19, -0.02, 0.2); g.add(fan);
+  const scroll = box(0.12, 0.07, 0.12, olv); scroll.position.set(0.25, -0.08, 0.2); g.add(scroll);
+  const motor = cyl(0.06, 0.06, 0.12, M(DARK), 18); motor.rotation.x = Math.PI / 2; motor.position.set(0.19, -0.02, 0.32); g.add(motor);
+  // havo olish quvuri: nagnetateldan tomdagi havo olish qalpog'igacha (rasm 4.4, 30 — qalpoq tomdan biroz chiqib turadi)
+  const duct = cyl(0.04, 0.04, 0.24, steel, 14); duct.position.set(0.19, 0.18, 0.2); g.add(duct);
+  const roofCap = cyl(0.075, 0.08, 0.06, M(OLIVE, { metalness: 0.3, roughness: 0.7 }), 18); roofCap.position.set(0.19, 0.33, 0.2); g.add(roofCap);
+  // nagnetateldan FPT ga va chetlab o'tish zaslonkasi qutisi (rukoyatka bilan)
+  const link = alongX(cyl(0.035, 0.035, 0.12, steel, 12)); link.position.set(0.07, -0.02, 0.13); link.rotation.y = 0.9; g.add(link);
+  const vbox = box(0.1, 0.12, 0.1, dark); vbox.position.set(-0.05, -0.04, 0.2); g.add(vbox);
+  const handle = box(0.012, 0.012, 0.1, M(0xb5332a)); handle.position.set(-0.05, 0.03, 0.27); g.add(handle);
+  // tozalangan havo chiqishi (desant bo'limiga)
+  const outP = cyl(0.035, 0.035, 0.1, steel, 12); outP.rotation.x = Math.PI / 2; outP.position.set(-0.05, -0.04, 0.3); g.add(outP);
   return g;
 }
 
-/* ---------- Suv otgich harakatlantirgichi ----------
+/* ---------- Suv-reaktiv harakatlantirgich (vodomyot) ----------
    Lokal o'qlar: x — old, y — yuqori, z — yon. Suv korpus tubidagi panjarali kirish teshigidan
    so'riladi, eksial parrak uni tezlatadi, to'g'rilovchi kurakchalar aylanishni yo'qotadi, oqim orqadagi
    soplodan chiqadi. Ikki suv ruli oqimni chapga-o'ngga og'diradi; quruqlikda chiqish qopqoq bilan yopiladi. */
@@ -436,7 +455,7 @@ export function buildCooling() {
   return g;
 }
 
-/* ---------- Dvigatel yuritmalari va jihozlari (kafedra plakati "Dvigatel" bo'yicha) ----------
+/* ---------- Dvigatel yuritmalari va jihozlari (KamAZ-7403, BTR-80 TO va IE bo'yicha) ----------
    Tirsakli val shkivi tasmalar orqali suyuqlik nasosi, generator va rul gidrokuchaytirgichi nasosini aylantiradi.
    Ichki koordinatalar: x — old tomon (dvigatel "old" yuzi orqaga, radiator tomonga qaragan), y — yuqori, z — yon. */
 export function buildAccessories() {

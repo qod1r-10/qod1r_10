@@ -177,7 +177,8 @@ export function buildEngine(v8, kamaz) {
 export function buildGearbox(A = {}) {
   const root = new THREE.Group();
   const castM = (c) => mat(c, { metalness: 0.55, roughness: 0.55 });
-  const bell = new THREE.Mesh(new THREE.CylinderGeometry(0.29, 0.25, 0.26, 32), castM(COL.cast)); bell.rotation.z = Math.PI / 2; bell.position.x = -0.14; root.add(casing(bell));
+  // KamAZ-14 tipida: ilashish muftasi karteri (qo'ng'iroq), qovurg'ali karter va uzatmalarni ulash mexanizmi qopqog'i
+  const bell = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.2, 0.24, 32), castM(COL.cast)); bell.rotation.z = Math.PI / 2; bell.position.x = -0.15; root.add(casing(bell));
   const box = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.44, 0.36), castM(COL.cast)); box.position.x = 0.27; root.add(casing(box));
   const top = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.05, 0.22), castM(COL.red)); top.position.set(0.27, 0.245, 0); root.add(casing(top));
   // uzatmalarni ulash mexanizmi: qisqa richag; uni haydovchi o'rnidagi dastak tortqi orqali buradi (model.js)
@@ -216,8 +217,12 @@ export function buildGearbox(A = {}) {
     syncs.forEach((x) => root.remove(x)); root.remove(inShaft); root.remove(ctShaft);
     gears3d = gearboxGears(A.gearbox);
     root.add(gears3d.group);
-    box.geometry.dispose(); box.geometry = new THREE.BoxGeometry(0.82, 0.44, 0.44); box.position.set(0.33, 0, 0.05);
-    top.position.set(0.33, 0.245, 0.05);
+    // karter tishli g'ildiraklarga zich: 0,62 × 0,34 × 0,32 m (oldingi 0,82 × 0,44 × 0,44 haddan katta edi)
+    box.geometry.dispose(); box.geometry = new THREE.BoxGeometry(0.62, 0.34, 0.32); box.position.set(0.3, 0.05, 0.06);
+    top.position.set(0.3, 0.245, 0.06);
+    for (const x of [0.03, 0.3, 0.57]) { const rib = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.36, 0.34), castM(COL.castDark)); rib.position.set(x, 0.05, 0.06); root.add(casing(rib)); }
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.085, 0.08, 24), castM(COL.castDark)); cap.rotation.z = Math.PI / 2; cap.position.set(0.65, 0.07, 0); root.add(casing(cap)); // chiqish vali podshipnigi qopqog'i va flanets
+    root.traverse((o) => { if (o.isMesh) o.userData.part = 'gearbox'; });
   }
   function update(crank, wheel, gearNo) {
     if (gears3d) gears3d.update(crank);

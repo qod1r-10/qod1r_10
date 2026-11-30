@@ -188,7 +188,7 @@ export function buildV8(asset, kamaz) {
     gasCols.push({ m, c, i, d, top, r, z: (zMin + zMax) / 2 });
   });
   const SMAX = R + L, CLEAR = 0.9;
-  // Porshen halqalari (plakat "Dvigatel mexanizmi": 12, 13 — kompression, 9–11 — moy sidiruvchi halqa).
+  // Porshen halqalari: ikkita kompression va bitta moy sidiruvchi halqa.
   // Porshenning bolasi sifatida qo'shiladi, shuning uchun u bilan birga harakatlanadi.
   const ringC = new THREE.MeshStandardMaterial({ color: 0x3f4448, metalness: 0.85, roughness: 0.35 });
   const ringO = new THREE.MeshStandardMaterial({ color: 0x9c7a3c, metalness: 0.8, roughness: 0.35 });

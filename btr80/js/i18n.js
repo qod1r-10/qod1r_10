@@ -20,11 +20,11 @@ export function tr(s) {
   const v = DICT[lang][s];
   return v === undefined ? s : v;
 }
-// Ma'lumot obyektlaridagi (qismlar, namoyishlar, plakatlar, yorliqlar) matnlarni joyida tarjima qilish.
+// Ma'lumot obyektlaridagi (qismlar, namoyishlar, rasmlar, yorliqlar) matnlarni joyida tarjima qilish.
 // Asl o'zbekcha matn birinchi chaqiruvda saqlanadi, shuning uchun tilni istalgancha almashtirish mumkin.
 const ORIG = new WeakMap();
-const SKIP = new Set(['id', 'mesh', 'unit', 'poster', 'fig', 'from', 'focus', 'view', 'at', 'show', 'xray', 'context', 'faint',
-  'posterRange', 't', 'b', 'gas', 'live', 'dur', 'thermostat', 'kind', 'n', 'pos', 'part', 'local', 'obj', 'el', 'line', 'dot', 'meshSet']);
+const SKIP = new Set(['id', 'mesh', 'unit', 'fig', 'from', 'focus', 'view', 'at', 'show', 'xray', 'context', 'faint',
+  't', 'b', 'gas', 'live', 'dur', 'thermostat', 'kind', 'n', 'pos', 'part', 'local', 'obj', 'el', 'line', 'dot', 'meshSet']);
 const isText = (v) => typeof v === 'string' && /\p{L}/u.test(v) && !/^#[0-9a-f]{3,8}$/i.test(v) && !/\.(jpe?g|png|webp|glb)$/i.test(v);
 export function localize(obj) {
   if (!obj || typeof obj !== 'object' || obj.isObject3D || obj.isVector3 || obj.isColor) return;

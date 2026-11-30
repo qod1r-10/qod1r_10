@@ -18,7 +18,7 @@ export const FLOW_STEPS = [
   ['Dvigatel', "KamAZ-7403 yonilg'i yonishidan hosil bo'lgan issiqlik energiyasini tirsakli valning aylanishiga aylantiradi."],
   ['Ilashish muftasi', "Dvigatelni transmissiyaga ravon ulaydi va uzatma almashtirishda vaqtincha ajratadi."],
   ['Uzatmalar qutisi', "Uzatish sonini (1–5, orqaga) o'zgartirib, tezlik va tortish kuchini moslaydi."],
-  ['Taqsimlash qutisi', "Momentni oldingi va orqa ko'priklarga bo'ladi; suv to'piga ham quvvat beradi."],
+  ['Taqsimlash qutisi', "Momentni oldingi va orqa ko'priklarga bo'ladi; suv-reaktiv harakatlantirgichga ham quvvat beradi."],
   ['Kardan uzatmalari', "Aylanishni to'rtta ko'prikning bosh uzatmalariga yetkazadi."],
   ["Ko'priklar", "Bosh uzatma momentni 90° buradi, differensial uni chap va o'ng g'ildirakka taqsimlaydi."],
   ["G'ildiraklar", "G'ildirak reduktorlari orqali sakkizala g'ildirak yetaklovchi (8×8)."],
@@ -304,7 +304,7 @@ export function createDrive(ctx) {
     for (const s of shakers) s.o.position.y = s.y + shake;
     if (turretPivot) turretPivot.rotation.y = S.turret;
     if (dash) dash.update(a, S.on ? S.rpm : 0, S.on, dt);
-    if (impeller && running) impeller.rotation.x += engineSpin * dt * 0.6; // suv otgich parragi taqsimlash qutisidan harakat oladi
+    if (impeller && running) impeller.rotation.x += engineSpin * dt * 0.6; // suv-reaktiv harakatlantirgich parragi taqsimlash qutisidan harakat oladi
     if (steerSpin) steerSpin.rotation.z = S.steer * 5;
     if (rudders) for (const r of rudders) r.rotation.y = S.steer * 1.4; // suv rullari rul bilan birga buriladi
     if (steering) steering.update(S.steer); // rul chambaragi g'ildiraklar bilan birga buriladi

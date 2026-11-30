@@ -283,15 +283,15 @@ export function buildBTR80({ exterior = true, v8 = null, assets = {} } = {}) {
   const gbox = buildGearbox(assets);
   addMech(gbox, [GBX, 0.88, 0], PP);
   gbox.root.scale.x = GBS;
-  const gbOut = [GBX + (assets.gearbox ? 0.74 : 0.24) * GBS + PDX, 0.86 + PDY, 0]; // chiqish vali flanetsi (korpus koordinatasida)
+  const gbOut = [GBX + (assets.gearbox ? 0.72 : 0.24) * GBS + PDX, 0.86 + PDY, 0]; // chiqish vali flanetsi (korpus koordinatasida)
   // Uzatmalarni ulash tortqisi: haydovchi o'rnidagi dastakdan pol bo'ylab orqadagi uzatmalar qutisigacha
   {
     const rodM = mat(0x8a9096, { metalness: 0.7, roughness: 0.35 });
     const gx = GBX + 0.27 * GBS + PDX; // uzatmalarni ulash mexanizmi (qopqoq ustida)
     const pts = [[2.72, 0.66, -0.11], [2.55, 0.7, -0.46], [0.3, 0.72, -0.48], [gx + 0.42, 0.72, -0.46], [gx + 0.16, 1.0, -0.32], [gx, 1.16 + PDY, -0.05]];
     const rod = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))), 120, 0.009, 6), rodM);
-    add('gearbox', rod);
-    for (const x of [1.6, 0.3, -0.6]) { const br = box(0.03, 0.08, 0.04, C.darkSteel); br.position.set(x, 0.76, -0.48); add('gearbox', br); } // pol listiga osilgan kronshteynlar
+    add('driver', rod); // tortqi haydovchi boshqaruv organlariga kiradi (uzatmalar qutisi tanlanganda butun mashina bo'ylab yonmasin)
+    for (const x of [1.6, 0.3, -0.6]) { const br = box(0.03, 0.08, 0.04, C.darkSteel); br.position.set(x, 0.76, -0.48); add('driver', br); } // pol listiga osilgan kronshteynlar
   }
   addMech(buildTransfer(assets), [-0.05, 0.78, 0]);
 
@@ -301,7 +301,7 @@ export function buildBTR80({ exterior = true, v8 = null, assets = {} } = {}) {
     const from = x > 0 ? [0.16, 0.74, 0.08] : [-0.26, 0.74, -0.08];
     shaft(from, [x + (x > 0 ? -0.16 : 0.16), x < -2 ? 0.64 : 0.68, 0], 0.04);
   }
-  // Suv to'piga val: taqsimlash qutisidan pol ostida, 3- va 4-ko'prik reduktorlari yonidan suv to'pi kardaniga
+  // Suv-reaktiv harakatlantirgichga val: taqsimlash qutisidan pol ostida, 3- va 4-ko'prik reduktorlari yonidan uning kardaniga
   { const wp = [[-0.4, 0.72, 0.12], [-0.75, 0.7, 0.32], [-2.5, 0.7, 0.32], [-2.74, 0.71, 0.24], [-2.66, 0.72, 0.02]];
     for (let i = 1; i < wp.length; i++) add('shafts', cylBetween(wp[i - 1], wp[i], 0.026, C.shaft, 8)); }
 
@@ -384,7 +384,7 @@ export function buildBTR80({ exterior = true, v8 = null, assets = {} } = {}) {
     add('fuel', fs, PP);
   }
 
-  // Dvigatel yuritmalari va jihozlari (kafedra plakati "Dvigatel"): shkivlar, tasmalar, generator, kompressor va boshqalar
+  // Dvigatel yuritmalari va jihozlari: shkivlar, tasmalar, generator, kompressor va boshqalar
   add('acc', buildAccessories(), PP);
   // Havo balloni (TO va IE rasm 2.6, 15): kompressordan siqilgan havo — tormozlar va shinalardagi bosimni boshqarish tizimi uchun
   {
@@ -423,7 +423,7 @@ export function buildBTR80({ exterior = true, v8 = null, assets = {} } = {}) {
   /* ---------- SUZISH ---------- */
   const wjB = buildWaterjet();
   const wj = wjB.group;
-  // TO va IE: suv to'pi korpus orqasida, 4-ko'prik reduktori ortida; kirish panjarasi tubda, chiqish qopqog'i orqa qiya listda
+  // TO va IE: suv-reaktiv harakatlantirgich korpus orqasida, 4-ko'prik reduktori ortida; kirish panjarasi tubda, chiqish qopqog'i orqa qiya listda
   wj.scale.set(0.5, 0.42, 0.5);
   wj.position.set(-3.03, 0.74, 0);
   if (wjB.shutter) { wjB.shutter.rotation.z = 0.4; wjB.shutter.scale.y = 0.7; } // qopqoq qiya list sirtida yotadi
@@ -513,7 +513,7 @@ export function buildBTR80({ exterior = true, v8 = null, assets = {} } = {}) {
   drv.add(cylBetween([0.62, 0.05, 0], [0.72, -0.12, 0], 0.035, C.darkSteel, 10)); // rul ustuni burun qismidagi ko'tarilgan polgacha
   const boot = cyl(0.07, 0.09, 0.08, C.rubber, 14); boot.position.set(0.72, -0.13, 0); boot.rotation.z = 0.5; drv.add(boot);
   // Dastaklar (o'ng tomonda): uzatmalar qutisi, taqsimlash qutisi (pastki uzatma va 1-2 ko'priklarni ulash),
-  // suv to'pi yuritmasi, chig'ir yuritmasi va to'xtash tormozi
+  // suv-reaktiv harakatlantirgich yuritmasi, chig'ir yuritmasi va to'xtash tormozi
   [[0.42, 0.36, 0.46, 0.2], [0.52, 0.46, 0.38, -0.15], [0.34, 0.5, 0.34, 0.1], [0.26, 0.42, 0.4, 0.05], [0.6, 0.3, 0.32, -0.1], [0.18, 0.28, 0.42, 0.25]].forEach(([x, zz, len, tilt]) => {
     const fy = Math.max(0.56, 0.57 + (2.3 + x - 2.8) * 0.9) + 0.02 - 0.95; // pol sathi (burun qismida ko'tariladi)
     const top = [x + Math.sin(tilt) * len * 0.3, fy + len, zz];
@@ -608,7 +608,7 @@ export function buildBTR80({ exterior = true, v8 = null, assets = {} } = {}) {
     // patron qutilari desant o'rindig'i ostida, suv kanistrlari g'ildirak arkalari ustida (arka ichida emas)
     // pol listida, tunnel yonida, o'rindiq ostida
     for (const sd of [-1, 1]) for (const x of exterior ? [-0.62, -0.22, 0.18] : [-0.7, -0.25, 0.2]) ammoBox(x, sd * (exterior ? 0.25 : 0.37));
-    can(-1.05, -0.8, 1.6); can(0.62, 0.8, 1.6);
+    can(-0.66, -0.8, 1.6); can(0.62, 0.8, 1.6); // chap orqa burchakda FVU turadi
     // TO va IE rasm 2.5: aptechka (29) o'ng bortda, ZIP qutisi (25) jangovar bo'lim polida
     const aid = new THREE.Group();
     const ab = box(0.26, 0.18, 0.08, 0x56603f); aid.add(ab);
@@ -626,16 +626,32 @@ export function buildBTR80({ exterior = true, v8 = null, assets = {} } = {}) {
   // boshqaruv bo'limida (1- va 2-ko'prik arkalari orasida, pol listida) va desant bo'limida (o'ng eshik yonida)
   if (assets.ext) for (const [x, y, z] of [[1.75, 0.85, -0.5], [-0.5, 0.7, 0.72]]) { const e = extModel(assets.ext); e.position.set(x, y, z); add('fire', e); }
 
-  for (const s of [-1, 1]) for (const x of [-1.5, -0.95, 0.55, 1.6]) {
-    // TO va IE rasm 5.32–5.34: ambrazura — zirhli gardish ichida sharsimon tayanch (avtomat/pulemyot uchun), qopqoq va zashchyolka
-    const port = new THREE.Group();
-    const fl = cyl(0.09, 0.09, 0.02, C.armorDark, 24); fl.rotation.x = Math.PI / 2; port.add(fl);
-    const ball = new THREE.Mesh(new THREE.SphereGeometry(0.058, 20, 14), mat(C.darkSteel)); ball.position.z = -s * 0.02; port.add(ball);
-    const bore = cyl(0.018, 0.018, 0.13, 0x0c0c0c, 12); bore.rotation.x = Math.PI / 2; bore.position.z = -s * 0.03; port.add(bore);
-    const latch = box(0.05, 0.02, 0.02, C.steel); latch.position.set(0, 0.085, -s * 0.015); port.add(latch);
-    port.position.set(x, 1.49, s * 1.13);
-    port.rotation.x = -s * Math.atan2(0.42, 0.9);
-    add('firing_ports', port);
+  // Ambrazuralar (TO va IE rasm 4.1, 4.2, 5.31): o'ng bortda 4 ta — eshikda (11), eshik oldida (9), PK pulemyoti
+  // uchun (4) va oldinda komandir yonida (7); chap bortda 3 ta — eshikda (12), eshik oldida (11) va PK uchun (10).
+  // Chap bortning old qismida haydovchi o'tiradi, shuning uchun u yerda ambrazura yo'q. Joylari haqiqiy 3D modeldagi
+  // ambrazura uyalari bilan bir xil; yuqori yon list qiyaligi: normal (0; 0,57; 0,82), sirt z = 1,228 − (y − 1,486)·0,71.
+  {
+    const ang = Math.atan2(0.57, 0.82), sideZ = (y) => 1.228 - (y - 1.486) * 0.71;
+    const PORTS = [[1, -0.14, 1.62], [1, 0.46, 1.6], [1, 1.12, 1.6], [1, 1.98, 1.52], [-1, -0.1, 1.62], [-1, 0.46, 1.6], [-1, 1.2, 1.6]];
+    for (const [s, x, y] of PORTS) {
+      // TO va IE rasm 5.32–5.34: zirhli gardish ichida sharsimon tayanch (avtomat/pulemyot uchun), qopqoq va zashchyolka
+      const port = new THREE.Group();
+      const fl = cyl(0.09, 0.09, 0.02, C.armorDark, 24); fl.rotation.x = Math.PI / 2; port.add(fl);
+      const ball = new THREE.Mesh(new THREE.SphereGeometry(0.058, 20, 14), mat(C.darkSteel)); ball.position.z = -s * 0.02; port.add(ball);
+      const bore = cyl(0.018, 0.018, 0.13, 0x0c0c0c, 12); bore.rotation.x = Math.PI / 2; bore.position.z = -s * 0.03; port.add(bore);
+      const latch = box(0.05, 0.02, 0.02, C.steel); latch.position.set(0, 0.085, -s * 0.015); port.add(latch);
+      port.position.set(x, y, s * (sideZ(y) - 0.05));
+      port.rotation.x = -s * ang;
+      add('firing_ports', port);
+    }
+    // O'ng oldingi ambrazura (7) haqiqiy modelda chizilmagan — tashqaridan zirhli gardish va qopqoq qo'shiladi
+    const out = new THREE.Group();
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.018, 10, 28), mat(0x4b5034, { metalness: 0.35, roughness: 0.7 })); out.add(ring);
+    const lid = cyl(0.068, 0.068, 0.018, 0x4b5034, 24, { metalness: 0.35, roughness: 0.7 }); lid.rotation.x = Math.PI / 2; lid.position.z = 0.012; out.add(lid);
+    const hinge = box(0.05, 0.025, 0.025, C.darkSteel); hinge.position.set(0, -0.085, 0.01); out.add(hinge);
+    out.position.set(1.98, 1.52, sideZ(1.52) + 0.012);
+    out.rotation.x = -ang;
+    add('firing_ports', out);
   }
 
   /* ---------- ELEKTR VA ALOQA ---------- */
@@ -689,9 +705,10 @@ export function buildBTR80({ exterior = true, v8 = null, assets = {} } = {}) {
     root.userData.massaLever = lever;
   }
 
+  // ФВУ: desant bo'limining orqa chap burchagi, dvigatel bo'limi to'sig'i yonida (TO va IE rasm 2.5 — 19, 20, 24;
+  // tashqarida chap bortda FPT lyugi — rasm 4.1, 14). Lokal +z ichkariga (chap bortda dunyo +z bilan bir xil).
   const fvu = buildFVU();
-  fvu.position.set(1.5, 1.2, -0.62); // ФВУ chap bortda, 2- va 1-ko'prik arkalari orasida, pol listi ustida (TO va IE, rasm 4.1, 14)
-  fvu.scale.z = -1; // ko'zgu: filtr devor tomonda qoladi
+  fvu.position.set(-1.17, 1.63, -0.88);
   add('fvu', fvu);
 
   root.userData.mechs = mechs;

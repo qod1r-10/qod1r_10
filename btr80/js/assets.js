@@ -84,7 +84,7 @@ export function gearboxGears(scene) {
   const w = new THREE.Group();
   model.position.set(-3, -8.4, -6.5);
   w.add(model);
-  w.scale.setScalar(0.032);
+  w.scale.setScalar(0.026);
   w.position.set(0.3, 0.07, 0);
   paint(w, null, 'gearbox');
   w.traverse((o) => { if (o.isMesh) { o.material = o.material.clone(); o.material.metalness = 0.8; o.material.roughness = 0.32; } });

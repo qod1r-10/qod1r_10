@@ -3,7 +3,8 @@
 //   show  — to'liq ko'rinadigan qismlar
 //   xray  — yarim shaffof (ichidagi oqim yoki harakat ko'rinishi uchun)
 //   faint — juda xira kontekst (dvigatel korpusi)
-// labels: modeldagi detal nomi va uning chegaraviy qutisidagi nisbiy nuqta (0…1) bo'yicha yorliq.
+// labels: modeldagi detal (mesh) yoki bo'lak (unit) nomi va uning chegaraviy qutisidagi nisbiy nuqta (0…1) bo'yicha yorliq;
+//         fn — bosilganda chiqadigan vazifasi.
 
 export const STROKES = [
   ['Kiritish', "Porshen pastga yuradi, kiritish klapani ochiq: silindrga havo so'riladi."],
@@ -21,10 +22,20 @@ export const DEMOS = [
     show: ['engine', 'acc', 'starter'], xray: ['radiator', 'oil', 'fuel'], context: ['gearbox'], faint: [],
     view: [0.45, 0.55, 1],
     focus: [[-3.55, 0.75, -0.75], [-1.7, 1.95, 0.75]], // kamera faqat dvigatel atrofiga qaratiladi
-    desc: "KamAZ-7403 — 8 silindrli, V-simon, to'rt taktli, turbonaddivli dizel dvigatel. U ikki mexanizm (krivoship-shatun va gaz taqsimlash) va to'rt tizimdan (sovitish, moylash, ta'minlash, o't oldirish) iborat. Plakat ro'yxatidan qismni bossangiz, u modelda yorishadi.",
+    desc: "KamAZ-7403 — 8 silindrli, V-simon, to'rt taktli, turbonaddivli dizel dvigatel. U ikki mexanizm (krivoship-shatun va gaz taqsimlash) va to'rt tizimdan (sovitish, moylash, ta'minlash, o't oldirish) iborat. Raqam, ro'yxat qatori yoki qismning o'zi bosilsa, uning nomi va vazifasi chiqadi.",
     list: [['Quvvat', '260 o.k. (2600 ayl/daq)'], ['Ish hajmi', '10,85 l'], ['Siqish darajasi', '16'], ['Ishlash tartibi', '1-5-4-2-6-3-7-8']],
-    note: "Kafedra plakati ZIL-130 benzinli dvigateli bo'yicha chizilgan. «benzin» belgili qismlar (karbyurator, svecha, o't oldirish taqsimlagichi va boshqalar) BTR-80 ning KamAZ-7403 dizel dvigatelida yo'q: bosilsa, BTR-80 dagi o'rnini bosuvchi qism ko'rsatiladi.",
-    poster: 'dvigatel',
+    labels: [
+      { n: 1, unit: 'u_engine', at: [0.5, 0.95, 0.5], text: 'Silindrlar bloki, kallaklar va karter', fn: "Dvigatelning asosiy korpusi: ichida krivoship-shatun va gaz taqsimlash mexanizmlari, sovitish suyuqligi g'iloflari va moy kanallari joylashgan." },
+      { n: 2, unit: 'u_turbo', at: [0.5, 0.5, 0.5], text: 'Turbokompressorlar', fn: "Chiqindi gaz energiyasi bilan aylanib, silindrlarga havoni bosim bilan haydaydi — dvigatel quvvati oshadi." },
+      { n: 3, unit: 'u_tnvd', at: [0.5, 1, 0.5], text: "Yuqori bosimli yoqilg'i nasosi (YuBYoN)", fn: "Silindr qatorlari orasida turadi; yoqilg'ini ishlash tartibi bo'yicha yuqori bosim bilan forsunkalarga haydaydi." },
+      { n: 4, unit: 'u_gen', at: [0.5, 0.5, 0.5], text: 'Generator', fn: "Dvigatel ishlagach tasma orqali aylanadi: barcha iste'molchilarni tok bilan ta'minlaydi va akkumulyatorlarni zaryadlaydi." },
+      { n: 5, unit: 'u_comp', at: [0.5, 1, 0.5], text: 'Kompressor', fn: "Tormoz tizimi va shinalardagi bosimni boshqarish tizimi uchun havo siqadi; dvigateldan shesternya orqali aylanadi." },
+      { n: 6, unit: 'u_pump', at: [0.5, 0.5, 0.5], text: 'Suyuqlik nasosi', fn: "Tirsakli valdan tasma orqali aylanib, suyuqlikni dvigatel g'iloflari va radiator orqali majburan aylantiradi." },
+      { n: 7, unit: 'u_airf', at: [0.5, 0.8, 0.5], text: 'Havo filtri', fn: "Bo'limning o'ng tomonida turadi; dvigatelga kiradigan havoni changdan tozalaydi, ajratilgan chang ejektorlar orqali tashqariga chiqariladi." },
+      { n: 8, unit: 'u_exhaust', at: [0.2, 0.5, 0.9], text: 'Chiqarish kollektorlari', fn: "Silindrlardan chiqqan gazlarni yig'ib, turbinalarga, so'ng so'ndirgichlarga olib boradi." },
+      { n: 9, unit: 'u_muffler', at: [0.5, 0.7, 0.9], text: "So'ndirgichlar", fn: "Orqa burchaklarda turadi; chiqindi gaz shovqinini pasaytiradi, chiqish quvuridagi ejektor esa havo filtridan changni so'rib oladi." },
+      { n: 10, unit: 'u_starter', at: [0.5, 0.5, 0.5], text: 'Starter', fn: "Ishga tushirishda akkumulyator tokidan aylanib, shesternyasi orqali maxovikni aylantiradi." },
+    ],
     fig: 'engine',
   },
   {
@@ -43,17 +54,15 @@ export const DEMOS = [
       ['Ishlash tartibi', '1-5-4-2-6-3-7-8'],
     ],
     note: "Bitta ish sikli tirsakli valning ikki aylanishida (720°) bajariladi: har bir taktda porshen bir chetki nuqtadan (YuChN yoki PChN) ikkinchisiga yuradi. Yuqoridagi ko'rsatkich 1-silindrda hozir qaysi takt ketayotganini bildiradi.",
-    // raqamlar plakat "Dvigatel mexanizmi" bilan bir xil
+    // har bir yorliq boshqa silindrda: raqamlar bir joyga to'planmaydi
     labels: [
-      // har bir yorliq boshqa silindrda: raqamlar bir joyga to'planmaydi
-      { n: 8, mesh: 'piston_2', at: [0.5, 1, 0.5], text: 'Porshen', fn: "Yonish gazlari bosimini qabul qilib, uni porshen barmog'i va shatun orqali tirsakli valga uzatadi; kiritish, siqish va chiqarish taktlarida havo va gazlarni suradi." },
-      { n: 13, mesh: 'pring_c1_5', at: [0.5, 0.5, 0.5], text: 'Yuqori kompression xalqa', fn: "Porshen bilan silindr devori orasini zichlaydi: siqilgan havo va gazlarning karterga o'tishiga yo'l qo'ymaydi, porshen issiqligini silindr devoriga uzatadi." },
-      { n: 6, mesh: 'rod_6', at: [0.5, 0.5, 0.5], text: 'Shatun', fn: "Porshenni tirsakli val bo'yni bilan bog'laydi: porshenning ilgarilama-qaytma harakatini valning aylanma harakatiga aylantiradi." },
-      { n: 61, mesh: 'crank', at: [0.25, 0.5, 0.5], text: 'Tirsakli val', fn: "Shatunlardan kelgan kuchlarni burovchi momentga aylantiradi va uni maxovik orqali transmissiyaga uzatadi; gaz taqsimlash mexanizmi va yordamchi agregatlarni aylantiradi." },
-      { n: 57, mesh: 'crank', at: [1, 0.95, 0.5], text: 'Maxovikni tishli gardishi', fn: "Maxovik tirsakli valning bir tekis aylanishini ta'minlaydi va porshenlarni chetki nuqtalardan o'tkazadi; uning tishli gardishiga ishga tushirishda starter shesternyasi ilashadi." },
+      { n: 1, mesh: 'piston_2', at: [0.5, 1, 0.5], text: 'Porshen', fn: "Yonish gazlari bosimini qabul qilib, uni porshen barmog'i va shatun orqali tirsakli valga uzatadi; kiritish, siqish va chiqarish taktlarida havo va gazlarni suradi." },
+      { n: 2, mesh: 'pring_c1_5', at: [0.5, 0.5, 0.5], text: 'Yuqori kompression xalqa', fn: "Porshen bilan silindr devori orasini zichlaydi: siqilgan havo va gazlarning karterga o'tishiga yo'l qo'ymaydi, porshen issiqligini silindr devoriga uzatadi." },
+      { n: 3, mesh: 'rod_6', at: [0.5, 0.5, 0.5], text: 'Shatun', fn: "Porshenni tirsakli val bo'yni bilan bog'laydi: porshenning ilgarilama-qaytma harakatini valning aylanma harakatiga aylantiradi." },
+      { n: 4, mesh: 'crank', at: [0.25, 0.5, 0.5], text: 'Tirsakli val', fn: "Shatunlardan kelgan kuchlarni burovchi momentga aylantiradi va uni maxovik orqali transmissiyaga uzatadi; gaz taqsimlash mexanizmi va yordamchi agregatlarni aylantiradi." },
+      { n: 5, mesh: 'crank', at: [1, 0.95, 0.5], text: 'Maxovikni tishli gardishi', fn: "Maxovik tirsakli valning bir tekis aylanishini ta'minlaydi va porshenlarni chetki nuqtalardan o'tkazadi; uning tishli gardishiga ishga tushirishda starter shesternyasi ilashadi." },
       { n: 'G', gas: 0, text: "Silindr ichidagi gaz: ko'k — havo, oq — siqilgan havo, sariq-qizil — yonish, kulrang — ishlatilgan gazlar", fn: "1-silindrdagi takt: kiritishda havo kiradi, siqishda u qiziydi, ish yo'lida purkalgan yoqilg'i yonadi, chiqarishda ishlatilgan gazlar chiqariladi." },
     ],
-    poster: 'mexanizm', posterRange: [[1, 17], [57, 65], [67, 67]],
     fig: 'crank',
   },
   {
@@ -72,15 +81,13 @@ export const DEMOS = [
       ['Tezliklar nisbati', 'taqsimlash vali tirsakli valdan 2 marta sekin aylanadi'],
     ],
     note: "Tirsakli val ikki marta aylanganda har bir klapan bir marta ochiladi. Pastdagi ko'rsatkich 1-silindr klapanlarining holatini bildiradi.",
-    // raqamlar plakat "Dvigatel mexanizmi" bilan bir xil
     labels: [
-      { n: 61, mesh: 'crank', at: [0.25, 0.2, 0.5], text: 'Tirsakli val (harakat manbai)', fn: "Taqsimlash shesternyalari orqali taqsimlash valini o'zidan 2 marta sekin aylantiradi." },
-      { n: 28, mesh: 'cam', at: [0.7, 0.5, 0.5], text: 'Taqsimlash vali mushtumchalari', fn: "Har bir mushtumcha o'z vaqtida turtgichni ko'tarib, tegishli klapanni ochadi; mushtumcha o'tib ketgach, klapanni prujina yopadi." },
-      { n: 31, mesh: 'push_3', at: [0.5, 0.5, 0.5], text: 'Turtgich shtangasi', fn: "Turtgich harakatini kallakdagi koromisloga uzatadi." },
-      { n: 32, mesh: 'valve_9', at: [0.5, 1, 0.5], text: 'Kiritish klapani', fn: "Kiritish taktida ochilib silindrga havo kiritadi, qolgan taktlarda prujina uni yopiq ushlaydi." },
+      { n: 1, mesh: 'crank', at: [0.25, 0.2, 0.5], text: 'Tirsakli val (harakat manbai)', fn: "Taqsimlash shesternyalari orqali taqsimlash valini o'zidan 2 marta sekin aylantiradi." },
+      { n: 2, mesh: 'cam', at: [0.7, 0.5, 0.5], text: 'Taqsimlash vali mushtumchalari', fn: "Har bir mushtumcha o'z vaqtida turtgichni ko'tarib, tegishli klapanni ochadi; mushtumcha o'tib ketgach, klapanni prujina yopadi." },
+      { n: 3, mesh: 'push_3', at: [0.5, 0.5, 0.5], text: 'Turtgich shtangasi', fn: "Turtgich harakatini kallakdagi koromisloga uzatadi." },
+      { n: 4, mesh: 'valve_9', at: [0.5, 1, 0.5], text: 'Kiritish klapani', fn: "Kiritish taktida ochilib silindrga havo kiritadi, qolgan taktlarda prujina uni yopiq ushlaydi." },
       { n: 'G', gas: 0, text: "Silindr ichidagi gaz: klapan ochilganda havo kiradi yoki gaz chiqadi", fn: "Kiritish klapani ochiq — havo kiradi; chiqarish klapani ochiq — ishlatilgan gazlar chiqadi; ikkalasi yopiq — siqish va ish yo'li." },
     ],
-    poster: 'mexanizm', posterRange: [[18, 56], [66, 66]],
     fig: 'valvetrain',
   },
   {
@@ -112,7 +119,6 @@ export const DEMOS = [
       ['Antifriz 65 (M-65)', "66 % etilenglikol + 34 % suv, −65 °C gacha muzlamaydi"],
     ],
     note: "Kengaytiruvchi bakcha suyuqlik qizib kengayganda ortiqchasini qabul qiladi va tizimni to'ldirib turadi. Ventilyator dvigateldan gidromufta orqali aylanadi. Oddiy suv qishda muzlab, blok va radiatorni yorib yuborishi, issiqda esa quyqa hosil qilishi mumkin, shuning uchun tosol yoki antifriz quyiladi.",
-    poster: 'sovutish',
     fig: 'radiator',
   },
   {
@@ -142,7 +148,6 @@ export const DEMOS = [
       ['Moy', 'M-10G₂K'],
     ],
     note: "Nazorat: moy bosimi va harorati haydovchi asboblar panelidagi ko'rsatkichlarda kuzatiladi; moy harorati 90 °C dan oshsa yoki bosim tushsa, ogohlantiruvchi chiroq yonadi.",
-    poster: 'moylash',
     fig: 'oil',
   },
   {
@@ -174,7 +179,6 @@ export const DEMOS = [
       ['Forsunka', "yopiq turdagi, ko'p teshikli, ignali"],
     ],
     note: "Silindrdagi sariq konus — forsunka purkayotgan yoqilg'i. U siqish taktining oxirida, siqilib qizigan havoga purkaladi.",
-    poster: 'taminlash',
     fig: 'fuel',
   },
   {
@@ -208,7 +212,6 @@ export const DEMOS = [
       },
     },
     note: "Yuqoridagi ko'rsatkichda 1-silindrdagi takt: «Ish yo'li» boshida silindr qizarib yonadi — bu siqilishdan o'z-o'zidan alangalanish.",
-    poster: 'otoldirish',
     fig: 'battery',
   },
 ];
