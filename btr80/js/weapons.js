@@ -169,6 +169,9 @@ export function buildTurretInterior() {
     const up = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.3, 8), FRAME); up.position.set(sx, 0.12, -0.19); up.rotation.x = -0.18; seat.add(up);
   }
   const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.3, 8), FRAME); foot.rotation.z = Math.PI / 2; foot.position.set(0, -0.32, 0.2); seat.add(foot);
+  // TO rasm 4.5: o'rindiq minora kronshteyniga (1) egilgan shtanga (4) orqali osilgan; suyanchiq (5) shtangada
+  const rod = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0, 0.62, -0.26], [0, 0.32, -0.26], [0, 0.02, -0.2], [0, -0.06, -0.08], [0, -0.06, 0.06]].map((p) => new THREE.Vector3(...p))), 30, 0.016, 8), FRAME); seat.add(rod);
+  const brk = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.06, 0.08), FRAME); brk.position.set(0, 0.64, -0.26); seat.add(brk);
   seat.position.set(0, 1.28, -0.3); g.add(part(seat, 'gunner'));
   return g;
 }

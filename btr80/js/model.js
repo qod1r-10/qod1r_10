@@ -600,6 +600,25 @@ export function buildBTR80({ exterior = true, v8 = null, assets = {} } = {}) {
     root.add(fl);
   }
 
+  // Bir o'rinli buklanadigan o'rindiqlar (TO rasm 3.19; rasm 1.3 — 26, 29): haydovchi va komandir orqasida,
+  // ko'ndalang quvurga kronshteynlar bilan osilgan; chapdagisida yurishda o'q otuvchi, o'ngdagisida avtomatchi o'tiradi
+  {
+    const ss = new THREE.Group();
+    const frameM = mat(C.darkSteel), padM = mat(0x2f3a2a, { metalness: 0.05, roughness: 0.9 });
+    const tubeX = 1.36;
+    const tubeBar = cylBetween([tubeX, 0.82, -0.75], [tubeX, 0.82, 0.75], 0.022, C.darkSteel, 10); ss.add(tubeBar); // ko'ndalang quvur
+    for (const sz of [-1, 1]) {
+      const seat = new THREE.Group();
+      const cushion = box(0.34, 0.07, 0.36, 0x2f3a2a); cushion.material = padM; cushion.position.set(0, 0.04, 0); seat.add(cushion);
+      const back = box(0.06, 0.36, 0.34, 0x2f3a2a); back.material = padM; back.position.set(-0.17, 0.25, 0); seat.add(back);
+      for (const dz of [-0.14, 0.14]) { const br = box(0.18, 0.03, 0.03, C.darkSteel); br.material = frameM; br.position.set(-0.08, -0.01, dz); seat.add(br); } // kronshteynlar
+      seat.position.set(tubeX + 0.17, 0.83, sz * 0.5);
+      seat.rotation.y = Math.PI; // oldinga (haydovchi/komandir orqasiga) emas, orqaga — jangovar bo'limga qaragan
+      ss.add(seat);
+    }
+    add('troop_seats', ss);
+  }
+
   // Desant bo'limida joylangan jihozlar: patron qutilari va suv kanistrlari (yon devorlar bo'ylab)
   {
     const st = new THREE.Group();
@@ -608,7 +627,7 @@ export function buildBTR80({ exterior = true, v8 = null, assets = {} } = {}) {
     // patron qutilari desant o'rindig'i ostida, suv kanistrlari g'ildirak arkalari ustida (arka ichida emas)
     // pol listida, tunnel yonida, o'rindiq ostida
     for (const sd of [-1, 1]) for (const x of exterior ? [-0.62, -0.22, 0.18] : [-0.7, -0.25, 0.2]) ammoBox(x, sd * (exterior ? 0.25 : 0.37));
-    can(-0.66, -0.8, 1.6); can(0.62, 0.8, 1.6); // chap orqa burchakda FVU turadi
+    can(-1.05, -0.8, 1.6); can(0.62, 0.8, 1.6);
     // TO va IE rasm 2.5: aptechka (29) o'ng bortda, ZIP qutisi (25) jangovar bo'lim polida
     const aid = new THREE.Group();
     const ab = box(0.26, 0.18, 0.08, 0x56603f); aid.add(ab);
@@ -710,10 +729,11 @@ export function buildBTR80({ exterior = true, v8 = null, assets = {} } = {}) {
     root.userData.massaLever = lever;
   }
 
-  // ФВУ: desant bo'limining orqa chap burchagi, dvigatel bo'limi to'sig'i yonida (TO va IE rasm 2.5 — 19, 20, 24;
-  // tashqarida chap bortda FPT lyugi — rasm 4.1, 14). Lokal +z ichkariga (chap bortda dunyo +z bilan bir xil).
+  // ФВУ: dvigatel bo'limining old-chap burchagida, to'siq ortida (TO rasm 1.6 — 1; tomda lyuk 29 va havo olish
+  // qalpog'i 30 — rasm 3.4; chap bortda FPT lyuki — rasm 3.1, 14). Boshqaruv dastaklari to'siqda, desant tomonida
+  // (rasm 1.5 — 19, 20, 24). Lokal +z ichkariga (chap bortda dunyo +z bilan bir xil).
   const fvu = buildFVU();
-  fvu.position.set(-1.17, 1.63, -0.88);
+  fvu.position.set(-1.85, 1.45, -0.92);
   add('fvu', fvu);
 
   root.userData.mechs = mechs;

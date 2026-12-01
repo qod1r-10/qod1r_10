@@ -151,8 +151,8 @@ export function buildRadio() {
 }
 
 /* ---------- Filtr-ventilyatsiya qurilmasi (FVU) ----------
-   TO va IE rasm 2.5 (19, 20, 24) va 4.1 (14): desant bo'limining orqa chap burchagida, dvigatel bo'limi
-   to'sig'i yonida. Lokal o'qlar: x — old, y — yuqori, z — ichkariga (bortdan uzoqlashadi).
+   TO rasm 1.6 (1), 3.4 (29, 30), 3.1 (14): dvigatel bo'limining old-chap burchagida, to'siq ortida;
+   boshqaruv dastaklari to'siqda desant tomonida (rasm 1.5 — 19, 20, 24). Lokal o'qlar: x — old, y — yuqori, z — ichkariga (bortdan uzoqlashadi).
    Tashqi havo tomdagi qalpoq orqali nagnetatel-separatorga keladi (chang ajratiladi), so'ng filtr-yutgich
    (FPT) orqali yoki chetlab o'tish zaslonkasi orqali ichkariga haydaladi va ortiqcha bosim hosil qiladi.
    FPT ni almashtirish uchun chap bortda lyuk bor. */
@@ -166,18 +166,19 @@ export function buildFVU() {
   for (const e of [-1, 1]) { const c = alongX(cyl(0.1, 0.12, 0.03, dark, 28)); c.position.x = e * 0.215; c.rotation.z = e * Math.PI / 2; g.add(c); }
   for (const e of [-1, 1]) { const strap = box(0.03, 0.2, 0.26, olv); strap.position.set(e * 0.13, -0.08, 0); g.add(strap); } // bortga mahkamlash qisqichlari
   // nagnetatel-separator (spiral korpus) va elektr dvigateli — FPT ning ichki tomonida
-  const fan = cyl(0.1, 0.1, 0.12, olv, 24); fan.rotation.x = Math.PI / 2; fan.position.set(0.19, -0.02, 0.2); g.add(fan);
-  const scroll = box(0.12, 0.07, 0.12, olv); scroll.position.set(0.25, -0.08, 0.2); g.add(scroll);
-  const motor = cyl(0.06, 0.06, 0.12, M(DARK), 18); motor.rotation.x = Math.PI / 2; motor.position.set(0.19, -0.02, 0.32); g.add(motor);
+  const fan = cyl(0.1, 0.1, 0.12, olv, 24); fan.rotation.x = Math.PI / 2; fan.position.set(0.19, -0.02, 0.17); g.add(fan);
+  const scroll = box(0.12, 0.07, 0.12, olv); scroll.position.set(0.25, -0.08, 0.17); g.add(scroll);
+  const motor = cyl(0.06, 0.06, 0.12, M(DARK), 18); motor.rotation.x = Math.PI / 2; motor.position.set(0.19, -0.02, 0.27); g.add(motor);
   // havo olish quvuri: nagnetateldan tomdagi havo olish qalpog'igacha (rasm 4.4, 30 — qalpoq tomdan biroz chiqib turadi)
-  const duct = cyl(0.04, 0.04, 0.24, steel, 14); duct.position.set(0.19, 0.18, 0.2); g.add(duct);
-  const roofCap = cyl(0.075, 0.08, 0.06, M(OLIVE, { metalness: 0.3, roughness: 0.7 }), 18); roofCap.position.set(0.19, 0.33, 0.2); g.add(roofCap);
+  const duct = cyl(0.04, 0.04, 0.24, steel, 14); duct.position.set(0.19, 0.2, 0.05); g.add(duct);
+  const elbow = cyl(0.04, 0.04, 0.16, steel, 12); elbow.rotation.x = Math.PI / 2; elbow.position.set(0.19, 0.09, 0.11); g.add(elbow); // nagnetateldan quvurga tirsak
+  const roofCap = cyl(0.075, 0.08, 0.06, M(OLIVE, { metalness: 0.3, roughness: 0.7 }), 18); roofCap.position.set(0.19, 0.35, 0.05); g.add(roofCap);
   // nagnetateldan FPT ga va chetlab o'tish zaslonkasi qutisi (rukoyatka bilan)
   const link = alongX(cyl(0.035, 0.035, 0.12, steel, 12)); link.position.set(0.07, -0.02, 0.13); link.rotation.y = 0.9; g.add(link);
-  const vbox = box(0.1, 0.12, 0.1, dark); vbox.position.set(-0.05, -0.04, 0.2); g.add(vbox);
-  const handle = box(0.012, 0.012, 0.1, M(0xb5332a)); handle.position.set(-0.05, 0.03, 0.27); g.add(handle);
+  const vbox = box(0.1, 0.12, 0.1, dark); vbox.position.set(-0.05, -0.04, 0.17); g.add(vbox);
+  const handle = box(0.012, 0.012, 0.1, M(0xb5332a)); handle.position.set(-0.05, 0.03, 0.22); g.add(handle);
   // tozalangan havo chiqishi (desant bo'limiga)
-  const outP = cyl(0.035, 0.035, 0.1, steel, 12); outP.rotation.x = Math.PI / 2; outP.position.set(-0.05, -0.04, 0.3); g.add(outP);
+  const outP = cyl(0.035, 0.035, 0.1, steel, 12); outP.rotation.x = Math.PI / 2; outP.position.set(-0.05, -0.04, 0.25); g.add(outP);
   return g;
 }
 
