@@ -437,11 +437,11 @@ export function buildBTR80({ exterior = true, v8 = null, assets = {} } = {}) {
   {
     const ab = new THREE.Group(); ab.name = 'u_aircyl'; ab.userData.unit = true;
     const bm = mat(0x6d7a5c, { metalness: 0.4, roughness: 0.55 });
-    const body = cylBetween([-2.84, 1.62, -0.74], [-2.3, 1.62, -0.74], 0.09, 0x6d7a5c, 20); body.material = bm; ab.add(body);
-    for (const x of [-2.84, -2.3]) { const d = new THREE.Mesh(new THREE.SphereGeometry(0.09, 16, 8), bm); d.scale.x = 0.35; d.position.set(x, 1.62, -0.74); ab.add(d); }
-    for (const x of [-2.72, -2.42]) { const st = new THREE.Mesh(new THREE.TorusGeometry(0.093, 0.008, 6, 20), mat(C.darkSteel)); st.rotation.y = Math.PI / 2; st.position.set(x, 1.62, -0.74); ab.add(st); }
-    const drain = cyl(0.012, 0.012, 0.04, C.steel, 8); drain.position.set(-2.57, 1.51, -0.74); ab.add(drain); // kondensat jo'mragi
-    const line = [[-2.26, 1.62, -0.74], [-2.0, 1.63, -0.74], [-1.84, 1.65, -0.5], [-1.78, 1.66, -0.22]];
+    const body = cylBetween([-2.84, 1.62, 0.66], [-2.3, 1.62, 0.66], 0.09, 0x6d7a5c, 20); body.material = bm; ab.add(body);
+    for (const x of [-2.84, -2.3]) { const d = new THREE.Mesh(new THREE.SphereGeometry(0.09, 16, 8), bm); d.scale.x = 0.35; d.position.set(x, 1.62, 0.66); ab.add(d); }
+    for (const x of [-2.72, -2.42]) { const st = new THREE.Mesh(new THREE.TorusGeometry(0.093, 0.008, 6, 20), mat(C.darkSteel)); st.rotation.y = Math.PI / 2; st.position.set(x, 1.62, 0.66); ab.add(st); }
+    const drain = cyl(0.012, 0.012, 0.04, C.steel, 8); drain.position.set(-2.57, 1.51, 0.66); ab.add(drain); // kondensat jo'mragi
+    const line = [[-2.26, 1.62, 0.66], [-2.0, 1.63, 0.66], [-1.84, 1.65, -0.5], [-1.78, 1.66, -0.22]];
     ab.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(line.map((p) => new THREE.Vector3(...p))), 30, 0.01, 6), mat(C.steel)));
     add('acc', ab);
   }
