@@ -218,7 +218,7 @@ export const EN = {
   "Suyuqlik nasosi": "Coolant pump",
   "Tirsakli valdan tasma orqali aylanib, suyuqlikni dvigatel g'iloflari va radiator orqali majburan aylantiradi.": "Driven from the crankshaft by a belt, it forces the coolant through the engine water jackets and the radiator.",
   "Havo filtri": "Air cleaner",
-  "Bo'limning o'ng tomonida turadi; dvigatelga kiradigan havoni changdan tozalaydi, ajratilgan chang ejektorlar orqali tashqariga chiqariladi.": "Located on the right side of the compartment; cleans the dust out of the air entering the engine, and the separated dust is expelled by the ejectors.",
+  "Bo'limning o'ng tomonida, to'rtinchi g'ildirak nishasi ustida turadi (TO 6.3.1); dvigatelga kiradigan havoni ikki bosqichda changdan tozalaydi, ajratilgan chang ejektorlar orqali tashqariga chiqariladi.": "Located on the right side of the compartment, on the fourth-wheel well (technical manual, 6.3.1); cleans the air entering the engine of dust in two stages, and the separated dust is expelled by the ejectors.",
   "Chiqarish kollektorlari": "Exhaust manifolds",
   "Silindrlardan chiqqan gazlarni yig'ib, turbinalarga, so'ng so'ndirgichlarga olib boradi.": "Collect the exhaust gases from the cylinders and lead them to the turbines and then to the silencers.",
   "So'ndirgichlar": "Silencers",
@@ -580,4 +580,6 @@ export const EN = {
   "334: plunjer diametri 9 mm, bir siklda 96 mm³ yoqilg'i, kulachokli val 1300 ayl/daq (TO 6.2.6)": "334: plunger diameter 9 mm, 96 mm³ per cycle, camshaft 1300 rpm (technical manual, 6.2.6)",
   "Mayin filtr": "Fine filter",
   "ikki seksiyali, tizimning eng baland nuqtasida; havo klapan-jikler orqali bakka chiqariladi (TO rasm 6.20, 6.21)": "two-section, at the highest point of the system; air is returned to the tank through the bleed valve (technical manual, figs 6.20, 6.21)",
+  "Forsunka tavsifi": "Injector data",
+  "model 271: 4 ta teshik (Ø 0,32 mm), igna 21,5 MPa (215 kgs/sm²) bosimda ko'tariladi; kallakka skoba bilan mahkamlangan (TO 6.2.9)": "model 271: 4 spray holes (Ø 0.32 mm), needle lifts at 21.5 MPa (215 kgf/cm²); held in the head by a clamp (technical manual, 6.2.9)",
 };

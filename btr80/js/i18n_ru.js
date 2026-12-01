@@ -218,7 +218,7 @@ export const RU = {
   "Suyuqlik nasosi": "Насос охлаждающей жидкости",
   "Tirsakli valdan tasma orqali aylanib, suyuqlikni dvigatel g'iloflari va radiator orqali majburan aylantiradi.": "Вращаясь от коленчатого вала через ремень, принудительно прокачивает жидкость через рубашки двигателя и радиатор.",
   "Havo filtri": "Воздушный фильтр",
-  "Bo'limning o'ng tomonida turadi; dvigatelga kiradigan havoni changdan tozalaydi, ajratilgan chang ejektorlar orqali tashqariga chiqariladi.": "Расположен в правой части отделения; очищает от пыли воздух, поступающий в двигатель, а отделённая пыль удаляется наружу эжекторами.",
+  "Bo'limning o'ng tomonida, to'rtinchi g'ildirak nishasi ustida turadi (TO 6.3.1); dvigatelga kiradigan havoni ikki bosqichda changdan tozalaydi, ajratilgan chang ejektorlar orqali tashqariga chiqariladi.": "Находится в правой части отделения, на нише четвёртого колеса (ТО, 6.3.1); очищает воздух, поступающий в двигатель, от пыли в две ступени, отделённая пыль выбрасывается эжекторами наружу.",
   "Chiqarish kollektorlari": "Выпускные коллекторы",
   "Silindrlardan chiqqan gazlarni yig'ib, turbinalarga, so'ng so'ndirgichlarga olib boradi.": "Собирают отработавшие газы из цилиндров и направляют их к турбинам, а затем к глушителям.",
   "So'ndirgichlar": "Глушители",
@@ -580,4 +580,6 @@ export const RU = {
   "334: plunjer diametri 9 mm, bir siklda 96 mm³ yoqilg'i, kulachokli val 1300 ayl/daq (TO 6.2.6)": "334: диаметр плунжера 9 мм, цикловая подача 96 мм³, кулачковый вал 1300 об/мин (ТО, 6.2.6)",
   "Mayin filtr": "Фильтр тонкой очистки",
   "ikki seksiyali, tizimning eng baland nuqtasida; havo klapan-jikler orqali bakka chiqariladi (TO rasm 6.20, 6.21)": "двухсекционный, в самой высокой точке системы; воздух отводится в бак через клапан-жиклёр (ТО, рис. 6.20, 6.21)",
+  "Forsunka tavsifi": "Характеристика форсунки",
+  "model 271: 4 ta teshik (Ø 0,32 mm), igna 21,5 MPa (215 kgs/sm²) bosimda ko'tariladi; kallakka skoba bilan mahkamlangan (TO 6.2.9)": "модель 271: 4 распыливающих отверстия (Ø 0,32 мм), подъём иглы при 21,5 МПа (215 кгс/см²); крепится к головке скобой (ТО, 6.2.9)",
 };

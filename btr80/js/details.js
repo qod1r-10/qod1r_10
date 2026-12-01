@@ -570,20 +570,29 @@ export function buildAccessories() {
     const ej2 = cylX(0.055, 0.05, M(DARK)); ej2.position.set(...P(-3.6, MY, MZ)); mf.add(ej2);
     if (s > 0) {
       // chang so'rish shlangi: havo filtridan (o'ng tomonda) bort bo'ylab o'ng so'ndirgich ejektoriga
-      mf.add(tube([P(-3.5, 1.86, 1.0), P(-3.42, 1.81, 0.93), P(-3.2, 1.81, 0.9), P(-2.75, 1.83, 0.88), P(-2.1, 1.83, 0.82), P(-1.62, 1.75, 0.76), P(-1.58, 1.45, 0.75), P(-1.6, 1.15, 0.75)], 0.012, M(0x1c1d1c), 60));
+      mf.add(tube([P(-3.5, 1.86, 1.0), P(-3.42, 1.81, 0.93), P(-3.2, 1.81, 0.9), P(-2.75, 1.83, 0.88), P(-2.1, 1.83, 0.82), P(-1.9, 1.78, 0.8), [-2.12, 1.2, 0.84], [-2.18, 0.8, 0.8], [-2.22, 0.56, 0.7], [-2.22, 0.59, 0.66]], 0.012, M(0x1c1d1c), 60));
+      // chang so'rish klapani (TO rasm 6.33, 8): o'ng bortda; ikkinchi tarmoq (3) chap so'ndirgich ejektoriga
+      const vb = box(0.08, 0.07, 0.07, M(0x3b3f3a)); vb.position.set(...P(-2.62, 1.82, 0.86)); mf.add(vb);
+      mf.add(tube([P(-2.62, 1.8, 0.82), P(-2.6, 1.8, 0.6), P(-2.58, 1.8, 0), P(-2.6, 1.8, -0.6), P(-2.8, 1.83, -0.9), P(-3.3, 1.84, -0.92), P(-3.42, 1.81, -0.95), P(-3.5, 1.86, -1.0)], 0.012, M(0x1c1d1c), 60));
     }
   }
   // 19 — havo filtri va havo yuborish quvuri
-  // TO va IE rasm 2.6 (13): havo filtri bo'limning o'ng tomonida, old devor yonida; tozalangan havo turbokompressorlarga boradi
+  // TO 6.3.1, rasm 6.30: havo filtri bo'limning o'ng tomonida, to'rtinchi g'ildirak nishasi ustida; tozalangan havo turbokompressorlarga boradi
   const af = unit('u_airf');
-  const AFX = -1.84, AFY = 0.7, AFZ = 0.6;
-  const afb = cyl(0.15, 0.15, 0.42, metal(0x6b7a5a, { metalness: 0.3, roughness: 0.6 }), 32); afb.position.set(AFX, AFY, AFZ); af.add(afb);
-  for (const dy of [-0.12, 0.12]) { const band = new THREE.Mesh(new THREE.TorusGeometry(0.152, 0.008, 6, 32), M(DARK)); band.rotation.x = Math.PI / 2; band.position.set(AFX, AFY + dy, AFZ); af.add(band); }
-  const afl = cyl(0.12, 0.155, 0.05, metal(0x55613f), 32); afl.position.set(AFX, AFY + 0.235, AFZ); af.add(afl);
-  const afd = cyl(0.13, 0.1, 0.08, metal(0x55613f), 32); afd.position.set(AFX, AFY - 0.25, AFZ); af.add(afd); // chang to'plagich
-  const ind = cyl(0.018, 0.018, 0.05, M(0xb33a2a), 10); ind.position.set(AFX + 0.1, AFY + 0.28, AFZ - 0.06); af.add(ind); // ifloslanish ko'rsatkichi
-  // o'ng turbokompressorning kompressor kirish bo'g'iziga (oldindan)
-  af.add(tube([[AFX, AFY + 0.26, AFZ], [AFX, AFY + 0.33, AFZ], [AFX - 0.1, AFY + 0.5, 0.58], [-2.06, 1.32, 0.54], [-2.1, 1.32, 0.52]], 0.04, metal(0x4a4f54), 30));
+  // TO 6.3.1: filtr o'ng to'rtinchi g'ildirak nishasi ustida (dvigatel bo'limida)
+  const AFX = -2.27, AFY = 0.83, AFZ = 0.68;
+  // TO rasm 6.31: yotiq silindrsimon korpus (o'qi bo'ylama), tepasida kirish patrubki (2), oldingi yonida chiqish (9),
+  // pastda chang so'rish patrubki (8), orqa qopqog'i (6) qulflar bilan
+  const afM = metal(0x6b7a5a, { metalness: 0.3, roughness: 0.6 });
+  const afb = cylX(0.16, 0.44, afM); afb.position.set(AFX, AFY, AFZ); af.add(afb);
+  for (const dx of [-0.13, 0.13]) { const band = new THREE.Mesh(new THREE.TorusGeometry(0.162, 0.008, 6, 32), M(DARK)); band.rotation.y = Math.PI / 2; band.position.set(AFX + dx, AFY, AFZ); af.add(band); }
+  const afl = cylX(0.165, 0.05, metal(0x55613f)); afl.position.set(AFX - 0.245, AFY, AFZ); af.add(afl); // qopqoq
+  const inP = cyl(0.06, 0.06, 0.1, afM, 18); inP.position.set(AFX - 0.04, AFY + 0.2, AFZ); af.add(inP); // kirish patrubki
+  const inCap = cyl(0.08, 0.07, 0.05, M(DARK), 18); inCap.position.set(AFX - 0.04, AFY + 0.27, AFZ); af.add(inCap); // havo olish qalpog'i
+  const dust = cyl(0.03, 0.03, 0.06, M(DARK), 12); dust.position.set(AFX + 0.05, AFY - 0.18, AFZ); af.add(dust); // chang patrubki
+  const ind = cyl(0.018, 0.018, 0.05, M(0xb33a2a), 10); ind.position.set(AFX + 0.16, AFY + 0.17, AFZ - 0.05); af.add(ind); // ifloslanish ko'rsatkichi
+  // chiqish (oldingi uchidan) — o'ng turbokompressorning kompressor kirish bo'g'iziga
+  af.add(tube([[AFX + 0.22, AFY, AFZ], [AFX + 0.3, AFY + 0.04, AFZ - 0.04], [-2.0, 1.2, 0.58], [-2.07, 1.3, 0.54], [-2.1, 1.32, 0.52]], 0.045, metal(0x4a4f54), 30));
   // 17, 33, 34, 51, 52 — ishga tushirishdan oldingi isitgich: qozon, quyish varonkasi, yoqilg'i bachogi, quvurlar
   const ht = unit('u_heater');
   const hb = cylX(0.065, 0.3, metal(0x5e6b4a, { metalness: 0.35 })); hb.position.set(-2.32, 0.72, -0.64); ht.add(hb);

@@ -219,7 +219,7 @@ export const ZH = {
   "Suyuqlik nasosi": "冷却液泵",
   "Tirsakli valdan tasma orqali aylanib, suyuqlikni dvigatel g'iloflari va radiator orqali majburan aylantiradi.": "由曲轴经皮带驱动，将冷却液压送通过发动机水套和散热器。",
   "Havo filtri": "空气滤清器",
-  "Bo'limning o'ng tomonida turadi; dvigatelga kiradigan havoni changdan tozalaydi, ajratilgan chang ejektorlar orqali tashqariga chiqariladi.": "位于舱室右侧；清除进入发动机的空气中的灰尘，分离出的灰尘由引射器排出。",
+  "Bo'limning o'ng tomonida, to'rtinchi g'ildirak nishasi ustida turadi (TO 6.3.1); dvigatelga kiradigan havoni ikki bosqichda changdan tozalaydi, ajratilgan chang ejektorlar orqali tashqariga chiqariladi.": "位于舱室右侧、第四车轮轮拱上方（技术说明，6.3.1）；分两级清除进入发动机的空气中的灰尘，分离出的灰尘由引射器排出。",
   "Chiqarish kollektorlari": "排气歧管",
   "Silindrlardan chiqqan gazlarni yig'ib, turbinalarga, so'ng so'ndirgichlarga olib boradi.": "收集各气缸的废气，将其导向涡轮，然后导向消声器。",
   "So'ndirgichlar": "消声器",
@@ -581,4 +581,6 @@ export const ZH = {
   "334: plunjer diametri 9 mm, bir siklda 96 mm³ yoqilg'i, kulachokli val 1300 ayl/daq (TO 6.2.6)": "334：柱塞直径9毫米，每循环供油量96 mm³，凸轮轴转速1300 r/min（技术说明，6.2.6）",
   "Mayin filtr": "燃油细滤器",
   "ikki seksiyali, tizimning eng baland nuqtasida; havo klapan-jikler orqali bakka chiqariladi (TO rasm 6.20, 6.21)": "双联式，位于系统最高处；空气经限压量孔阀排回油箱（技术说明，图6.20、6.21）",
+  "Forsunka tavsifi": "喷油器参数",
+  "model 271: 4 ta teshik (Ø 0,32 mm), igna 21,5 MPa (215 kgs/sm²) bosimda ko'tariladi; kallakka skoba bilan mahkamlangan (TO 6.2.9)": "型号271：4个喷孔（Ø 0.32毫米），针阀开启压力21.5 MPa（215 kgf/cm²）；用压板固定在气缸盖上（技术说明，6.2.9）",
 };
