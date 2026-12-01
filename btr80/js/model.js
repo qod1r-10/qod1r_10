@@ -333,6 +333,23 @@ export function buildBTR80({ exterior = true, v8 = null, assets = {} } = {}) {
   // Suv-reaktiv harakatlantirgichga val: taqsimlash qutisidan pol ostida, 3- va 4-ko'prik reduktorlari yonidan uning kardaniga
   { const wp = [[-0.4, 0.72, 0.12], [-0.75, 0.7, 0.32], [-2.5, 0.7, 0.32], [-2.74, 0.71, 0.24], [-2.66, 0.72, 0.02]];
     for (let i = 1; i < wp.length; i++) add('shafts', cylBetween(wp[i - 1], wp[i], 0.026, C.shaft, 8)); }
+  // Oraliq tayanchlar (TO rasm 7.23 — 7, 15, 21; rasm 7.28): podshipnikli korpus tubdagi kronshteynlarda —
+  // 1-ko'prik kardanida, 4-ko'prik kardanida va suv-reaktiv harakatlantirgich valida
+  {
+    const sup = new THREE.Group();
+    const support = (p, dir) => {
+      const g = new THREE.Group();
+      const hous = cyl(0.06, 0.06, 0.08, C.darkSteel, 16); hous.rotation.z = Math.PI / 2; g.add(hous);
+      const foot = box(0.08, 0.1, 0.16, C.armorDark); foot.position.y = -0.08; g.add(foot);
+      g.position.set(...p); g.rotation.y = dir; sup.add(g);
+    };
+    const lerp = (a2, b2, t) => a2.map((v, i) => v + (b2[i] - v) * t);
+    const AX0 = AX[0], AX3 = AX[3];
+    support(lerp([0.16, 0.74, 0.08], [AX0 - 0.16, 0.68, 0], 0.5), Math.atan2(-0.08, AX0 - 0.32));
+    support(lerp([-0.26, 0.74, -0.08], [AX3 + 0.16, 0.64, 0], 0.5), Math.atan2(0.08, -(AX3 + 0.42)));
+    support([-1.3, 0.7, 0.32], 0);
+    add('shafts', sup);
+  }
 
   for (const s of [-1, 1]) {
     // BTR-80 yonilg'i baki: korpus yon devoriga moslangan to'rtburchak bak (qovurg'alari va quyish bo'g'izi bilan)
