@@ -236,6 +236,16 @@ export function buildWaterjet() {
   });
   // ruli tortqisi
   const tie = cyl(0.01, 0.01, 0.2, steel, 6); tie.rotation.x = Math.PI / 2; tie.position.set(-0.52, 0.22, 0); g.add(tie);
+  // orqaga yurish zaslonkalari (TO rasm 10.7 — 2, 14): rullar ikki yonida, tik o'qlarda; yopilganda oqimni oldinga
+  // buradi (orqaga yurish), ochiq holatda bortlarga parallel; rul agregati kojuxi (1) ichida
+  for (const s of [-1, 1]) {
+    const f = new THREE.Group();
+    const fp = box(0.18, 0.3, 0.014, M(OLIVE, { metalness: 0.35, roughness: 0.6 })); fp.position.x = -0.09; f.add(fp);
+    const fa = cyl(0.012, 0.012, 0.36, steel, 8); f.add(fa);
+    f.position.set(-0.5, -0.02, s * 0.24); g.add(f);
+  }
+  const cowl = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.33, 0.42, 24, 1, true, Math.PI, Math.PI), M(OLIVE, { metalness: 0.35, roughness: 0.6, side: THREE.DoubleSide }));
+  cowl.rotation.z = Math.PI / 2; cowl.rotation.x = Math.PI / 2; cowl.position.set(-0.58, -0.02, 0); cowl.scale.set(1, 1, 0.6); g.add(cowl); // rul agregati kojuxi (ostki yarmi ochiq)
   // zirhli chiqish qopqog'i: yuqori sharnirda, quruqlikda yopiq, suvda ochiladi
   const shutter = new THREE.Group();
   const lid = box(0.03, 0.46, 0.5, M(OLIVE, { metalness: 0.35, roughness: 0.6 })); lid.position.y = -0.23; shutter.add(lid);
