@@ -589,4 +589,8 @@ export const EN = {
   "ikkita, qovurg'ali alyuminiy quvurdan, asosiy radiatorga mahkamlangan (TO rasm 6.42)": "two, of finned aluminium tube, mounted on the coolant radiator (technical manual, fig. 6.42)",
   "Ventilyator yuritmasi": "Fan drive",
   "gidromufta orqali; ulagichda ikki rejim: A — avtomatik (suyuqlik 86–90 °C ga yetganda moy berilib, ventilyator ulanadi) va P — doimiy ulangan (TO rasm 6.56–6.58)": "through a fluid coupling; the switch has two modes: A — automatic (at a coolant temperature of 86–90 °C oil is fed and the fan engages) and P — permanently on (technical manual, figs 6.56–6.58)",
+  "Ilashish muftasi": "Clutch",
+  "142 modeli: quruq, ikki diskli, periferik prujinali (24 ta), 785 N·m (TO 7.1)": "model 142: dry, twin-plate, with peripheral springs (24), 785 N·m (technical manual, 7.1)",
+  "Ilashish yuritmasi": "Clutch actuation",
+  "gidravlik: pedal yonidagi bosh silindr va ishchi silindr": "hydraulic: master cylinder at the pedal and slave cylinder",
 };

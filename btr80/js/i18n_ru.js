@@ -589,4 +589,8 @@ export const RU = {
   "ikkita, qovurg'ali alyuminiy quvurdan, asosiy radiatorga mahkamlangan (TO rasm 6.42)": "два, из оребрённой алюминиевой трубки, закреплены на радиаторе системы охлаждения (ТО, рис. 6.42)",
   "Ventilyator yuritmasi": "Привод вентилятора",
   "gidromufta orqali; ulagichda ikki rejim: A — avtomatik (suyuqlik 86–90 °C ga yetganda moy berilib, ventilyator ulanadi) va P — doimiy ulangan (TO rasm 6.56–6.58)": "через гидромуфту; у включателя два режима: А — автоматический (при 86–90 °C жидкости подаётся масло и вентилятор включается) и П — постоянное включение (ТО, рис. 6.56–6.58)",
+  "Ilashish muftasi": "Сцепление",
+  "142 modeli: quruq, ikki diskli, periferik prujinali (24 ta), 785 N·m (TO 7.1)": "модель 142: сухое, двухдисковое, с периферийными пружинами (24 шт.), 785 Н·м (ТО, 7.1)",
+  "Ilashish yuritmasi": "Привод сцепления",
+  "gidravlik: pedal yonidagi bosh silindr va ishchi silindr": "гидравлический: главный цилиндр у педали и рабочий цилиндр",
 };
