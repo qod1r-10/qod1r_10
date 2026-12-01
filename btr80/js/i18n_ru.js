@@ -582,4 +582,9 @@ export const RU = {
   "ikki seksiyali, tizimning eng baland nuqtasida; havo klapan-jikler orqali bakka chiqariladi (TO rasm 6.20, 6.21)": "двухсекционный, в самой высокой точке системы; воздух отводится в бак через клапан-жиклёр (ТО, рис. 6.20, 6.21)",
   "Forsunka tavsifi": "Характеристика форсунки",
   "model 271: 4 ta teshik (Ø 0,32 mm), igna 21,5 MPa (215 kgs/sm²) bosimda ko'tariladi; kallakka skoba bilan mahkamlangan (TO 6.2.9)": "модель 271: 4 распыливающих отверстия (Ø 0,32 мм), подъём иглы при 21,5 МПа (215 кгс/см²); крепится к головке скобой (ТО, 6.2.9)",
+  "Sovitish suyuqligi (TO 6.5)": "Охлаждающая жидкость (ТО, 6.5)",
+  "OJ-40 «Lena» (−40 °C gacha) yoki OJ-65 «Lena» (−60 °C gacha), butun yil davomida; zaxira — TOSOL-A 40M va TOSOL-A 65M": "ОЖ-40 «Лена» (до −40 °C) или ОЖ-65 «Лена» (до −60 °C) всесезонно; дублирующие — ТОСОЛ-А 40М и ТОСОЛ-А 65М",
+  "trubka-lentali, olti qatorli, alyuminiy qotishmasidan; radiator, kengaytiruvchi bakcha va ventilyator kojuxi bilan alohida agregat bo'lib, korma qismida to'rtta rezina tayanchga o'rnatilgan": "трубчато-ленточный, шестирядный, из алюминиевых сплавов; вместе с расширительным бачком и кожухом вентилятора образует отдельный агрегат, установленный в корме на четырёх резиновых опорах",
+  "Moy radiatorlari": "Масляные радиаторы",
+  "ikkita, qovurg'ali alyuminiy quvurdan, asosiy radiatorga mahkamlangan (TO rasm 6.42)": "два, из оребрённой алюминиевой трубки, закреплены на радиаторе системы охлаждения (ТО, рис. 6.42)",
 };

@@ -116,9 +116,9 @@ export const DEMOS = [
     thermostat: true, // panelda harorat surgichi: termostat qaysi haroratda qanday ishlashini ko'rsatadi
     list: [
       ['Termostat', "80 °C da ochila boshlaydi, 93 °C da to'liq ochiladi"],
-      ['Sovitish suyuqligi', "tosol yoki antifriz (etilenglikol va suv aralashmasi)"],
-      ['Antifriz 40 (M-40)', "53 % etilenglikol + 47 % suv, −40 °C gacha muzlamaydi"],
-      ['Antifriz 65 (M-65)', "66 % etilenglikol + 34 % suv, −65 °C gacha muzlamaydi"],
+      ['Sovitish suyuqligi (TO 6.5)', "OJ-40 «Lena» (−40 °C gacha) yoki OJ-65 «Lena» (−60 °C gacha), butun yil davomida; zaxira — TOSOL-A 40M va TOSOL-A 65M"],
+      ['Radiator', "trubka-lentali, olti qatorli, alyuminiy qotishmasidan; radiator, kengaytiruvchi bakcha va ventilyator kojuxi bilan alohida agregat bo'lib, korma qismida to'rtta rezina tayanchga o'rnatilgan"],
+      ['Moy radiatorlari', "ikkita, qovurg'ali alyuminiy quvurdan, asosiy radiatorga mahkamlangan (TO rasm 6.42)"],
     ],
     note: "Kengaytiruvchi bakcha suyuqlik qizib kengayganda ortiqchasini qabul qiladi va tizimni to'ldirib turadi. Ventilyator dvigateldan gidromufta orqali aylanadi. Oddiy suv qishda muzlab, blok va radiatorni yorib yuborishi, issiqda esa quyqa hosil qilishi mumkin, shuning uchun tosol yoki antifriz quyiladi.",
     fig: 'radiator',

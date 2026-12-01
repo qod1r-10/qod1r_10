@@ -120,7 +120,7 @@ export function buildCoolFlow() {
       L(6, 'Yuqori shlang', [-3.34, 1.66, 0.3], 'u_hose_up', "Termostatdan chiqqan issiq suyuqlikni radiatorning yuqori bakchasiga olib boradi."),
       L(7, 'Radiator', [RX, RY + 0.05, -0.42], 'u_radiator', "Issiq suyuqlik yupqa naychalarda oqib, ventilyator haydagan havoga issiqlik beradi va soviydi."),
       L(8, 'Pastki shlang', [-3.47, 1.0, -0.32], 'u_hose_low', "Radiatorda sovigan suyuqlikni nasosga qaytaradi."),
-      L('A', 'Kengaytiruvchi bakcha', [-3.66, 1.16, 0.6], 'u_tank', "Qiziganda kengaygan suyuqlikni qabul qiladi, tizimni to'ldirib turadi va bug'ni chiqaradi."),
+      L('A', 'Kengaytiruvchi bakcha', [-3.6, 1.6, 0.6], 'u_tank', "Qiziganda kengaygan suyuqlikni qabul qiladi, tizimni to'ldirib turadi va bug'ni chiqaradi."),
       L('B', 'Ventilyator', [RX - 0.15, RY - 0.3, 0], 'u_fan', "Radiator orqali havo oqimini hosil qiladi; dvigateldan gidromufta orqali aylanadi."),
     ],
   };

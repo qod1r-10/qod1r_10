@@ -422,7 +422,7 @@ export function buildCooling() {
   const tHouse = box(0.1, 0.05, 0.22, M(0x7d8186)); tHouse.position.set(-3.22, 1.37, 0.365); thermoU.add(tHouse);
   // kengaytiruvchi bakcha: ma'ruza sxemasidagidek ventilyator kojuxi yonida, yuqorida (o'ng tomonda)
   const tankU = unit('u_tank');
-  const TX = -3.66, TY = 0.97, TZ = 0.6; // TO va IE rasm 2.6 (39): o'ng tomonda, orqa list yonida
+  const TX = -3.6, TY = 1.45, TZ = 0.6; // TO rasm 6.45 (5): radiatorning yuqori o'ng burchagida, quyish bo'g'zi tepada
   const tank = box(0.12, 0.22, 0.24, M(0xd7d3c4, { metalness: 0.1, roughness: 0.5 })); tank.position.set(TX, TY, TZ); tankU.add(tank);
   const cap = cyl(0.03, 0.03, 0.04, M(0xb8322a), 12); cap.position.set(TX, TY + 0.13, TZ + 0.05); tankU.add(cap);
   const strap = box(0.13, 0.02, 0.25, M(DARK)); strap.position.set(TX, TY - 0.05, TZ); tankU.add(strap);
@@ -449,8 +449,8 @@ export function buildCooling() {
   g.add(pipe([[RX - 0.02, RY - 0.21, -0.59], [-3.42, 1.02, -0.5], [-3.1, 0.85, -0.32]], 0.02, 'u_oilhose1'));
   g.add(pipe([[RX - 0.02, RY + 0.21, -0.59], [-3.3, 1.47, -0.52], [-3.0, 1.3, -0.35]], 0.02, 'u_oilhose2'));
   // kengaytiruvchi bakcha: radiator yuqori bakchasidan bug' quvuri va nasosga to'ldirish quvuri
-  g.add(pipe([[RX, TT + 0.04, 0.4], [RX - 0.03, RY, 0.5], [TX + 0.02, TY + 0.11, TZ - 0.06]], 0.012, 'u_tank_vent'));
-  g.add(pipe([[TX, TY - 0.11, TZ], [-3.62, 0.82, 0.5], [-3.52, 0.88, 0.3], [-3.4, 0.96, 0.15], [-3.32, 0.98, 0.07]], 0.016, 'u_tank_line'));
+  g.add(pipe([[RX, TT + 0.04, 0.38], [RX - 0.02, TT + 0.06, 0.44], [TX, TY + 0.06, TZ - 0.13]], 0.012, 'u_tank_vent'));
+  g.add(pipe([[TX, TY - 0.11, TZ], [TX - 0.02, 1.15, 0.6], [-3.62, 0.88, 0.52], [-3.52, 0.88, 0.3], [-3.4, 0.96, 0.15], [-3.32, 0.98, 0.07]], 0.016, 'u_tank_line'));
   // dvigatelga ulanish: ikki qator kallagidan termostatga suv yig'uvchi quvurlar (metall)
   const steelPipe = (pts, r, name) => { const m = pipe(pts, r, name); m.material = M(0x8c9196, { metalness: 0.7, roughness: 0.35 }); return m; };
   g.add(steelPipe(COLL_R, 0.024, 'u_coll_r'));

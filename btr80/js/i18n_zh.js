@@ -583,4 +583,9 @@ export const ZH = {
   "ikki seksiyali, tizimning eng baland nuqtasida; havo klapan-jikler orqali bakka chiqariladi (TO rasm 6.20, 6.21)": "双联式，位于系统最高处；空气经限压量孔阀排回油箱（技术说明，图6.20、6.21）",
   "Forsunka tavsifi": "喷油器参数",
   "model 271: 4 ta teshik (Ø 0,32 mm), igna 21,5 MPa (215 kgs/sm²) bosimda ko'tariladi; kallakka skoba bilan mahkamlangan (TO 6.2.9)": "型号271：4个喷孔（Ø 0.32毫米），针阀开启压力21.5 MPa（215 kgf/cm²）；用压板固定在气缸盖上（技术说明，6.2.9）",
+  "Sovitish suyuqligi (TO 6.5)": "冷却液（技术说明，6.5）",
+  "OJ-40 «Lena» (−40 °C gacha) yoki OJ-65 «Lena» (−60 °C gacha), butun yil davomida; zaxira — TOSOL-A 40M va TOSOL-A 65M": "ОЖ-40“列娜”（−40 °C以上）或ОЖ-65“列娜”（−60 °C以上），全年通用；替代品为ТОСОЛ-А 40М和ТОСОЛ-А 65М",
+  "trubka-lentali, olti qatorli, alyuminiy qotishmasidan; radiator, kengaytiruvchi bakcha va ventilyator kojuxi bilan alohida agregat bo'lib, korma qismida to'rtta rezina tayanchga o'rnatilgan": "管带式，六排，铝合金制；与膨胀水箱和风扇导风罩组成独立总成，用四个橡胶支座安装在车尾",
+  "Moy radiatorlari": "机油散热器",
+  "ikkita, qovurg'ali alyuminiy quvurdan, asosiy radiatorga mahkamlangan (TO rasm 6.42)": "两个，由带散热片的铝管制成，固定在冷却系统散热器上（技术说明，图6.42）",
 };

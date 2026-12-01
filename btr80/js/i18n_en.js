@@ -582,4 +582,9 @@ export const EN = {
   "ikki seksiyali, tizimning eng baland nuqtasida; havo klapan-jikler orqali bakka chiqariladi (TO rasm 6.20, 6.21)": "two-section, at the highest point of the system; air is returned to the tank through the bleed valve (technical manual, figs 6.20, 6.21)",
   "Forsunka tavsifi": "Injector data",
   "model 271: 4 ta teshik (Ø 0,32 mm), igna 21,5 MPa (215 kgs/sm²) bosimda ko'tariladi; kallakka skoba bilan mahkamlangan (TO 6.2.9)": "model 271: 4 spray holes (Ø 0.32 mm), needle lifts at 21.5 MPa (215 kgf/cm²); held in the head by a clamp (technical manual, 6.2.9)",
+  "Sovitish suyuqligi (TO 6.5)": "Coolant (technical manual, 6.5)",
+  "OJ-40 «Lena» (−40 °C gacha) yoki OJ-65 «Lena» (−60 °C gacha), butun yil davomida; zaxira — TOSOL-A 40M va TOSOL-A 65M": "OZh-40 'Lena' (down to −40 °C) or OZh-65 'Lena' (down to −60 °C) all year round; substitutes — TOSOL-A 40M and TOSOL-A 65M",
+  "trubka-lentali, olti qatorli, alyuminiy qotishmasidan; radiator, kengaytiruvchi bakcha va ventilyator kojuxi bilan alohida agregat bo'lib, korma qismida to'rtta rezina tayanchga o'rnatilgan": "tube-and-band, six-row, aluminium alloy; together with the expansion tank and fan shroud it forms a separate unit mounted at the rear on four rubber supports",
+  "Moy radiatorlari": "Oil coolers",
+  "ikkita, qovurg'ali alyuminiy quvurdan, asosiy radiatorga mahkamlangan (TO rasm 6.42)": "two, of finned aluminium tube, mounted on the coolant radiator (technical manual, fig. 6.42)",
 };
