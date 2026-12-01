@@ -619,6 +619,39 @@ export function buildBTR80({ exterior = true, v8 = null, assets = {} } = {}) {
     add('troop_seats', ss);
   }
 
+  // Shaxsiy qurol ukladkasi (TO rasm 4.28, 4.29): 1-g'ildiraklar nishasi ustida (har bir bortda 2 ta avtomat —
+  // biri qiya klipslarda, biri tik xomutda), o'ng 2-3-g'ildiraklar nishasi ustida AKM, AKS-74 va РПГ-7 hamda
+  // РПГ-7 vystrellari sumkalari. Qurollar soddalashtirilgan siluet sifatida.
+  {
+    const wp = new THREE.Group();
+    const gunM = mat(0x2a2b2a, { metalness: 0.6, roughness: 0.45 }), woodM = mat(0x6b4a2b, { metalness: 0.05, roughness: 0.8 });
+    // qurollar bort devori bo'ylab (devor qiyaligiga moslab), nisha ustida; lean — devorga og'ish (z bo'yicha)
+    const rifle = (x, y, z, sd, tilt = 0) => {
+      const r = new THREE.Group();
+      const barrel = cyl(0.011, 0.011, 0.3, 0x2a2b2a, 8); barrel.material = gunM; barrel.position.y = 0.3; r.add(barrel);
+      const body = box(0.045, 0.24, 0.032, 0x2a2b2a); body.material = gunM; body.position.y = 0.03; r.add(body);
+      const mag = box(0.028, 0.11, 0.028, 0x2a2b2a); mag.material = gunM; mag.position.set(0.045, 0.0, 0); mag.rotation.z = -0.35; r.add(mag);
+      const stock = box(0.04, 0.17, 0.028, 0x6b4a2b); stock.material = woodM; stock.position.y = -0.18; r.add(stock);
+      const fore = box(0.036, 0.1, 0.032, 0x6b4a2b); fore.material = woodM; fore.position.y = 0.19; r.add(fore);
+      r.position.set(x, y, z); r.rotation.set(-sd * 0.35, 0, tilt); wp.add(r); return r;
+    };
+    const clip = (x, y, z) => { const c = box(0.04, 0.025, 0.05, C.darkSteel); c.position.set(x, y, z); wp.add(c); };
+    for (const sd of [-1, 1]) { // 1-g'ildiraklar nishasi ustida (rasm 4.28): biri qiya, biri tik
+      const z = sd * 0.98; rifle(1.5, 1.55, z, sd, 0.6); rifle(1.72, 1.55, z, sd); clip(1.5, 1.37, sd * 1.03); clip(1.72, 1.35, sd * 1.03);
+    }
+    // o'ng 2-g'ildirak nishasi ustida AKM va AKS-74, 3-g'ildirak nishasi ustida РПГ-7 va vystrel sumkalari (rasm 4.29)
+    rifle(0.72, 1.5, 1.02, 1); rifle(0.86, 1.5, 1.02, 1); clip(0.72, 1.3, 1.08); clip(0.86, 1.3, 1.08);
+    const rpg = new THREE.Group();
+    const tube = cyl(0.022, 0.022, 0.72, 0x3b4a2a, 12); tube.position.y = 0.12; rpg.add(tube);
+    const cup = cyl(0.034, 0.028, 0.1, 0x3b4a2a, 12); cup.position.y = -0.27; rpg.add(cup); // orqa voronka
+    const grip = box(0.03, 0.08, 0.03, 0x6b4a2b); grip.material = woodM; grip.position.set(0.04, 0.05, 0); rpg.add(grip);
+    const sight = box(0.02, 0.045, 0.02, 0x2a2b2a); sight.position.set(0, 0.22, -0.025); rpg.add(sight);
+    rpg.position.set(-1.0, 1.58, 1.0); rpg.rotation.x = -0.35; wp.add(rpg);
+    for (const x of [-0.82, -0.69]) { const bag = box(0.11, 0.34, 0.09, 0x6f6a4a); bag.material = mat(0x6f6a4a, { metalness: 0, roughness: 0.95 }); bag.position.set(x, 1.5, 1.0); bag.rotation.x = -0.35; wp.add(bag); } // vystrel sumkalari
+    clip(-1.0, 1.38, 1.06);
+    add('stowage', wp);
+  }
+
   // Desant bo'limida joylangan jihozlar: patron qutilari va suv kanistrlari (yon devorlar bo'ylab)
   {
     const st = new THREE.Group();
@@ -659,6 +692,10 @@ export function buildBTR80({ exterior = true, v8 = null, assets = {} } = {}) {
       // TO va IE rasm 5.32–5.34: zirhli gardish ichida sharsimon tayanch (avtomat/pulemyot uchun), qopqoq va zashchyolka
       const port = new THREE.Group();
       const fl = cyl(0.08, 0.08, 0.02, C.armorDark, 24); fl.rotation.x = Math.PI / 2; port.add(fl);
+      // TO rasm 4.25: shar tayanch to'rtburchak gardishli uyaga o'rnatilgan, yonida qopqoq dastagi (sektor bilan)
+      const plate = box(0.2, 0.2, 0.012, C.armorDark); plate.position.z = s * 0.006; port.add(plate);
+      const lever = cyl(0.008, 0.008, 0.12, C.steel, 8); lever.rotation.z = 0.7; lever.position.set(0.09, -0.07, -s * 0.02); port.add(lever);
+      const knob = new THREE.Mesh(new THREE.SphereGeometry(0.015, 10, 8), mat(0x1c1d1c)); knob.position.set(0.135, -0.115, -s * 0.02); port.add(knob);
       const ball = new THREE.Mesh(new THREE.SphereGeometry(0.058, 20, 14), mat(C.darkSteel)); ball.position.z = -s * 0.02; port.add(ball);
       const bore = cyl(0.018, 0.018, 0.13, 0x0c0c0c, 12); bore.rotation.x = Math.PI / 2; bore.position.z = -s * 0.03; port.add(bore);
       const latch = box(0.05, 0.02, 0.02, C.steel); latch.position.set(0, 0.075, -s * 0.015); port.add(latch);

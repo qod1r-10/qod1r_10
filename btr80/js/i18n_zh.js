@@ -178,7 +178,7 @@ export const ZH = {
   "Desantchilar o'rindiqlari": "载员座椅",
   "Korpus o'rtasida orqama-orqa joylashgan ikki skameyka: metall quvur ramka, charm qoplamali o'rindiq va suyanchiqlar. Skameyka pol listlari o'rtasidagi tunnel (qopqoq) ustiga o'rnatilgan: uning ostida taqsimlash qutisi va kardan vali turadi (TO va IE, 2.6-band). Desantchilar yon devorlarga, ya'ni ambrazuralar tomonga qarab o'tiradi va ulardan o't ochadi.": "车体中部背靠背的两条长凳：钢管框架，座垫和靠背包有皮革。长凳安装在地板块中间的通道（盖板）上，其下方是分动器和传动轴（技术说明和使用说明书，第2.6节）。载员面向侧壁，即面向射击孔就座，并通过射击孔射击。",
   "O'q-dorilar va jihozlar joylanishi": "弹药和器材的放置",
-  "Patron qutilari desant o'rindig'i ostida, pol listlarida; ichimlik suvi kanistrlari g'ildirak arkalari ustida. O'ng bortda aptechka, jangovar bo'lim polida ZIP (ehtiyot qismlar, asbob-uskunalar) qutisi.": "弹药箱放在载员座椅下方的地板块上；饮用水桶放在轮拱上。急救包在右侧，备件和工具（ZIP）箱在战斗舱地板上。",
+  "Patron qutilari desant o'rindig'i ostida, pol listlarida; ichimlik suvi kanistrlari g'ildirak arkalari ustida. O'ng bortda aptechka, jangovar bo'lim polida ZIP (ehtiyot qismlar, asbob-uskunalar) qutisi. Shaxsiy qurol ukladkasi (TO rasm 4.28, 4.29): 1-g'ildiraklar nishasi ustida har bir bortda ikkitadan avtomat (biri qiya klipslarda, biri tik xomutda), o'ng 2-g'ildirak nishasi ustida AKM va AKS-74, 3-g'ildirak nishasi ustida РПГ-7 granatomyoti va vystrel sumkalari.": "弹药箱放在载员座椅下方的地板块上；饮用水桶放在轮拱上。急救包在右侧，备件和工具（ZIP）箱在战斗舱地板上。个人武器的放置（技术说明，图4.28、4.29）：每侧第一车轮轮拱上方各放两支自动步枪（一支斜放在卡箍中，一支竖放在夹箍中）；右侧第二车轮轮拱上方放AKM和AKS-74，第三车轮轮拱上方放RPG-7火箭筒和弹药袋。",
   "O't o'chirgichlar": "灭火器",
   "Qo'l o't o'chirgichlari boshqaruv va desant bo'limlarida mahkamlangan. Dvigatel bo'limi uchun esa ballonli avtomatik yong'inga qarshi tizim o'rnatilgan.": "操纵舱和载员舱内装有手提式灭火器。动力舱装有瓶式自动灭火系统。",
   "Ambrazuralar (o'q otish teshiklari)": "射击孔",
