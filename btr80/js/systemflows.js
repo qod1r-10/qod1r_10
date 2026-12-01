@@ -142,7 +142,7 @@ export function buildStartFlow() {
       L(5, 'Starter tortish relesi', [-2.5, 0.78, 0.33], 'u_starter', "Boshqaruv toki kelganda shesternyani maxovik gardishiga kiritadi va kuch kontaktlarini tutashtirib, starter elektrodvigateliga tok beradi."),
       L(6, 'Starter elektrodvigateli', [-2.68, 0.5, 0.33], 'u_starter', "Ketma-ket qo'zg'atishli doimiy tok dvigateli: tirsakli valni dvigatel o't oladigan tezlikda aylantiradi."),
       L(7, 'Shesternya va maxovik tishli gardishi', [-2.33, 0.52, 0.2], 'u_starter', "Shesternya gardishga ilashib tirsakli valni aylantiradi; dvigatel ishlagach erkin yurish muftasi starterni himoya qiladi va shesternya maxovikdan chiqadi."),
-      L(8, 'Generator', [-3.48, 1.1, -0.32], 'u_gen', "Dvigatel ishlagach tasma orqali aylanadi: barcha iste'molchilarni tok bilan ta'minlaydi va akkumulyatorlarni zaryadlaydi."),
+      L(8, 'Generator', [-3.48, 1.1, -0.32], 'u_gen', "Ikkita generator (chap va o'ng) dvigatel ishlagach tasma orqali aylanadi: barcha iste'molchilarni tok bilan ta'minlaydi va akkumulyatorlarni zaryadlaydi; har birining kuchlanishini o'z rele-regulyatori ushlab turadi (TO rasm 14.2)."),
     ],
     cold: [
       batL(1),

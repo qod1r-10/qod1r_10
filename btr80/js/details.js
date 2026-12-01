@@ -316,19 +316,22 @@ export function buildFireSuppression() {
   const wire = M(0x1a1a1a, { roughness: 0.85, metalness: 0.1 });
   const tube = (pts, r, m) => new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))), Math.max(12, pts.length * 10), r, 8), m);
   const X = -1.42, Y = 1.74;
-  // ikki ballon (yotiq, z bo'ylab), tagliklar va qisqichlar, bosh qismida klapan va manometr
-  for (const s of [-1, 1]) {
+  // TO 17.1.1, rasm 17.1 (11): ikki 2 litrli ballon («Xladon 114V2») dvigatel bo'limi to'sig'iga qisqichlar bilan
+  // mahkamlangan — chap tomonda, jangovar bo'lim tarafidan; tik turadi, boshchasida piropatron va shtutser
+  const BXF = -1.3, BYC = 1.22, BZS = [-0.535, -0.4];
+  for (const bz of BZS) {
     const c = new THREE.Group();
-    const body = cyl(0.085, 0.085, 0.34, red, 24); body.rotation.x = Math.PI / 2; c.add(body);
-    for (const e of [-1, 1]) { const dome = new THREE.Mesh(new THREE.SphereGeometry(0.085, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), red); dome.rotation.x = e * Math.PI / 2; dome.position.z = e * 0.17; c.add(dome); }
-    for (const zz of [-0.09, 0.09]) { const strap = new THREE.Mesh(new THREE.TorusGeometry(0.088, 0.009, 6, 24), olv); strap.position.z = zz; c.add(strap); const foot = box(0.03, 0.05, 0.03, olv); foot.position.set(0, -0.11, zz); c.add(foot); }
-    const valve = cyl(0.03, 0.03, 0.06, brass, 14); valve.rotation.x = Math.PI / 2; valve.position.z = -s * 0.285; c.add(valve);
-    const gauge = cyl(0.022, 0.022, 0.012, M(0xe8e4d8), 16); gauge.position.set(0, 0.04, -s * 0.285); c.add(gauge);
-    const squib = box(0.03, 0.04, 0.03, M(0x8d9094)); squib.position.set(0.04, 0, -s * 0.285); c.add(squib);
-    c.position.set(X, Y, s * 0.42); g.add(c);
+    const body = cyl(0.06, 0.06, 0.3, red, 24); c.add(body);
+    for (const e of [-1, 1]) { const dome = new THREE.Mesh(new THREE.SphereGeometry(0.06, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), red); dome.rotation.x = e > 0 ? 0 : Math.PI; dome.position.y = e * 0.15; c.add(dome); }
+    for (const yy of [-0.08, 0.08]) { const strap = new THREE.Mesh(new THREE.TorusGeometry(0.063, 0.008, 6, 24), olv); strap.rotation.x = Math.PI / 2; strap.position.y = yy; c.add(strap); const lug = box(0.07, 0.02, 0.03, olv); lug.position.set(-0.07, yy, 0); c.add(lug); }
+    const head = cyl(0.028, 0.032, 0.06, brass, 14); head.position.y = 0.23; c.add(head); // golovka
+    const squib = box(0.03, 0.035, 0.03, M(0x8d9094)); squib.position.set(0.035, 0.24, 0); c.add(squib); // piropatron
+    const nut = cyl(0.018, 0.018, 0.03, brass, 10); nut.position.y = 0.275; c.add(nut);
+    c.position.set(BXF, BYC, bz); g.add(c);
+    // shtutserdan yuqoriga, to'siq orqali dvigatel bo'limiga — taqsimlash tuguniga
+    g.add(tube([[BXF, BYC + 0.29, bz], [BXF, Y - 0.04, bz], [BXF - 0.06, Y, bz * 0.8], [X, Y, bz * 0.5]], 0.012, pipeM));
   }
-  // klapanlardan markaziy taqsimlash tugunigacha va dvigatel ustidan ikki kollektor
-  g.add(tube([[X, Y, -0.1], [X, Y, 0.1]], 0.016, pipeM));
+  g.add(tube([[X, Y, -0.27], [X, Y, 0.02]], 0.016, pipeM));
   const tee = cyl(0.028, 0.028, 0.06, brass, 12); tee.position.set(X, Y, 0); g.add(tee);
   const CY = 1.86; // kollektorlar dvigatel ustida, tom ostida
   g.add(tube([[X, Y, 0], [X - 0.12, Y + 0.06, 0], [X - 0.3, CY, 0]], 0.016, pipeM));
@@ -357,7 +360,7 @@ export function buildFireSuppression() {
     g.add(tube([[x, CY + 0.02, z], [x + 0.06, CY + 0.025, wz], [X - 0.5, CY + 0.025, wz], [X - 0.38, CY - 0.02, -0.56], [X - 0.12, 1.6, BZ + 0.04], [X - 0.05, 1.42, BZ + 0.02]], 0.006, wire));
   }
   // ballon piropatronlariga simlar
-  for (const s of [-1, 1]) g.add(tube([[X + 0.04, 1.42, BZ + 0.02], [X + 0.06, 1.6, -0.5 + s * 0.04], [X + 0.04, Y, -s * 0.285 + s * 0.42]], 0.006, wire));
+  for (const bz of BZS) g.add(tube([[X + 0.04, 1.42, BZ + 0.02], [X + 0.1, 1.44, BZ + 0.06], [BXF + 0.04, 1.46, bz - 0.03], [BXF + 0.035, BYC + 0.225, bz]], 0.006, wire));
   return g;
 }
 
@@ -460,7 +463,7 @@ export function buildCooling() {
   g.add(pipe([[RX - 0.02, RY + 0.21, -0.59], [-3.3, 1.47, -0.52], [-3.0, 1.3, -0.35]], 0.02, 'u_oilhose2'));
   // kengaytiruvchi bakcha: radiator yuqori bakchasidan bug' quvuri va nasosga to'ldirish quvuri
   g.add(pipe([[RX, TT + 0.04, 0.38], [RX - 0.02, TT + 0.06, 0.44], [TX, TY + 0.06, TZ - 0.13]], 0.012, 'u_tank_vent'));
-  g.add(pipe([[TX, TY - 0.11, TZ], [TX - 0.02, 1.15, 0.6], [-3.62, 0.88, 0.52], [-3.52, 0.88, 0.3], [-3.4, 0.96, 0.15], [-3.32, 0.98, 0.07]], 0.016, 'u_tank_line'));
+  g.add(pipe([[TX, TY - 0.11, TZ], [TX - 0.02, 1.15, 0.6], [-3.6, 1.12, 0.45], [-3.5, 1.1, 0.25], [-3.4, 1.04, 0.13], [-3.32, 0.98, 0.07]], 0.016, 'u_tank_line'));
   // dvigatelga ulanish: ikki qator kallagidan termostatga suv yig'uvchi quvurlar (metall)
   const steelPipe = (pts, r, name) => { const m = pipe(pts, r, name); m.material = M(0x8c9196, { metalness: 0.7, roughness: 0.35 }); return m; };
   g.add(steelPipe(COLL_R, 0.024, 'u_coll_r'));
@@ -499,6 +502,14 @@ export function buildAccessories() {
   const gp = cylX(0.05, 0.03, pulleyM); gp.position.set(XP, 0.95, -0.32); gen.add(gp);
   const gfan = cylX(0.07, 0.015, metal(0x44484c)); gfan.position.set(XP + 0.035, 0.95, -0.32); gen.add(gfan);
   const gbr = box(0.12, 0.05, 0.06, metal(0x50565b)); gbr.position.set(-3.42, 0.84, -0.24); gen.add(gbr);
+  // TO rasm 14.2 (161, 162): ikkita generator — chap va o'ng; har biriga o'z rele-regulyatori (160, 163)
+  {
+    const g2 = cylX(0.085, 0.2, metal(0x8b9095), 28); g2.position.set(-3.48, 0.95, 0.32); gen.add(g2);
+    for (const dx of [-0.06, 0, 0.06]) { const rib = new THREE.Mesh(new THREE.TorusGeometry(0.086, 0.005, 6, 28), metal(0x6c7176)); rib.rotation.y = Math.PI / 2; rib.position.set(-3.48 + dx, 0.95, 0.32); gen.add(rib); }
+    const gp2 = cylX(0.05, 0.03, pulleyM); gp2.position.set(XP, 0.95, 0.32); gen.add(gp2);
+    const gf2 = cylX(0.07, 0.015, metal(0x44484c)); gf2.position.set(XP + 0.035, 0.95, 0.32); gen.add(gf2);
+    const gb2 = box(0.12, 0.05, 0.06, metal(0x50565b)); gb2.position.set(-3.42, 0.84, 0.24); gen.add(gb2);
+  }
   // 8 — rul gidrokuchaytirgichi nasosi, 11 — uning bachogi
   const ps = unit('u_pspump');
   const pb = cylX(0.06, 0.15, metal(0x6f757a)); pb.position.set(-3.47, 0.7, 0.3); ps.add(pb);
@@ -522,7 +533,7 @@ export function buildAccessories() {
     m.scale.set(1, 1, 1);
     return m;
   }
-  const b1 = unit('u_belt1'); b1.add(beltAround(XP, [[0.78, 0, 0.1], [0.98, 0, 0.06], [0.95, -0.32, 0.05]]));
+  const b1 = unit('u_belt1'); b1.add(beltAround(XP, [[0.78, 0, 0.1], [0.98, 0, 0.06], [0.95, -0.32, 0.05], [0.95, 0.32, 0.05]]));
   const b2 = unit('u_belt2'); b2.add(beltAround(XP - 0.03, [[0.78, 0, 0.1], [0.7, 0.3, 0.05]]));
   // 16 — kompressor (KamAZ-740 da maxovik karteri ustida, shesternya orqali aylanadi)
   const co = unit('u_comp');

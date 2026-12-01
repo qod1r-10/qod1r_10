@@ -167,6 +167,10 @@ export function buildBTR80({ exterior = true, v8 = null, assets = {} } = {}) {
     onSlopeX(cover, 3.3, 1.6, 2.4, 2.0, 0.05);
     cover.position.z = s * 0.47 + s * 0.27;
     add('vision', cover);
+    // TO rasm 14.19: oyna tozalagich — cho'tka (1) richag (9) da, pastki chetidagi o'qqa o'rnatilgan
+    const wArm = box(0.36, 0.01, 0.012, C.darkSteel); onSlopeX(wArm, 3.28, 1.609, 2.92, 1.769, 0.05); wArm.position.z = s * 0.47 - 0.12; add('vision', wArm);
+    const wBlade = box(0.34, 0.016, 0.02, 0x161616); onSlopeX(wBlade, 3.27, 1.613, 2.93, 1.765, 0.04); wBlade.position.z = s * 0.47 - 0.12; add('vision', wBlade);
+    const wPiv = cyl(0.015, 0.015, 0.03, C.darkSteel, 10); wPiv.position.set(3.3, 1.63, s * 0.47 - 0.12); add('vision', wPiv);
     for (const x of [1.65, -0.15, -0.95, -1.75]) {
       const peri = box(0.16, 0.1, 0.07, C.glass, { metalness: 0.4, roughness: 0.3 });
       peri.position.set(x, 1.82, s * 1.11);
@@ -747,9 +751,9 @@ export function buildBTR80({ exterior = true, v8 = null, assets = {} } = {}) {
     add('stowage', st);
   }
 
-  // O't o'chirgichlar: boshqaruv va desant bo'limlarida
-  // boshqaruv bo'limida (1- va 2-ko'prik arkalari orasida, pol listida) va desant bo'limida (o'ng eshik yonida)
-  if (assets.ext) for (const [x, y, z] of [[1.75, 0.85, -0.5], [-0.5, 0.7, 0.72]]) { const e = extModel(assets.ext); e.position.set(x, y, z); add('fire', e); }
+  // Ikkita qo'l o't o'chirgichi OU-2 (TO 17.2, rasm 17.1 — 1 va 13): biri chap 3-g'ildirak nishasida,
+  // ikkinchisi dvigatel bo'limi to'sig'ida, o'ng tomonda (jangovar bo'lim tarafidan)
+  if (assets.ext) for (const [x, y, z] of [[-0.6, 1.1, -0.79], [-1.28, 0.8, 0.5]]) { const e = extModel(assets.ext); e.position.set(x, y, z); add('fire', e); }
 
   // Ambrazuralar (TO va IE rasm 4.1, 4.2, 5.31): o'ng bortda 4 ta — eshikda (11), eshik oldida (9), PK pulemyoti
   // uchun (4) va oldinda komandir yonida (7); chap bortda 3 ta — eshikda (12), eshik oldida (11) va PK uchun (10).
@@ -802,8 +806,16 @@ export function buildBTR80({ exterior = true, v8 = null, assets = {} } = {}) {
     const housing = cyl(0.1, 0.1, 0.14, C.darkSteel, 16); housing.rotation.z = Math.PI / 2; lamp.add(housing);
     const lens = cyl(0.085, 0.085, 0.02, C.lamp, 16, { emissive: 0x6b5a20, roughness: 0.2 }); lens.rotation.z = Math.PI / 2; lens.position.x = 0.08; lamp.add(lens);
     const guard = box(0.04, 0.24, 0.04, C.darkSteel); guard.position.set(0.12, 0, 0); lamp.add(guard);
+    // TO rasm 14.11: FG127 farasi niqoblash qurilmasi (SMU) bilan — yuqorida tirqishli disk ustida soyabon (kozirek), pastki qopqoq
+    const visor = box(0.13, 0.012, 0.2, C.darkSteel); visor.position.set(0.15, 0.085, 0); visor.rotation.z = -0.12; lamp.add(visor);
+    const smuDisk = box(0.006, 0.07, 0.15, C.darkSteel); smuDisk.position.set(0.094, 0.045, 0); lamp.add(smuDisk); // yuqori yarmi — tirqishli disk
+    for (const dy of [0.03, 0.055]) { const slit = box(0.008, 0.006, 0.11, 0x111111); slit.position.set(0.095, dy, 0); lamp.add(slit); }
     lamp.position.set(3.45, 1.5, s * 0.98);
     add('lights', lamp);
+    if (s > 0) { // TO 14.2.3: tovush signali — o'ng fara ortidagi kronshteynda
+      const horn = cyl(0.05, 0.045, 0.04, C.darkSteel, 16); horn.rotation.z = Math.PI / 2; horn.position.set(3.42, 1.36, 0.84); add('lights', horn);
+      const hBr = box(0.03, 0.08, 0.02, C.darkSteel); hBr.position.set(3.4, 1.42, 0.84); add('lights', hBr);
+    }
     const ir = cyl(0.06, 0.06, 0.1, 0x5a1010, 12, { emissive: 0x200000 }); ir.rotation.z = Math.PI / 2;
     ir.position.set(3.38, 1.66, s * 0.78);
     add('lights', ir);
