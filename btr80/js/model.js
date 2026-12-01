@@ -704,6 +704,8 @@ export function buildBTR80({ exterior = true, v8 = null, assets = {} } = {}) {
     const cab = (pts) => { const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))), 24, 0.008, 6), mat(C.rubber)); ms.add(m); };
     cab([[-1.72, 1.76, 0.98], [-1.64, 1.72, 0.95], [-1.54, 1.62, 0.89], [mx - 0.03, my + 0.02, fz - 0.012]]);      // akkumulyator minusidan
     cab([[mx + 0.03, my + 0.02, fz - 0.012], [mx + 0.06, my - 0.03, fz], [mx + 0.06, my - 0.08, mz + 0.1], [mx + 0.05, my - 0.1, mz + 0.16]]); // korpusga (massa)
+    { const lug = box(0.05, 0.03, 0.26, C.darkSteel); lug.position.set(mx + 0.05, my - 0.1, mz + 0.29); ms.add(lug); // korpusga payvandlangan massa kronshteyni
+      const bolt = cyl(0.014, 0.014, 0.03, C.steel, 10); bolt.position.set(mx + 0.05, my - 0.08, mz + 0.16); ms.add(bolt); } // sim uchi bolt bilan qotirilgan
     add('battery', ms);
     root.userData.massaLever = lever;
   }

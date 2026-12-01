@@ -1,11 +1,12 @@
-// Til tanlash: o'zbek (asosiy matn), rus va ingliz tillari.
+// Til tanlash: o'zbek (asosiy matn), rus, ingliz va xitoy tillari.
 // Lug'atlar o'zbekcha asl matn bo'yicha kalitlanadi: tr("...") tanlangan tildagi tarjimani qaytaradi,
 // tarjima bo'lmasa — asl o'zbekcha matnni. Atamalar TO va IE (rus tilidagi texnik tavsif) bo'yicha.
 import { RU } from './i18n_ru.js';
 import { EN } from './i18n_en.js';
+import { ZH } from './i18n_zh.js';
 
-export const LANGS = [['uz', "O'zb"], ['ru', 'Рус'], ['en', 'Eng']];
-const DICT = { ru: RU, en: EN };
+export const LANGS = [['uz', "O'zb"], ['ru', 'Рус'], ['en', 'Eng'], ['zh', '中文']];
+const DICT = { ru: RU, en: EN, zh: ZH };
 let lang = 'uz';
 try { const s = localStorage.getItem('btr80-lang'); if (DICT[s] || s === 'uz') lang = s; } catch (e) { /* saqlash imkonsiz */ }
 

@@ -132,7 +132,7 @@ export function buildStartFlow() {
   F.seg('cold', [[-3.05, 1.45, 0.2], [-3.2, 1.47, 0], [-3.25, 1.43, -0.16]], AMP, AMP, 0.01);
   F.seg('cold', [[-2.12, 1.28, 0.32], [-2.6, 1.55, 0.12], [-3.0, 1.52, 0.02], [-3.15, 1.47, 0]], FUEL, FUEL, 0.009);
   const BAT = "Ikki akkumulyator batareyasi (2 × 12 V, ketma-ket — 24 V) faqat ishga tushirish paytida starterga katta tok beradi; dvigatel ishlagach generatordan zaryadlanadi.";
-  const batL = (n) => ({ ...L(n, 'Akkumulyator batareyalari (24 V)', toPP([-2.12, 1.9, 0.98]), null, BAT), part: 'battery' });
+  const batL = (n) => ({ ...L(n, 'Akkumulyator batareyalari (24 V)', toPP([-1.86, 1.73, 0.98]), null, BAT), part: 'battery' });
   const labels = {
     starter: [
       L(1, "«MASSA» tugmasi va akkumulyatorlar uzgichi", toPP([MASSA_SW[0], MASSA_SW[1] + 0.12, MASSA_SW[2]]), 'u_massa', "Haydovchi «MASSA» tugmasini bosganda masofadan boshqariladigan uzgich akkumulyatorlar minusini korpusga ulaydi va mashina tarmog'iga tok beriladi. To'xtab turganda massa uziladi — akkumulyatorlar zaryadsizlanmaydi."),

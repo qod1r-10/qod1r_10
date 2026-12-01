@@ -20,8 +20,8 @@ export const DEMOS = [
     kind: 'Umumiy',
     name: 'Dvigatelning umumiy tuzilishi',
     show: ['engine', 'acc', 'starter'], xray: ['radiator', 'oil', 'fuel'], context: ['gearbox'], faint: [],
-    view: [0.45, 0.55, 1],
-    focus: [[-3.55, 0.75, -0.75], [-1.7, 1.95, 0.75]], // kamera faqat dvigatel atrofiga qaratiladi
+    view: [0.4, 0.9, 1],
+    focus: [[-3.6, 0.75, -1.15], [-1.65, 2.0, 1.15]], // kamera dvigatel va uning ikki yonidagi tashqi so'ndirgichlarga qaratiladi
     desc: "KamAZ-7403 — 8 silindrli, V-simon, to'rt taktli, turbonaddivli dizel dvigatel. U ikki mexanizm (krivoship-shatun va gaz taqsimlash) va to'rt tizimdan (sovitish, moylash, ta'minlash, o't oldirish) iborat. Raqam, ro'yxat qatori yoki qismning o'zi bosilsa, uning nomi va vazifasi chiqadi.",
     list: [['Quvvat', '260 o.k. (2600 ayl/daq)'], ['Ish hajmi', '10,85 l'], ['Siqish darajasi', '16'], ['Ishlash tartibi', '1-5-4-2-6-3-7-8']],
     labels: [
@@ -33,7 +33,7 @@ export const DEMOS = [
       { n: 6, unit: 'u_pump', at: [0.5, 0.5, 0.5], text: 'Suyuqlik nasosi', fn: "Tirsakli valdan tasma orqali aylanib, suyuqlikni dvigatel g'iloflari va radiator orqali majburan aylantiradi." },
       { n: 7, unit: 'u_airf', at: [0.5, 0.8, 0.5], text: 'Havo filtri', fn: "Bo'limning o'ng tomonida turadi; dvigatelga kiradigan havoni changdan tozalaydi, ajratilgan chang ejektorlar orqali tashqariga chiqariladi." },
       { n: 8, unit: 'u_exhaust', at: [0.2, 0.5, 0.9], text: 'Chiqarish kollektorlari', fn: "Silindrlardan chiqqan gazlarni yig'ib, turbinalarga, so'ng so'ndirgichlarga olib boradi." },
-      { n: 9, unit: 'u_muffler', at: [0.5, 0.7, 0.9], text: "So'ndirgichlar", fn: "Orqa burchaklarda turadi; chiqindi gaz shovqinini pasaytiradi, chiqish quvuridagi ejektor esa havo filtridan changni so'rib oladi." },
+      { n: 9, unit: 'u_muffler', at: [0.5, 0.7, 0.9], text: "So'ndirgichlar", fn: "Korpus tashqarisida, dvigatel bo'limining ikki yon tomonida, himoya g'iloflari ostida turadi; chiqindi gaz shovqinini pasaytiradi, chiqish uchidagi ejektor esa havo filtridan changni so'rib oladi." },
       { n: 10, unit: 'u_starter', at: [0.5, 0.5, 0.5], text: 'Starter', fn: "Ishga tushirishda akkumulyator tokidan aylanib, shesternyasi orqali maxovikni aylantiradi." },
     ],
     fig: 'engine',

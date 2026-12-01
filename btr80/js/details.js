@@ -325,6 +325,7 @@ export function buildFireSuppression() {
   for (const zz of [-0.4, 0.4]) {
     g.add(tube([[X - 0.3, CY, 0], [X - 0.36, CY, zz * 0.7], [X - 0.45, CY, zz]], 0.014, pipeM));
     g.add(tube([[X - 0.45, CY, zz], [-3.2, CY, zz]], 0.014, pipeM));
+    const endCap = cyl(0.019, 0.019, 0.03, brass, 12); endCap.rotation.z = Math.PI / 2; endCap.position.set(-3.205, CY, zz); g.add(endCap); // kollektor uchidagi tiqin
     for (const x of [-2.0, -2.45, -2.85, -3.15]) {
       const n = new THREE.Group();
       const body = cyl(0.016, 0.01, 0.05, brass, 10); n.add(body);
@@ -394,6 +395,9 @@ export function buildRadiator() {
 
 // shlanglar yo'li (coolflow.js dagi oqim ham shu yo'ldan boradi)
 export const HOSE_UP = [[-3.22, 1.48, 0.3], [-3.27, 1.56, 0.3], [-3.4, 1.575, 0.3], [RX + 0.085, RY + RH / 2 + 0.04, 0.3]];
+// kallaklardan termostatga suv yig'uvchi quvurlar: kallak ichidan (orqa yuzasi y = 1,18 da x ≈ −3,2) boshlanadi
+export const COLL_R = [[-3.15, 1.18, 0.3], [-3.25, 1.21, 0.3], [-3.27, 1.29, 0.3], [-3.22, 1.37, 0.3]];
+export const COLL_L = [[-3.15, 1.18, -0.3], [-3.26, 1.24, -0.28], [-3.24, 1.34, -0.14], [-3.21, 1.38, 0.05], [-3.21, 1.39, 0.2], [-3.22, 1.4, 0.27]];
 export const HOSE_LOW = [[RX + 0.085, RY - RH / 2 - 0.04, -0.3], [-3.47, 1.03, -0.24], [-3.4, 0.99, -0.14], [-3.32, 0.98, -0.06]];
 export function buildCooling() {
   const g = new THREE.Group();
@@ -448,8 +452,10 @@ export function buildCooling() {
   g.add(pipe([[TX, TY - 0.11, TZ], [-3.62, 0.82, 0.5], [-3.52, 0.88, 0.3], [-3.4, 0.96, 0.15], [-3.32, 0.98, 0.07]], 0.016, 'u_tank_line'));
   // dvigatelga ulanish: ikki qator kallagidan termostatga suv yig'uvchi quvurlar (metall)
   const steelPipe = (pts, r, name) => { const m = pipe(pts, r, name); m.material = M(0x8c9196, { metalness: 0.7, roughness: 0.35 }); return m; };
-  g.add(steelPipe([[-3.24, 1.18, 0.3], [-3.27, 1.24, 0.3], [-3.25, 1.31, 0.3], [-3.22, 1.37, 0.3]], 0.024, 'u_coll_r'));
-  g.add(steelPipe([[-3.24, 1.18, -0.3], [-3.27, 1.25, -0.28], [-3.24, 1.34, -0.14], [-3.21, 1.38, 0.05], [-3.21, 1.39, 0.2], [-3.22, 1.4, 0.27]], 0.024, 'u_coll_l'));
+  g.add(steelPipe(COLL_R, 0.024, 'u_coll_r'));
+  g.add(steelPipe(COLL_L, 0.024, 'u_coll_l'));
+  // nasosdan ikki qator blok g'iloflariga chiqish quvurlari
+  for (const s of [-1, 1]) pumpU.add(steelPipe([[-3.3, 1.04, 0.1 * s], [-3.22, 1.1, 0.24 * s], [-3.05, 1.15, 0.3 * s], [-2.92, 1.15, 0.3 * s]], 0.024, '')); // blok orqa yuzasi y = 1,15 da x ≈ −2,95
   // termostatdan nasosga aylanib o'tish (kichik doira) shlangi
   g.add(pipe([[-3.22, 1.38, 0.3], [-3.24, 1.24, 0.27], [-3.27, 1.1, 0.16], [-3.29, 1.02, 0.08], [-3.3, 0.98, 0.04]], 0.026, 'u_bypass'));
   return g;
@@ -513,18 +519,21 @@ export function buildAccessories() {
   const ch = box(0.12, 0.05, 0.15, metal(0x777d82)); ch.position.set(-2.2, 1.39, -0.2); co.add(ch);
   for (let i = 0; i < 4; i++) { const fin = box(0.13, 0.006, 0.16, metal(0x8a9095)); fin.position.set(-2.2, 1.42 + i * 0.014, -0.2); co.add(fin); }
   const cg = cylX(0.055, 0.05, metal(0x4a4f54)); cg.position.set(-2.325, 1.28, -0.2); co.add(cg);
-  co.add(tube([[-2.2, 1.37, -0.12], [-2.1, 1.45, 0.0], [-2.0, 1.5, 0.1]], 0.012, metal(0x9aa0a6))); // havo chiqish quvuri
+  co.add(tube([[-2.2, 1.37, -0.12], [-2.1, 1.39, -0.18], [-2.0, 1.36, -0.22]], 0.012, metal(0x9aa0a6))); // havo chiqish quvuri — havo ballonining quvuriga ulanadi
   // 18 — filtrli moy quyish bo'g'zi
   const of = unit('u_oilfill');
   const ofp = cyl(0.025, 0.025, 0.24, metal(0x6f757a)); ofp.position.set(-2.4, 1.36, -0.38); of.add(ofp);
   const ofc = cyl(0.042, 0.042, 0.035, M(DARK)); ofc.position.set(-2.4, 1.495, -0.38); of.add(ofc);
   // 31 — moy satxi ko'rsatgichi va uning quvuri
   const ds = unit('u_dipstick');
-  ds.add(tube([[-2.36, 0.6, 0.4], [-2.36, 0.95, 0.43], [-2.36, 1.3, 0.44]], 0.008, metal(0xa9aeb3)));
-  const dh = new THREE.Mesh(new THREE.TorusGeometry(0.02, 0.005, 6, 16), M(0xc0392b)); dh.position.set(-2.36, 1.33, 0.44); ds.add(dh);
+  // karter devoridan (starterdan orqaroqda) chiqib, chiqarish kollektorining tashqi tomonidan yuqoriga ko'tariladi
+  ds.add(tube([[-2.82, 0.67, 0.12], [-2.82, 0.7, 0.3], [-2.82, 0.8, 0.56], [-2.82, 1.0, 0.6], [-2.82, 1.3, 0.62]], 0.008, metal(0xa9aeb3), 30));
+  const dh = new THREE.Mesh(new THREE.TorusGeometry(0.02, 0.005, 6, 16), M(0xc0392b)); dh.position.set(-2.82, 1.33, 0.62); ds.add(dh);
   // 32 — chiqarish kollektorlari (har bir silindr qatorining tashqi tomonida) turbinaga boradi.
-  // TO va IE rasm 7.1 (5, 20): ikki turbokompressor maxovik tomonida; rasm 7.40: ikki so'ndirgich, chiqish quvurlarida
-  // chang so'rish ejektorlari. Gaz yo'li: kollektor → turbina → chiqarish quvuri → so'ndirgich → orqa list orqali tashqariga.
+  // TO va IE rasm 7.1 (5, 20): ikki turbokompressor maxovik tomonida. Rasm 7.44: chiqarish qurilmasi — ikki kollektor,
+  // egiluvchan metall yengli ikki qabul quvuri va ikki so'ndirgich. So'ndirgichlar KORPUS TASHQARISIDA, dvigatel bo'limi
+  // yon tomonlarining yuqori qirrasi bo'ylab tayanchlarga mahkamlangan (himoya g'ilofi ostida); chiqish uchida chang
+  // so'rish va g'ilofni sovitish ejektorlari. Gaz yo'li: kollektor → turbina → qabul quvuri → so'ndirgich → orqaga.
   const ex = unit('u_exhaust'), tk = unit('u_turbo'), mf = unit('u_muffler');
   const exM = metal(0x7a5a45, { metalness: 0.5, roughness: 0.6 });
   const turbM = metal(0x5d5550, { metalness: 0.55, roughness: 0.55 }), compM = metal(0xb9bdc0, { metalness: 0.7, roughness: 0.3 });
@@ -541,18 +550,27 @@ export function buildAccessories() {
     T.add(cylX(0.035, 0.08, metal(0x6c7176)));
     const inl = cylX(0.03, 0.05, compM); inl.position.x = 0.11; T.add(inl); // kompressor kirish bo'g'izi
     tk.add(T);
-    tk.add(tube([[-2.18, 1.36, 0.5 * s], [-2.17, 1.43, 0.43 * s], [-2.22, 1.44, 0.34 * s]], 0.026, compM, 16)); // kiritish kollektoriga
-    // chiqarish quvuri: turbinadan orqaga, so'ndirgichgacha (chapdagisi moy radiatori ostidan o'tadi)
-    const path = s < 0
-      ? [[-2.31, 1.32, -0.56], [-2.5, 1.32, -0.57], P(-3.0, 1.62, -0.57), P(-3.1, 1.55, -0.57), P(-3.1, 1.25, -0.57), P(-3.2, 1.2, -0.58), P(-3.42, 1.2, -0.6), P(-3.47, 1.22, -0.74), P(-3.47, 1.29, -0.86)]
-      : [[-2.31, 1.32, 0.56], [-2.5, 1.32, 0.57], P(-3.2, 1.62, 0.57), P(-3.36, 1.6, 0.61), P(-3.45, 1.61, 0.68), P(-3.47, 1.6, 0.78)];
-    ex.add(tube(path, 0.035, exM, 60));
-    // so'ndirgich (tik silindr, orqa burchakda) va chiqish quvuri ejektor bilan
-    const mb = cyl(0.085, 0.085, 0.38, metal(0x6e6a63, { metalness: 0.45, roughness: 0.6 }), 24); mb.position.set(...P(-3.47, 1.48, 0.86 * s)); mf.add(mb);
-    for (const e of [-1, 1]) { const c = cyl(0.088, 0.088, 0.015, M(DARK), 24); c.position.set(...P(-3.47, 1.48 + e * 0.19, 0.86 * s)); mf.add(c); }
-    mf.add(tube([P(-3.47, 1.67, 0.86 * s), P(-3.5, 1.73, 0.86 * s), P(-3.6, 1.76, 0.86 * s)], 0.032, exM, 16));
-    const ej = cylX(0.045, 0.09, M(DARK)); ej.position.set(...P(-3.62, 1.76, 0.86 * s)); mf.add(ej); // ejektor
-    mf.add(tube([P(-3.6, 1.72, 0.86 * s), P(-3.55, 1.62, 0.9 * s), P(-3.5, 1.45, 0.95 * s)], 0.01, M(0x1c1d1c), 12)); // chang so'rish shlangi
+    // kompressordan kiritish kollektorining old uchiga (dvigatel ustida, silindr qatorlari orasida)
+    tk.add(tube([[-2.18, 1.36, 0.5 * s], [-2.19, 1.44, 0.42 * s], [-2.28, 1.4, 0.3 * s], [-2.39, s > 0 ? 1.3 : 1.22, 0.22 * s]], 0.026, compM, 24));
+    // qabul quvuri (rasm 7.44, 6): turbinadan tashqariga va yuqoriga, korpus yon qirrasidagi yon patrubok (1) orqali
+    // tashqaridagi so'ndirgichning old uchiga; o'rtasida egiluvchan metall yeng (dvigatel tebranishini qoplaydi)
+    const recv = [[-2.31, 1.32, 0.56 * s], [-2.34, 1.39, 0.67 * s], [-2.22, 1.5, 0.8 * s], P(-1.86, 1.81, 0.94 * s), P(-1.76, 1.88, 1.0 * s)];
+    ex.add(tube(recv, 0.035, exM, 60));
+    const rc = new THREE.CatmullRomCurve3(recv.map((q) => new THREE.Vector3(...q)));
+    for (let i = 0; i < 7; i++) { const t = 0.3 + i * 0.035, q = rc.getPointAt(t), d = rc.getTangentAt(t); const ring = new THREE.Mesh(new THREE.TorusGeometry(0.038, 0.006, 6, 16), metal(0x9aa0a6)); ring.position.copy(q); ring.lookAt(q.clone().add(d)); ex.add(ring); }
+    // so'ndirgich (21): yotiq silindr, korpus tashqarisida, uchlari konussimon; tasmali qisqichlar (7) bilan tayanchlarga
+    const mufM = metal(0x6e6a63, { metalness: 0.45, roughness: 0.6 });
+    const MX0 = -1.74, MX1 = -3.36, MY = 1.9, MZ = 1.05 * s;
+    const mb = cylX(0.09, MX0 - MX1, mufM); mb.position.set(...P((MX0 + MX1) / 2, MY, MZ)); mf.add(mb);
+    for (const [x, d] of [[MX0, 1], [MX1, -1]]) { const cone = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.09, 0.09, 24), mufM); cone.rotation.z = -d * Math.PI / 2; cone.position.set(...P(x + d * 0.045, MY, MZ)); mf.add(cone); }
+    for (const x of [-2.0, -2.75, -3.2]) { const band = new THREE.Mesh(new THREE.TorusGeometry(0.092, 0.009, 6, 24), M(DARK)); band.rotation.y = Math.PI / 2; band.position.set(...P(x, MY, MZ)); mf.add(band); }
+    // chiqish uchida ejektorlar (20 — chang so'rish, 18 — g'ilofni sovitish): gaz orqaga chiqadi
+    const ej = cylX(0.045, 0.14, M(DARK)); ej.position.set(...P(-3.52, MY, MZ)); mf.add(ej);
+    const ej2 = cylX(0.055, 0.05, M(DARK)); ej2.position.set(...P(-3.6, MY, MZ)); mf.add(ej2);
+    if (s > 0) {
+      // chang so'rish shlangi: havo filtridan (o'ng tomonda) bort bo'ylab o'ng so'ndirgich ejektoriga
+      mf.add(tube([P(-3.5, 1.86, 1.0), P(-3.42, 1.81, 0.93), P(-3.2, 1.81, 0.9), P(-2.75, 1.83, 0.88), P(-2.1, 1.83, 0.82), P(-1.62, 1.75, 0.76), P(-1.58, 1.45, 0.75), P(-1.6, 1.15, 0.75)], 0.012, M(0x1c1d1c), 60));
+    }
   }
   // 19 — havo filtri va havo yuborish quvuri
   // TO va IE rasm 2.6 (13): havo filtri bo'limning o'ng tomonida, old devor yonida; tozalangan havo turbokompressorlarga boradi
@@ -618,7 +636,7 @@ export function buildLubrication() {
   // bosh magistraldan: kompressorga moy uzatish quvuri va undan to'kish quvuri; YuBYoN ga moy; gidromuftaga moy
   g.add(tube([[-2.4, 0.95, -0.28], [-2.32, 1.1, -0.3], [-2.24, 1.24, -0.26]], 0.009));
   g.add(tube([[-2.18, 1.235, -0.16], [-2.16, 1.05, -0.12], [-2.12, 0.9, -0.1]], 0.011));
-  g.add(tube([[-2.45, 1.12, 0.06], [-2.5, 1.26, 0.06], [-2.55, 1.29, 0.06]], 0.008));
+  g.add(tube([[-2.45, 0.93, 0.12], [-2.45, 1.12, 0.06], [-2.5, 1.26, 0.06], [-2.55, 1.29, 0.06]], 0.008));
   g.add(tube([[-3.3, 0.95, 0.12], [-3.36, 1.15, 0.08], [-3.34, 1.34, 0.03]], 0.01));
   g.add(tube([[-2.74, 0.64, -0.44], [-2.7, 0.56, -0.25], [-2.75, 0.53, -0.04]]));
   return g;

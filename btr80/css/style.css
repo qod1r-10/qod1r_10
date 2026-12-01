@@ -106,6 +106,16 @@ button { font: inherit; color: inherit; }
 .mode-btn + .mode-btn { border-left: 1px solid var(--line); }
 .mode-btn:hover { color: var(--fg); }
 .mode-btn[aria-pressed="true"] { background: var(--accent); color: var(--surface); }
+/* Til tugmalari: bayroq va qisqa nom */
+.lang .mode-btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 9px; }
+.flag { display: block; flex: none; width: 18px; height: 12px; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.3); }
+.lang .mode-btn[aria-pressed="true"] .flag { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.7); }
+/* Xitoy tili: ierogliflar uchun tizim shriftlari (Barlow va IBM Plex'da ular yo'q) */
+html[lang="zh"] {
+  --font-display: 'Barlow Condensed', 'Noto Sans SC', 'Microsoft YaHei', 'PingFang SC', 'Source Han Sans SC', sans-serif;
+  --font-body: 'IBM Plex Sans', 'Noto Sans SC', 'Microsoft YaHei', 'PingFang SC', 'Source Han Sans SC', sans-serif;
+  --font-mono: 'IBM Plex Mono', 'Noto Sans SC', 'Microsoft YaHei', 'PingFang SC', monospace;
+}
 .author {
   margin: 0 0 0 16px;
   flex: none;
@@ -573,8 +583,10 @@ button { font: inherit; color: inherit; }
   .top h1 { font-size: 19px; }
   .top { flex-wrap: wrap; row-gap: 6px; }
   .top-text { flex: 1 1 calc(100% - 52px); }
-  .author { order: 3; margin: 0; flex: 1 1 0; min-width: 0; text-align: left; padding-left: 52px; }
+  .author { order: 3; margin: 0; flex: 1 1 0; min-width: 200px; text-align: left; padding-left: 52px; }
+  .author-label { white-space: nowrap; }
   .mode { order: 4; align-self: center; }
+  .lang .mode-btn { padding: 6px 7px; }
   .author-label { display: inline; }
   .author-group { display: inline; margin-left: 6px; }
   .crumbs, .info, .list-title, .foot { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
@@ -591,4 +603,9 @@ button { font: inherit; color: inherit; }
 }
 @media (prefers-reduced-motion: reduce) {
   .chev { transition: none; }
+}
+/* Juda tor ekranda til tugmalarida faqat bayroq qoladi (nomi title va lang orqali) */
+@media (max-width: 480px) {
+  .lang .mode-btn span { display: none; }
+  .lang .mode-btn { padding: 7px 8px; }
 }

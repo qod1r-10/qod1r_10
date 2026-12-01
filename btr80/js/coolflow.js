@@ -3,7 +3,7 @@
 // Rang: ko'k — radiatorda sovigan suyuqlik, sariq — iliq, qizil — dvigateldan chiqqan issiq suyuqlik.
 // Koordinatalar model.js dagi ichki tizimda: x — old tomon, y — yuqori, z — chap/o'ng.
 import * as THREE from 'three';
-import { RAD, HOSE_UP, HOSE_LOW } from './details.js';
+import { RAD, HOSE_UP, HOSE_LOW, COLL_R, COLL_L } from './details.js';
 
 // Koordinatalar kuch agregati guruhida (layout.js): radiator va shlanglar details.js dagi bilan bir xil
 const { RX, RY, H } = RAD;
@@ -69,18 +69,21 @@ export function buildCoolFlow() {
   // nasos -> blok g'ilofi (orqaga) -> kallak g'ilofi (oldinga) -> suv yig'uvchi quvur -> termostat
   function engineLoop(target, cIn, cMid, cOut) {
     for (const s of [-1, 1]) {
-      seg(target, [PUMP, [-3.33, 0.95, 0.12 * s], [-3.27, 0.92, 0.24 * s], [-3.2, 0.93, 0.3 * s]], cIn, cIn);
+      // nasosdan har bir qator blok g'ilofiga (details.js dagi nasos chiqish quvurlari bo'ylab)
+      seg(target, [PUMP, [-3.3, 1.04, 0.1 * s], [-3.22, 1.1, 0.24 * s], [-3.05, 1.15, 0.3 * s], [-2.92, 1.15, 0.3 * s]], cIn, cIn);
+      // blok g'ilofi (silindrlar atrofida, blok ichida) oldinga
       const block = [];
-      for (let k = 0; k <= 8; k++) block.push([-3.2 + k * 0.095, k % 2 ? 1.0 : 0.9, 0.3 * s]);
+      for (let k = 0; k <= 8; k++) block.push([-2.92 + k * 0.059, k % 2 ? 1.16 : 1.14, 0.3 * s]);
       seg(target, block, cIn, cMid);
-      seg(target, [[-2.44, 0.95, 0.3 * s], [-2.4, 1.06, 0.31 * s], [-2.44, 1.18, 0.31 * s]], cMid, cMid);
+      seg(target, [[-2.45, 1.15, 0.3 * s], [-2.42, 1.165, 0.31 * s], [-2.45, 1.18, 0.31 * s]], cMid, cMid);
+      // kallak g'ilofi orqaga
       const head = [];
-      for (let k = 0; k <= 8; k++) head.push([-2.48 - k * 0.095, 1.18, (k % 2 ? 0.27 : 0.33) * s]);
+      for (let k = 0; k <= 8; k++) head.push([-2.48 - k * 0.084, 1.18, (k % 2 ? 0.25 : 0.29) * s]);
       seg(target, head, cMid, cOut);
     }
-    // suv yig'uvchi quvurlar termostatga (details.js dagi quvurlar bilan bir yo'ldan)
-    seg(target, [[-3.24, 1.18, 0.3], [-3.27, 1.24, 0.3], [-3.25, 1.31, 0.3], [-3.22, 1.37, 0.3]], cOut, cOut);
-    seg(target, [[-3.24, 1.18, -0.3], [-3.27, 1.25, -0.28], [-3.24, 1.34, -0.14], [-3.21, 1.38, 0.05], [-3.21, 1.39, 0.2], [-3.22, 1.4, 0.27]], cOut, cOut);
+    // suv yig'uvchi quvurlar termostatga (details.js dagi quvurlar bilan bir yo'ldan; kallak ichidan boshlanadi)
+    seg(target, COLL_R, cOut, cOut);
+    seg(target, COLL_L, cOut, cOut);
   }
 
   // KICHIK DOIRA: termostat yopiq — suyuqlik aylanib o'tish shlangi orqali yana nasosga
