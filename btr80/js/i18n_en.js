@@ -587,4 +587,6 @@ export const EN = {
   "trubka-lentali, olti qatorli, alyuminiy qotishmasidan; radiator, kengaytiruvchi bakcha va ventilyator kojuxi bilan alohida agregat bo'lib, korma qismida to'rtta rezina tayanchga o'rnatilgan": "tube-and-band, six-row, aluminium alloy; together with the expansion tank and fan shroud it forms a separate unit mounted at the rear on four rubber supports",
   "Moy radiatorlari": "Oil coolers",
   "ikkita, qovurg'ali alyuminiy quvurdan, asosiy radiatorga mahkamlangan (TO rasm 6.42)": "two, of finned aluminium tube, mounted on the coolant radiator (technical manual, fig. 6.42)",
+  "Ventilyator yuritmasi": "Fan drive",
+  "gidromufta orqali; ulagichda ikki rejim: A — avtomatik (suyuqlik 86–90 °C ga yetganda moy berilib, ventilyator ulanadi) va P — doimiy ulangan (TO rasm 6.56–6.58)": "through a fluid coupling; the switch has two modes: A — automatic (at a coolant temperature of 86–90 °C oil is fed and the fan engages) and P — permanently on (technical manual, figs 6.56–6.58)",
 };

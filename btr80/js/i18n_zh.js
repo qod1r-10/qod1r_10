@@ -588,4 +588,6 @@ export const ZH = {
   "trubka-lentali, olti qatorli, alyuminiy qotishmasidan; radiator, kengaytiruvchi bakcha va ventilyator kojuxi bilan alohida agregat bo'lib, korma qismida to'rtta rezina tayanchga o'rnatilgan": "管带式，六排，铝合金制；与膨胀水箱和风扇导风罩组成独立总成，用四个橡胶支座安装在车尾",
   "Moy radiatorlari": "机油散热器",
   "ikkita, qovurg'ali alyuminiy quvurdan, asosiy radiatorga mahkamlangan (TO rasm 6.42)": "两个，由带散热片的铝管制成，固定在冷却系统散热器上（技术说明，图6.42）",
+  "Ventilyator yuritmasi": "风扇驱动",
+  "gidromufta orqali; ulagichda ikki rejim: A — avtomatik (suyuqlik 86–90 °C ga yetganda moy berilib, ventilyator ulanadi) va P — doimiy ulangan (TO rasm 6.56–6.58)": "经液力耦合器；开关有两种工况：A——自动（冷却液温度达到86–90 °C时供油，风扇接合）和П——常接合（技术说明，图6.56–6.58）",
 };

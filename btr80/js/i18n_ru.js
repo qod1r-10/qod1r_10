@@ -587,4 +587,6 @@ export const RU = {
   "trubka-lentali, olti qatorli, alyuminiy qotishmasidan; radiator, kengaytiruvchi bakcha va ventilyator kojuxi bilan alohida agregat bo'lib, korma qismida to'rtta rezina tayanchga o'rnatilgan": "трубчато-ленточный, шестирядный, из алюминиевых сплавов; вместе с расширительным бачком и кожухом вентилятора образует отдельный агрегат, установленный в корме на четырёх резиновых опорах",
   "Moy radiatorlari": "Масляные радиаторы",
   "ikkita, qovurg'ali alyuminiy quvurdan, asosiy radiatorga mahkamlangan (TO rasm 6.42)": "два, из оребрённой алюминиевой трубки, закреплены на радиаторе системы охлаждения (ТО, рис. 6.42)",
+  "Ventilyator yuritmasi": "Привод вентилятора",
+  "gidromufta orqali; ulagichda ikki rejim: A — avtomatik (suyuqlik 86–90 °C ga yetganda moy berilib, ventilyator ulanadi) va P — doimiy ulangan (TO rasm 6.56–6.58)": "через гидромуфту; у включателя два режима: А — автоматический (при 86–90 °C жидкости подаётся масло и вентилятор включается) и П — постоянное включение (ТО, рис. 6.56–6.58)",
 };
