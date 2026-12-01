@@ -573,4 +573,12 @@ export const ZH = {
   "Tanlangan qism haqida": "所选部件简介",
   "BTR-80 qismlari": "BTR-80的组成部分",
   "Bo'limdagi qismlar": "本部分的部件",
+  "Porshen halqalari": "活塞环",
+  "2 ta kompression va 1 ta moy sidiruvchi (TO rasm 6.11)": "2道气环和1道油环（技术说明，图6.11）",
+  "Klapan fazalari": "配气相位",
+  "kiritish: YuChN dan 13° oldin ochilib, PChN dan 49° keyin yopiladi; chiqarish: PChN dan 66° oldin ochilib, YuChN dan 10° keyin yopiladi (TO rasm 6.13)": "进气门：上止点前13°开启，下止点后49°关闭；排气门：下止点前66°开启，上止点后10°关闭（技术说明，图6.13）",
+  "YuBYoN modeli": "高压油泵型号",
+  "334: plunjer diametri 9 mm, bir siklda 96 mm³ yoqilg'i, kulachokli val 1300 ayl/daq (TO 6.2.6)": "334：柱塞直径9毫米，每循环供油量96 mm³，凸轮轴转速1300 r/min（技术说明，6.2.6）",
+  "Mayin filtr": "燃油细滤器",
+  "ikki seksiyali, tizimning eng baland nuqtasida; havo klapan-jikler orqali bakka chiqariladi (TO rasm 6.20, 6.21)": "双联式，位于系统最高处；空气经限压量孔阀排回油箱（技术说明，图6.20、6.21）",
 };

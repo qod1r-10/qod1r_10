@@ -572,4 +572,12 @@ export const RU = {
   "Tanlangan qism haqida": "О выбранной детали",
   "BTR-80 qismlari": "Узлы БТР-80",
   "Bo'limdagi qismlar": "Составные части раздела",
+  "Porshen halqalari": "Поршневые кольца",
+  "2 ta kompression va 1 ta moy sidiruvchi (TO rasm 6.11)": "2 компрессионных и 1 маслосъёмное (ТО, рис. 6.11)",
+  "Klapan fazalari": "Фазы газораспределения",
+  "kiritish: YuChN dan 13° oldin ochilib, PChN dan 49° keyin yopiladi; chiqarish: PChN dan 66° oldin ochilib, YuChN dan 10° keyin yopiladi (TO rasm 6.13)": "впуск: открытие за 13° до ВМТ, закрытие через 49° после НМТ; выпуск: открытие за 66° до НМТ, закрытие через 10° после ВМТ (ТО, рис. 6.13)",
+  "YuBYoN modeli": "Модель ТНВД",
+  "334: plunjer diametri 9 mm, bir siklda 96 mm³ yoqilg'i, kulachokli val 1300 ayl/daq (TO 6.2.6)": "334: диаметр плунжера 9 мм, цикловая подача 96 мм³, кулачковый вал 1300 об/мин (ТО, 6.2.6)",
+  "Mayin filtr": "Фильтр тонкой очистки",
+  "ikki seksiyali, tizimning eng baland nuqtasida; havo klapan-jikler orqali bakka chiqariladi (TO rasm 6.20, 6.21)": "двухсекционный, в самой высокой точке системы; воздух отводится в бак через клапан-жиклёр (ТО, рис. 6.20, 6.21)",
 };

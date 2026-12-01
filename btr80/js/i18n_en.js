@@ -572,4 +572,12 @@ export const EN = {
   "Tanlangan qism haqida": "About the selected part",
   "BTR-80 qismlari": "BTR-80 assemblies",
   "Bo'limdagi qismlar": "Parts of this section",
+  "Porshen halqalari": "Piston rings",
+  "2 ta kompression va 1 ta moy sidiruvchi (TO rasm 6.11)": "2 compression rings and 1 oil-control ring (technical manual, fig. 6.11)",
+  "Klapan fazalari": "Valve timing",
+  "kiritish: YuChN dan 13° oldin ochilib, PChN dan 49° keyin yopiladi; chiqarish: PChN dan 66° oldin ochilib, YuChN dan 10° keyin yopiladi (TO rasm 6.13)": "intake: opens 13° before TDC, closes 49° after BDC; exhaust: opens 66° before BDC, closes 10° after TDC (technical manual, fig. 6.13)",
+  "YuBYoN modeli": "HPFP model",
+  "334: plunjer diametri 9 mm, bir siklda 96 mm³ yoqilg'i, kulachokli val 1300 ayl/daq (TO 6.2.6)": "334: plunger diameter 9 mm, 96 mm³ per cycle, camshaft 1300 rpm (technical manual, 6.2.6)",
+  "Mayin filtr": "Fine filter",
+  "ikki seksiyali, tizimning eng baland nuqtasida; havo klapan-jikler orqali bakka chiqariladi (TO rasm 6.20, 6.21)": "two-section, at the highest point of the system; air is returned to the tank through the bleed valve (technical manual, figs 6.20, 6.21)",
 };

@@ -350,8 +350,9 @@ export function buildBTR80({ exterior = true, v8 = null, assets = {} } = {}) {
     const uCoarse = U('u_coarse'), uFine = U('u_fine'), uPrime = U('u_prime'), uTnvd = U('u_tnvd');
     const coarse = cyl(0.06, 0.06, 0.18, C.steel, 16); coarse.position.set(-2.05, 0.85, -0.32); uCoarse.add(coarse);   // dag'al filtr
     const cbowl = cyl(0.05, 0.04, 0.06, 0x8a8f95, 16); cbowl.position.set(-2.05, 0.73, -0.32); uCoarse.add(cbowl);
-    const fine = cyl(0.07, 0.07, 0.22, 0x9aa0a6, 16); fine.position.set(-2.12, 1.15, 0.32); uFine.add(fine);       // mayin filtr
-    const fcap = cyl(0.075, 0.075, 0.03, C.darkSteel, 16); fcap.position.set(-2.12, 1.27, 0.32); uFine.add(fcap);
+    // mayin filtr (TO rasm 6.20): ikki seksiyali — umumiy korpus va ikkita stakan
+    for (const dx of [-0.065, 0.065]) { const fine = cyl(0.055, 0.05, 0.22, 0x9aa0a6, 16); fine.position.set(-2.12 + dx, 1.15, 0.32); uFine.add(fine); }
+    const fcap = box(0.26, 0.04, 0.13, C.darkSteel); fcap.position.set(-2.12, 1.28, 0.32); uFine.add(fcap);
     const prime = box(0.08, 0.12, 0.08, C.darkSteel); prime.position.set(-2.2, 1.0, -0.12); uPrime.add(prime);       // qo'l nasosi
     const knob = cyl(0.02, 0.02, 0.06, 0x141414, 10); knob.position.set(-2.2, 1.09, -0.12); uPrime.add(knob);
     const tnvd = box(0.36, 0.14, 0.14, 0x6f7377); tnvd.position.set(-2.62, 1.36, 0); uTnvd.add(tnvd);               // YuBYoN
@@ -671,6 +672,24 @@ export function buildBTR80({ exterior = true, v8 = null, assets = {} } = {}) {
       for (const x of [x0 + 0.15, x1 - 0.15]) { const h = box(0.04, 0.1, 0.03, C.darkSteel); h.position.set(x, 1.93, sd * 0.78); wp.add(h); }
     }
     add('stowage', wp);
+  }
+
+  // To'siqdagi boshqaruv organlari, desant bo'limi tomonidan (TO rasm 1.5; 6.2.4, 6.2.7.2):
+  // o'ngda — baklarni almashtirish va to'kish kranlari dastagi (32, 36) va ikkinchi qo'l yonilg'i nasosi;
+  // chapda — FVU klapan qutisi dastagi (19) va zaglushkalar (20, 24)
+  {
+    const BX = -1.4;
+    const fp = new THREE.Group();
+    const plateK = box(0.02, 0.22, 0.2, C.armorDark); plateK.position.set(BX, 1.15, 0.62); fp.add(plateK);
+    for (const [y, a] of [[1.2, 0.5], [1.1, -0.5]]) { const h = box(0.03, 0.02, 0.14, 0xb5332a); h.position.set(BX + 0.03, y, 0.62); h.rotation.x = a; fp.add(h); } // kran dastaklari
+    const pump = cyl(0.03, 0.03, 0.16, 0x8b9095, 14); pump.position.set(BX + 0.04, 1.15, 0.8); fp.add(pump); // qo'l nasosi
+    const ph = cyl(0.025, 0.025, 0.04, 0x1c1d1c, 12); ph.position.set(BX + 0.04, 1.25, 0.8); fp.add(ph);
+    add('fuel', fp);
+    const vp = new THREE.Group();
+    const plateF = box(0.02, 0.2, 0.22, C.armorDark); plateF.position.set(BX, 1.35, -0.7); vp.add(plateF);
+    const vh = box(0.03, 0.02, 0.14, 0xb5332a); vh.position.set(BX + 0.03, 1.38, -0.7); vh.rotation.x = 0.6; vp.add(vh);
+    for (const dz of [-0.07, 0.07]) { const pl = cyl(0.035, 0.035, 0.03, 0x4f5a37, 14); pl.rotation.z = Math.PI / 2; pl.position.set(BX + 0.02, 1.29, -0.7 + dz); vp.add(pl); }
+    add('fvu', vp);
   }
 
   // Desant bo'limida joylangan jihozlar: patron qutilari va suv kanistrlari (yon devorlar bo'ylab)

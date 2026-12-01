@@ -52,6 +52,7 @@ export const DEMOS = [
       ['Harakatsiz qismlar', "silindrlar bloki, blok kallagi, gilzalar, karter"],
       ['Silindr diametri va porshen yo\'li', '120 × 120 mm'],
       ['Ishlash tartibi', '1-5-4-2-6-3-7-8'],
+      ['Porshen halqalari', "2 ta kompression va 1 ta moy sidiruvchi (TO rasm 6.11)"],
     ],
     note: "Bitta ish sikli tirsakli valning ikki aylanishida (720°) bajariladi: har bir taktda porshen bir chetki nuqtadan (YuChN yoki PChN) ikkinchisiga yuradi. Yuqoridagi ko'rsatkich 1-silindrda hozir qaysi takt ketayotganini bildiradi.",
     // har bir yorliq boshqa silindrda: raqamlar bir joyga to'planmaydi
@@ -79,6 +80,7 @@ export const DEMOS = [
       ['Harakat yo\'li', "yuritma shesternyasi → taqsimlash vali mushtchasi → turtqich → shtanga → koromislo → klapan"],
       ['Klapanni yopadi', 'klapan prujinasi (mushtcha turtqichni surmay qo\'yganda)'],
       ['Tezliklar nisbati', 'taqsimlash vali tirsakli valdan 2 marta sekin aylanadi'],
+      ['Klapan fazalari', "kiritish: YuChN dan 13° oldin ochilib, PChN dan 49° keyin yopiladi; chiqarish: PChN dan 66° oldin ochilib, YuChN dan 10° keyin yopiladi (TO rasm 6.13)"],
     ],
     note: "Tirsakli val ikki marta aylanganda har bir klapan bir marta ochiladi. Pastdagi ko'rsatkich 1-silindr klapanlarining holatini bildiradi.",
     labels: [
@@ -175,6 +177,8 @@ export const DEMOS = [
     list: [
       ['Baklar sig\'imi', '300 l (2 × 150 l)'],
       ['YuBYoN', "plunjerli, 8 seksiyali; aylanishlar rostlagichi va ilgarilatish muftasi bilan"],
+      ['YuBYoN modeli', "334: plunjer diametri 9 mm, bir siklda 96 mm³ yoqilg'i, kulachokli val 1300 ayl/daq (TO 6.2.6)"],
+      ['Mayin filtr', "ikki seksiyali, tizimning eng baland nuqtasida; havo klapan-jikler orqali bakka chiqariladi (TO rasm 6.20, 6.21)"],
       ['Silindrlarga uzatish tartibi', '1-5-4-2-6-3-7-8'],
       ['Forsunka', "yopiq turdagi, ko'p teshikli, ignali"],
     ],
