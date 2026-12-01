@@ -527,9 +527,9 @@ export function buildAccessories() {
   const ofc = cyl(0.042, 0.042, 0.035, M(DARK)); ofc.position.set(-2.4, 1.495, -0.38); of.add(ofc);
   // 31 — moy satxi ko'rsatgichi va uning quvuri
   const ds = unit('u_dipstick');
-  // karter devoridan (starterdan orqaroqda) chiqib, chiqarish kollektorining tashqi tomonidan yuqoriga ko'tariladi
-  ds.add(tube([[-2.82, 0.67, 0.12], [-2.82, 0.7, 0.3], [-2.82, 0.8, 0.56], [-2.82, 1.0, 0.6], [-2.82, 1.3, 0.62]], 0.008, metal(0xa9aeb3), 30));
-  const dh = new THREE.Mesh(new THREE.TorusGeometry(0.02, 0.005, 6, 16), M(0xc0392b)); dh.position.set(-2.82, 1.33, 0.62); ds.add(dh);
+  // TO rasm 6.6 (2): moy o'lchagich maxovik uchida, chap tomonda, quyish bo'g'zi yonida; karterdan chiqib yuqoriga
+  ds.add(tube([[-2.42, 0.72, -0.16], [-2.42, 0.78, -0.4], [-2.42, 0.95, -0.62], [-2.42, 1.15, -0.66], [-2.42, 1.3, -0.66]], 0.008, metal(0xa9aeb3), 30));
+  const dh = new THREE.Mesh(new THREE.TorusGeometry(0.02, 0.005, 6, 16), M(0xc0392b)); dh.position.set(-2.42, 1.33, -0.66); ds.add(dh);
   // 32 — chiqarish kollektorlari (har bir silindr qatorining tashqi tomonida) turbinaga boradi.
   // TO va IE rasm 7.1 (5, 20): ikki turbokompressor maxovik tomonida. Rasm 7.44: chiqarish qurilmasi — ikki kollektor,
   // egiluvchan metall yengli ikki qabul quvuri va ikki so'ndirgich. So'ndirgichlar KORPUS TASHQARISIDA, dvigatel bo'limi

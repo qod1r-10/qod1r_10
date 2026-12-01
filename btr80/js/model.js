@@ -293,6 +293,19 @@ export function buildBTR80({ exterior = true, v8 = null, assets = {} } = {}) {
     add('driver', rod); // tortqi haydovchi boshqaruv organlariga kiradi (uzatmalar qutisi tanlanganda butun mashina bo'ylab yonmasin)
     for (const x of [1.6, 0.3, -0.6]) { const br = box(0.03, 0.08, 0.04, C.darkSteel); br.position.set(x, 0.76, -0.48); add('driver', br); } // pol listiga osilgan kronshteynlar
   }
+  // Kuch agregati osmasi (TO rasm 6.1): ilashish karteri yonlarida ikki oldingi tayanch (rezina yostiq 14, kronshteynlar,
+  // korpus balkasi 9); dvigatelning old uchi ostidagi orqa tayanch (yostiq 23) vodomyot vali ustida, soddalashtirishda ko'rsatilmagan
+  {
+    const mnt = new THREE.Group(); const rub = mat(0x1a1b1a, { metalness: 0, roughness: 0.9 });
+    const fx = GBX - 0.02 * GBS + PDX;
+    const beam = box(0.12, 0.08, 0.86, C.armorDark); beam.position.set(fx, 0.74, 0); mnt.add(beam);
+    for (const sz of [-1, 1]) {
+      const post = box(0.1, 0.16, 0.08, C.darkSteel); post.position.set(fx, 0.86, sz * 0.36); mnt.add(post);
+      const pad = cyl(0.06, 0.06, 0.07, 0x1a1b1a, 16); pad.material = rub; pad.position.set(fx, 0.97, sz * 0.36); mnt.add(pad);
+      const arm = box(0.08, 0.05, 0.14, C.darkSteel); arm.position.set(fx, 1.02, sz * 0.3); mnt.add(arm);
+    }
+    add('engine', mnt);
+  }
   addMech(buildTransfer(assets), [-0.05, 0.78, 0]);
 
   const shaft = (a, b, r) => (assets.driveshaft ? add('shafts', driveshaftBetween(assets.driveshaft, a, b, r * 1.9, assets.ujoint)) : add('shafts', cylBetween(a, b, r, C.shaft, 10)));
@@ -649,6 +662,14 @@ export function buildBTR80({ exterior = true, v8 = null, assets = {} } = {}) {
     rpg.position.set(-1.0, 1.58, 1.0); rpg.rotation.x = -0.35; wp.add(rpg);
     for (const x of [-0.82, -0.69]) { const bag = box(0.11, 0.34, 0.09, 0x6f6a4a); bag.material = mat(0x6f6a4a, { metalness: 0, roughness: 0.95 }); bag.position.set(x, 1.5, 1.0); bag.rotation.x = -0.35; wp.add(bag); } // vystrel sumkalari
     clip(-1.0, 1.38, 1.06);
+    // TVN-5 tungi ko'rish asbobi yashigi — chap 2-g'ildirak nishasi ustida (rasm 5.12)
+    { const tb = box(0.36, 0.24, 0.2, 0x4d5636); tb.position.set(0.8, 1.32, -0.98); tb.rotation.x = 0.35; wp.add(tb);
+      const th = box(0.12, 0.02, 0.03, C.darkSteel); th.position.set(0.8, 1.45, -0.94); th.rotation.x = 0.35; wp.add(th); }
+    // 9K34 (zenit raketa kompleksi) har bir bortda tom ostida, kronshteynlarda (rasm 4.30, 1)
+    for (const [sd, x0, x1] of [[1, -0.65, 0.62], [-1, -0.3, 1.2]]) {
+      const t = cylBetween([x0, 1.88, sd * 0.76], [x1, 1.88, sd * 0.76], 0.04, 0x4a5a3a, 16); wp.add(t);
+      for (const x of [x0 + 0.15, x1 - 0.15]) { const h = box(0.04, 0.1, 0.03, C.darkSteel); h.position.set(x, 1.93, sd * 0.78); wp.add(h); }
+    }
     add('stowage', wp);
   }
 
