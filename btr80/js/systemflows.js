@@ -131,7 +131,7 @@ export function buildStartFlow() {
   F.seg('cold', [cable[1], [-2.6, 1.45, 0.4], [-3.05, 1.45, 0.2], [-3.25, 1.43, 0.16]], AMP, AMP, 0.01);
   F.seg('cold', [[-3.05, 1.45, 0.2], [-3.2, 1.47, 0], [-3.25, 1.43, -0.16]], AMP, AMP, 0.01);
   F.seg('cold', [[-2.12, 1.28, 0.32], [-2.6, 1.55, 0.12], [-3.0, 1.52, 0.02], [-3.15, 1.47, 0]], FUEL, FUEL, 0.009);
-  const BAT = "Ikki akkumulyator batareyasi (2 × 12 V, ketma-ket — 24 V) faqat ishga tushirish paytida starterga katta tok beradi; dvigatel ishlagach generatordan zaryadlanadi.";
+  const BAT = "Ikkita 12ST-85R1 akkumulyator batareyasi (har biri 24 V, parallel ulangan; bort tarmog'iga himoya bloki BZA orqali — TO 14.1.1) faqat ishga tushirish paytida starterga katta tok beradi; dvigatel ishlagach generatordan zaryadlanadi.";
   const batL = (n) => ({ ...L(n, 'Akkumulyator batareyalari (24 V)', toPP([-1.86, 1.73, 0.98]), null, BAT), part: 'battery' });
   const labels = {
     starter: [
