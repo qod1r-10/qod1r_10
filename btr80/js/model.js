@@ -632,15 +632,18 @@ export function buildBTR80({ exterior = true, v8 = null, assets = {} } = {}) {
   // ambrazura uyalari bilan bir xil; yuqori yon list qiyaligi: normal (0; 0,57; 0,82), sirt z = 1,228 − (y − 1,486)·0,71.
   {
     const ang = Math.atan2(0.57, 0.82), sideZ = (y) => 1.228 - (y - 1.486) * 0.71;
-    const PORTS = [[1, -0.14, 1.62], [1, 0.46, 1.6], [1, 1.12, 1.6], [1, 1.98, 1.52], [-1, -0.1, 1.62], [-1, 0.46, 1.6], [-1, 1.2, 1.6]];
-    for (const [s, x, y] of PORTS) {
+    // [bort, x, y, chuqurlik]: haqiqiy modeldagi uchburchak uyalar ichkariga ~7 sm botiq, shuning uchun
+    // ulardagi tayanchlar chuqurroq o'rnatiladi (aks holda gardish korpusdan tashqariga chiqib qoladi)
+    const PORTS = [[1, -0.14, 1.62, 0.05], [1, 0.46, 1.6, 0.16], [1, 1.12, 1.6, 0.16], [1, 1.98, 1.52, 0.05],
+      [-1, -0.1, 1.62, 0.05], [-1, 0.46, 1.6, 0.16], [-1, 1.2, 1.6, 0.16]];
+    for (const [s, x, y, depth] of PORTS) {
       // TO va IE rasm 5.32–5.34: zirhli gardish ichida sharsimon tayanch (avtomat/pulemyot uchun), qopqoq va zashchyolka
       const port = new THREE.Group();
-      const fl = cyl(0.09, 0.09, 0.02, C.armorDark, 24); fl.rotation.x = Math.PI / 2; port.add(fl);
+      const fl = cyl(0.08, 0.08, 0.02, C.armorDark, 24); fl.rotation.x = Math.PI / 2; port.add(fl);
       const ball = new THREE.Mesh(new THREE.SphereGeometry(0.058, 20, 14), mat(C.darkSteel)); ball.position.z = -s * 0.02; port.add(ball);
       const bore = cyl(0.018, 0.018, 0.13, 0x0c0c0c, 12); bore.rotation.x = Math.PI / 2; bore.position.z = -s * 0.03; port.add(bore);
-      const latch = box(0.05, 0.02, 0.02, C.steel); latch.position.set(0, 0.085, -s * 0.015); port.add(latch);
-      port.position.set(x, y, s * (sideZ(y) - 0.05));
+      const latch = box(0.05, 0.02, 0.02, C.steel); latch.position.set(0, 0.075, -s * 0.015); port.add(latch);
+      port.position.set(x, y - (depth - 0.05) * 0.57, s * (sideZ(y) - depth * 0.82));
       port.rotation.x = -s * ang;
       add('firing_ports', port);
     }
