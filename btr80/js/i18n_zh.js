@@ -137,7 +137,7 @@ export const ZH = {
   "So'ndiruvchi": "减振装置",
   "gidravlik amortizator": "液压减振器",
   "Tormoz mexanizmlari": "制动器",
-  "Sakkizala g'ildirakda barabanli tormoz mexanizmi: g'ildirak bilan aylanadigan tormoz barabani, ichida ikkita kolodka va ularni suruvchi g'ildirak tormoz silindri. Ishchi tormoz tizimining yuritmasi pnevmogidravlik: pedal bosilganda siqilgan havo gidravlik suyuqlikni silindrlarga haydaydi. Tormoz kuchi g'ildirak bilan yo'l orasida hosil bo'ladi.": "全部八个车轮都装有鼓式制动器：随车轮转动的制动鼓、鼓内的两个制动蹄以及将其撑开的轮缸。行车制动器为气液式驱动：踩下踏板时，压缩空气推动制动液进入轮缸。制动力产生于车轮与路面之间。",
+  "Sakkizala g'ildirakda barabanli tormoz mexanizmi: g'ildirak bilan aylanadigan tormoz barabani, ichida ikkita kolodka va ularni suruvchi g'ildirak tormoz silindri. Ishchi tormoz tizimining yuritmasi pnevmogidravlik: pedal bosilganda siqilgan havo gidravlik suyuqlikni silindrlarga haydaydi. Tormoz kuchi g'ildirak bilan yo'l orasida hosil bo'ladi. Gidravlik yuritma ikki konturli: ikkita bosh silindr pnevmokuchaytirgichlar bilan, ular orasida bosimni tenglashtirgich va bir kontur ishdan chiqqanini bildiruvchi signalizator bor (TO rasm 12.1–12.6). To'xtash tormozi mexanik, dastak va tortqilar orqali taqsimlash qutisi vallaridagi ikkita barabanni tormozlaydi (rasm 12.7, 12.8). Qiyalikda (30° gacha) orqaga ketishning oldini oluvchi xrapovikli qurilma ham bor (rasm 12.9).": "全部八个车轮都装有鼓式制动器：随车轮转动的制动鼓、鼓内的两个制动蹄以及将其撑开的轮缸。行车制动器为气液式驱动：踩下踏板时，压缩空气推动制动液进入轮缸。制动力产生于车轮与路面之间。液压驱动为双回路：两个带气压助力器的制动主缸，之间装有压力平衡器和回路故障报警器（技术说明，图12.1–12.6）。驻车制动器为机械式：手柄和拉杆制动分动器轴上的两个制动鼓（图12.7、12.8）。另有棘轮式防溜车装置，可使车辆停在30°以内的坡道上（图12.9）。",
   "Mexanizm": "机构",
   "barabanli, kolodkali": "鼓式，蹄式",
   "Yuritma": "驱动方式",
