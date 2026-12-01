@@ -128,7 +128,7 @@ export const ZH = {
   "Boshqariladigan": "转向轮",
   "1- va 2-ko'prik": "第1和第2桥",
   "Ko'priklar (4 ta)": "驱动桥（4个）",
-  "Har bir ko'prikda bosh uzatma (yetaklovchi shesternya va yetaklanuvchi tishli g'ildirak) hamda differensial bor. Differensial burilishda chap va o'ng g'ildiraklarning har xil tezlikda aylanishiga imkon beradi. Moment g'ildiraklarga g'ildirak reduktorlari orqali beriladi.": "每个桥都有主减速器（主动齿轮和从动齿轮）和差速器。差速器使转弯时左右车轮能以不同转速转动。扭矩经轮边减速器传到车轮。",
+  "Har bir ko'prikda spiral tishli konussimon bosh uzatma (yetaklovchi shesternya va yetaklanuvchi tishli g'ildirak) hamda kulachokli, ikki qatorli, ishqalanishi oshirilgan differensial bor (TO rasm 7.30, 7.31). Differensial burilishda chap va o'ng g'ildiraklarning har xil tezlikda aylanishiga imkon beradi, bir g'ildirak sirpanganda esa momentning ko'p qismini ikkinchisiga beradi — o'tag'onlik oshadi. Ko'prik karteri korpusga kronshteynlar va rezina yostiqlar bilan mahkamlangan; moment g'ildiraklarga uzun va qisqa yarim o'qlar va g'ildirak reduktorlari orqali beriladi.": "每个驱动桥都有螺旋锥齿轮主减速器（主动齿轮和从动齿轮）和双排凸轮式高摩擦差速器（技术说明，图7.30、7.31）。差速器使转弯时左右车轮能以不同转速转动，一侧车轮打滑时把大部分扭矩传给另一侧车轮，从而提高通过性。桥壳通过支架和橡胶垫固定在车体上；扭矩经长、短半轴和轮边减速器传到车轮。",
   "Osma": "悬架",
   "Har bir g'ildirak mustaqil osilgan: yuqori va pastki ko'ndalang richaglar, elastik element — korpus ichidagi bo'ylama torsion val, tebranishlarni so'ndiruvchi gidravlik teleskopik amortizator va rezina siqilish buferi. Richaglar g'ildirak nishasi ichida joylashgan, korpus tubidan pastga chiqmaydi. Osma notekis yo'lda dinamik yuklamalarni qabul qilib, korpus tebranishlarini so'ndiradi.": "每个车轮独立悬挂：上下横臂，以车体内的纵置扭杆为弹性元件，液压伸缩式减振器衰减振动，另有橡胶限位块。摆臂位于轮舱内，不突出于车底。悬架在不平路面上吸收动载荷并衰减车体振动。",
   "mustaqil, richag-torsionli": "独立式，横臂加扭杆",
