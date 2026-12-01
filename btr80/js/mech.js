@@ -224,14 +224,14 @@ export function buildGearbox(A = {}) {
     const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.085, 0.08, 24), castM(COL.castDark)); cap.rotation.z = Math.PI / 2; cap.position.set(0.65, 0.07, 0); root.add(casing(cap)); // chiqish vali podshipnigi qopqog'i va flanets
     root.traverse((o) => { if (o.isMesh) o.userData.part = 'gearbox'; });
   }
-  // KP moy sovitgichi (TO rasm 7.6 — 17, rasm 7.7): karterning o'ng yonida, qovurg'ali korpus, ichida suzishda dengiz
+  // KP moy sovitgichi (TO rasm 7.6 — 17, rasm 7.7, 7.8): karter ostida, qovurg'ali korpus, ichida suzishda dengiz
   // suvi aylanadigan magistral; yonida suv kirish/chiqish shtutserlari
   {
     const oc = new THREE.Group(); const ocM = mat(COL.castDark, { metalness: 0.5, roughness: 0.55 });
     const body = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.16, 0.05), ocM); oc.add(body);
     for (let i = 0; i < 9; i++) { const fin = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.16, 0.05), ocM); fin.position.set(-0.13 + i * 0.033, 0, 0.045); oc.add(fin); }
     for (const dx of [-0.08, 0.08]) { const nip = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.05, 10), mat(COL.brass)); nip.rotation.x = Math.PI / 2; nip.position.set(dx, -0.05, 0.08); oc.add(nip); }
-    oc.position.set(gears3d ? 0.32 : 0.27, -0.02, 0.24); casing(body); oc.traverse((o) => { if (o.isMesh) o.userData.part = 'gearbox'; });
+    oc.rotation.x = -Math.PI / 2; oc.position.set(gears3d ? 0.22 : 0.18, -0.15, 0.06); // karter ostida, old qismida (TO rasm 7.8) casing(body); oc.traverse((o) => { if (o.isMesh) o.userData.part = 'gearbox'; });
     root.add(oc);
   }
   function update(crank, wheel, gearNo) {

@@ -109,7 +109,7 @@ export const ZH = {
   "Boshqarish": "操纵",
   "haydovchi dastagi va tortqi orqali": "驾驶员变速杆经拉杆",
   "Taqsimlash qutisi": "分动器",
-  "Burovchi momentni oldingi va orqa ko'priklar o'rtasida taqsimlaydi. Ikki diapazonli, differensialni blokirovka qilish mumkin. Suv-reaktiv harakatlantirgich uchun quvvat olish qurilmasi shu yerda.": "在前后桥之间分配扭矩。两挡式，带可闭锁的差速器。喷水推进器的取力器也位于此处。",
+  "Burovchi momentni oldingi va orqa ko'priklar o'rtasida taqsimlaydi. Ikki diapazonli, differensialni blokirovka qilish mumkin. Suv-reaktiv harakatlantirgich uchun quvvat olish qurilmasi shu yerda. Ichida simmetrik bo'lmagan, blokirovka qilinadigan differensial (satellitlar bilan), 1- va 2-ko'priklarni ulash muftalari, suv-reaktiv harakatlantirgich va chig'irga quvvat olish shesternyalari bor; orqa uchida to'xtash tormozining barabani o'rnatilgan. Moy ikki seksiyali ichki nasos bilan aylantiriladi va ventilyatorli ikkita moy radiatorida sovitiladi (TO rasm 7.17, 7.18).": "在前后桥之间分配扭矩。两挡式，带可闭锁的差速器。喷水推进器的取力器也位于此处。内部有可闭锁的非对称差速器（带行星齿轮）、第1和第2桥接合离合器以及喷水推进器和绞盘的取力齿轮；后端装有驻车制动器制动鼓。机油由双联式内部油泵循环，并在两个带风扇的机油散热器中冷却（技术说明，图7.17、7.18）。",
   "Kardan uzatmalari": "传动轴",
   "Taqsimlash qutisidan to'rtta ko'prikka, chig'ir reduktoriga va suv-reaktiv harakatlantirgichga burovchi momentni uzatuvchi vallar. Uzun vallar oraliq tayanchlarga o'rnatilgan, sharnirlarda krestovinalar bor.": "将扭矩由分动器传给四个驱动桥、绞盘减速器和喷水推进器的轴。长轴装有中间支承；万向节为十字轴式。",
   "Ta'minlash tizimi": "燃油供给系统",

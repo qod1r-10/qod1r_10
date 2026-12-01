@@ -307,6 +307,22 @@ export function buildBTR80({ exterior = true, v8 = null, assets = {} } = {}) {
     add('engine', mnt);
   }
   addMech(buildTransfer(assets), [-0.05, 0.78, 0]);
+  // RK moy bakchasi (TO rasm 7.20): RK ning o'ng tomonida, tubga kronshteynlarda; RK moy radiatorlari (kalorifer turi,
+  // ventilyatorli) dvigatel bo'limida dvigatelning ikki yonidagi bort listlarida (TO 7.2, rasm 7.18 — 10, 19)
+  {
+    const rk = new THREE.Group(); const tm = mat(0x5a6052, { metalness: 0.45, roughness: 0.55 });
+    const tank = cyl(0.09, 0.09, 0.12, 0x5a6052, 20); tank.material = tm; tank.scale.x = 1.5; tank.position.set(-0.05, 0.62, 0.42); rk.add(tank);
+    const tcap = cyl(0.04, 0.04, 0.03, C.darkSteel, 14); tcap.position.set(-0.05, 0.695, 0.42); rk.add(tcap);
+    rk.add(cylBetween([-0.05, 0.62, 0.32], [-0.05, 0.66, 0.2], 0.012, 0x1c1d1c, 8)); // RK karteriga shlang
+    for (const sz of [-1, 1]) {
+      const rad = new THREE.Group();
+      const core = box(0.26, 0.2, 0.06, 0x7a7f84); rad.add(core);
+      for (let i = 0; i < 7; i++) { const f = box(0.004, 0.2, 0.065, 0x5c6166); f.position.x = -0.11 + i * 0.037; rad.add(f); }
+      const fan = cyl(0.075, 0.075, 0.03, 0x2b2e30, 18); fan.rotation.x = Math.PI / 2; fan.position.z = -sz * 0.05; rad.add(fan);
+      rad.position.set(-2.7, 1.32, sz * 0.62); rk.add(rad);
+    }
+    add('transfer', rk);
+  }
 
   const shaft = (a, b, r) => (assets.driveshaft ? add('shafts', driveshaftBetween(assets.driveshaft, a, b, r * 1.9, assets.ujoint)) : add('shafts', cylBetween(a, b, r, C.shaft, 10)));
   shaft(gbOut, [0.16, 0.8, 0], 0.045);
