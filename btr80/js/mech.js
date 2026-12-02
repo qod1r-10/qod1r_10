@@ -337,7 +337,7 @@ export function buildDiff(A = {}) {
   const flange = cylX(0.055, 0.02, COL.gearDark, 20); flange.position.set(0.33, 0, 0); root.add(S(flange, 'Yetaklovchi shesternya vali va flanetsi'));
   for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + 0.4; const bt = cylX(0.007, 0.03, COL.steel, 6); bt.position.set(0.335, Math.cos(a) * 0.038, Math.sin(a) * 0.038); root.add(bt); }
   // differensial korobkasi (ochiq ko'rinishda — ikki yarim jild), krestovina va 4 ta satellit
-  const cage = new THREE.Group(); root.add(S(cage, 'Differensial korobkasi va satellitlari'));
+  const cage = new THREE.Group(); root.add(S(cage, 'Kulachokli differensial'));
   const cupM = mat(COL.gearDark, { metalness: 0.7, roughness: 0.4, side: THREE.DoubleSide });
   for (const s of [-1, 1]) {
     const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.075, 0.03, 20, 1, true), cupM);
@@ -350,7 +350,7 @@ export function buildDiff(A = {}) {
     sp.position[ax] = s * 0.052; cage.add(sp);
   }
   // yarim o'q shesternyalari va chiqish vallari (shlitsli)
-  const side = [-1, 1].map((s) => { const g = bevel(0.04, 0.028, 'z', COL.gear, 0.4, -s); g.position.z = s * 0.045; root.add(S(g, "Yarim o'q shesternyalari")); return g; });
+  const side = [-1, 1].map((s) => { const g = bevel(0.04, 0.028, 'z', COL.gear, 0.4, -s); g.position.z = s * 0.045; root.add(S(g, 'Kulachokli differensial')); return g; });
   const outs = [-1, 1].map((s) => {
     const o = new THREE.Group(); o.userData.axis = 'z';
     const sh = mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.16, 12), COL.steel); sh.rotation.x = Math.PI / 2; o.add(sh);

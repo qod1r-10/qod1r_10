@@ -23,10 +23,8 @@ export function buildSteering(axleZ) {
   const KX = 0.82, YT = 0.6, TZ = -0.3; // burilish richaglari uchi, tortqilar balandligi, ko'prikdan siljishi
   const GB = new THREE.Vector3(0.5, 0.85, 2.72); // rul mexanizmi (haydovchi ostida, chapda)
 
-  // rul mexanizmi korpusi va gidronasos
+  // rul mexanizmi (TO rasm 10.2: global chervyak va rolik); gidrokuchaytirgich nasosi dvigatelda, boshqarish klapani bo'ylama tortqi ichida (rasm 10.3)
   const gbox = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.2, 0.22), OLIVE); gbox.position.copy(GB); g.add(gbox);
-  const pump = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.14, 16), DARK); pump.rotation.z = Math.PI / 2; pump.position.set(0.32, 0.95, 2.95); g.add(pump);
-  const hose = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(0.32, 0.95, 2.95), new THREE.Vector3(0.42, 0.85, 2.85), GB.clone().add(new THREE.Vector3(-0.05, 0.05, 0.05))]), 20, 0.012, 6), DARK); g.add(hose);
 
   // harakatlanuvchi qismlar
   const pitman = rodMesh(0.025, OLIVE), drag = rodMesh(0.022, STEEL), booster = rodMesh(0.045, OLIVE), boosterRod = rodMesh(0.018, STEEL);
@@ -35,8 +33,8 @@ export function buildSteering(axleZ) {
   const arms = [[rodMesh(0.024, OLIVE), rodMesh(0.024, OLIVE)], [rodMesh(0.024, OLIVE), rodMesh(0.024, OLIVE)]];
   const joints = Array.from({ length: 8 }, () => ball());
   const S = (o, n) => { o.userData.sub = n; return o; }; // detal nomi (subs.js)
-  S(gbox, 'Rul mexanizmi'); S(pump, 'Gidrokuchaytirgich taqsimlagichi'); S(hose, 'Gidrokuchaytirgich shlangi'); S(pitman, 'Rul soshkasi'); S(drag, "Bo'ylama rul tortqisi");
-  S(booster, 'Rul gidrokuchaytirgichi silindri'); S(boosterRod, 'Rul gidrokuchaytirgichi silindri'); S(link12, "1- va 2-ko'priklar orasidagi tortqi"); S(idler, 'Oraliq richag');
+  S(gbox, 'Rul mexanizmi'); S(pitman, 'Rul soshkasi'); S(drag, "Bo'ylama rul tortqisi");
+  S(booster, 'Rul gidrokuchaytirgichi silindri'); S(boosterRod, 'Rul gidrokuchaytirgichi silindri'); S(link12, "1- va 2-ko'priklar orasidagi tortqi"); S(idler, 'Mayatnik richag');
   tie.forEach((m) => S(m, "Ko'ndalang rul tortqisi")); arms.flat().forEach((m) => S(m, 'Burilish richagi')); joints.forEach((m) => S(m, 'Tortqi sharniri'));
   [pitman, drag, booster, boosterRod, link12, idler, ...tie, ...arms.flat(), ...joints].forEach((m) => g.add(m));
 

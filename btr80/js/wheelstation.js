@@ -47,7 +47,7 @@ export function buildWheelStation(real, steer, spin, c, list) {
   const kx = c.x + inX * 0.3, px = c.x + inX * 0.5;   // shkvoren (bo'g'in) va kuzov sharnirlari
   for (const [dy, w] of [[0.24, 0.17], [-0.1, 0.2]]) {        // yuqori va pastki richag (A shakl)
     for (const dz of [-w, w]) sus.add(S(rod([px, c.y + dy + 0.03, c.z + dz], [kx, c.y + dy, c.z], 0.028, OLIVE), dy > 0 ? 'Yuqori richag' : 'Pastki richag'));
-    const bush = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, w * 2 + 0.06, 12), DARK); bush.rotation.x = Math.PI / 2; bush.position.set(px, c.y + dy + 0.03, c.z); sus.add(S(bush, 'Richag sharniri (rezina-metall vtulka)'));
+    const bush = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, w * 2 + 0.06, 12), DARK); bush.rotation.x = Math.PI / 2; bush.position.set(px, c.y + dy + 0.03, c.z); sus.add(S(bush, 'Richag sharniri'));
     const ball = new THREE.Mesh(new THREE.SphereGeometry(0.04, 12, 10), STEEL); ball.position.set(kx, c.y + dy, c.z); sus.add(S(ball, 'Sharovoy tayanch'));
   }
   // Torsion val (TO rasm 8.4, 4): pastki richag o'qi bo'ylab bo'ylama, korpus tubi ustidagi kronshteynlarda (2);
@@ -56,7 +56,7 @@ export function buildWheelStation(real, steer, spin, c, list) {
     sus.add(S(rod([px, ty, c.z], [px, ty, c.z + dirZ * L], 0.024, STEEL, 12), 'Torsion val'));
     for (const t of [0.25, L]) { const br = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.09, 0.05), DARK); br.position.set(px, ty, c.z + dirZ * t); sus.add(S(br, 'Torsion val kronshteyni')); }
     const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.06, 14), OLIVE); cup.rotation.x = Math.PI / 2; cup.position.set(px, ty, c.z + dirZ * (L + 0.03)); sus.add(S(cup, 'Torsion rostlash muftasi')); }
-  sus.add(S(rod([kx, c.y + 0.24, c.z], [kx, c.y - 0.1, c.z], 0.035, OLIVE), 'Burilish mushti (shkvoren)'));                       // burilish mushti (shkvoren)
+  sus.add(S(rod([kx, c.y + 0.24, c.z], [kx, c.y - 0.1, c.z], 0.035, OLIVE), 'Burilish mushti'));                       // burilish mushti (shkvoren)
   const shockA = [c.x + inX * 0.38, c.y - 0.06, c.z + 0.12], shockB = [c.x + inX * 0.5, c.y + 0.52, c.z + 0.2];
   sus.add(S(rod(shockA, [ (shockA[0] + shockB[0]) / 2, (shockA[1] + shockB[1]) / 2, (shockA[2] + shockB[2]) / 2 ], 0.032, STEEL), 'Gidravlik amortizator'));
   sus.add(S(rod([(shockA[0] + shockB[0]) / 2, (shockA[1] + shockB[1]) / 2, (shockA[2] + shockB[2]) / 2], shockB, 0.045, OLIVE, 14), 'Gidravlik amortizator'));

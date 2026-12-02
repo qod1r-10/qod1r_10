@@ -38,7 +38,7 @@ export function buildKPVT() {
   for (const z of [-0.68, -0.5, -0.32]) g.add(S(box(0.162, 0.012, 0.02, STEEL, X, Y + 0.09, z), "Lenta qabul qilgich qopqog'i"));
   g.add(S(box(0.14, 0.15, 0.06, GUN2, X, Y, -0.88), "Orqa bufer"));                  // orqa bufer
   g.add(S(cylZ(0.035, 0.06, STEEL, X, Y, -0.93), "Orqa bufer"));
-  g.add(S(box(0.03, 0.03, 0.16, STEEL, X + 0.095, Y + 0.02, -0.5), "Qayta zaryadlash dastagi"));  // qayta zaryadlash dastagi
+  g.add(S(box(0.03, 0.03, 0.16, STEEL, X + 0.095, Y + 0.02, -0.5), "Qayta zaryadlash mexanizmi"));  // qayta zaryadlash dastagi
   g.add(S(box(0.05, 0.04, 0.04, 0x8a2a20, X + 0.095, Y - 0.05, -0.75), "Elektr tepki (elektrospusk)")); // elektr tepki
   // stvol kojuxi (teshikli) — minoradan chiqquncha
   const jacket = cylZ(0.052, 0.36, GUN2, X, Y, -0.02, 24); g.add(S(jacket, "Stvol kojuxi"));
@@ -132,15 +132,6 @@ export function buildTurretInterior() {
   const teeth = new THREE.Group();
   for (let i = 0; i < 72; i++) { const a = (i / 72) * Math.PI * 2; const t = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.04, 0.03), M(GUN2)); t.position.set(Math.cos(a) * 0.56, Y0 - 0.02, Math.sin(a) * 0.56); t.rotation.y = -a; teeth.add(t); }
   g.add(S(part(teeth, 'turret'), "Pogonning tishli gardishi"));
-  // minora osti karkasi: pastki halqa va ustunlar
-  const cageY = 1.18;
-  const ringB = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.02, 8, 48), M(OL)); ringB.rotation.x = Math.PI / 2; ringB.position.y = cageY; g.add(S(part(ringB, 'turret'), "Minora osti karkasi"));
-  for (let i = 0; i < 6; i++) {
-    const a = (i / 6) * Math.PI * 2 + 0.3;
-    const p0 = new THREE.Vector3(Math.cos(a) * 0.46, cageY, Math.sin(a) * 0.46), p1 = new THREE.Vector3(Math.cos(a) * 0.56, Y0 - 0.04, Math.sin(a) * 0.56);
-    const d = p1.clone().sub(p0); const r = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, d.length(), 8), M(OL));
-    r.position.copy(p0).add(p1).multiplyScalar(0.5); r.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); g.add(S(part(r, 'turret'), "Minora osti karkasi"));
-  }
   // qo'l g'ildirakchalari (burish — chapda, ko'tarish — o'ngda) va reduktorlar
   const handwheel = (x, y, z, rotY) => {
     const w = new THREE.Group();

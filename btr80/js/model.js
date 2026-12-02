@@ -264,7 +264,7 @@ export function buildBTR80({ exterior = true, v8 = null, assets = {} } = {}) {
     for (const s of [-1, 1]) {
       const red = cyl(0.13, 0.13, 0.16, C.darkSteel, 14); red.rotation.x = Math.PI / 2;
       red.position.set(x, 0.56, s * 0.98);
-      add('axles', S(red, 'Bortli reduktor'));
+      add('axles', S(red, "G'ildirak reduktori"));
       // osma: torsion richag va amortizator
       const arm = cylBetween([x - 0.35, 0.62, s * 0.62], [x, 0.58, s * 0.95], 0.045, C.steel, 8);
       add('suspension', S(arm, 'Osma richagi'));
@@ -670,14 +670,14 @@ export function buildBTR80({ exterior = true, v8 = null, assets = {} } = {}) {
   { const blade = box(0.014, 0.03, 0.007, 0x2b2d31); blade.position.x = -0.007; ignKey.add(blade);
     const bow = box(0.006, 0.022, 0.026, 0x1d1f22); bow.position.set(-0.016, 0.018, 0); ignKey.add(bow); }
   root.userData.startCtl = { massaBtn, ignKey };
-  // Boshqaruv bo'limi isitgichi (otopitel): haydovchi va komandir o'rtasida, chig'ir ustida
+  // Oldingi isitgich (otopitel): TO rasm 1.3 (35) — boshqaruv bo'limining chap devorida, haydovchi oldida
   {
     const ht = new THREE.Group(); ht.name = 'u_cabheater';
     const hb = box(0.22, 0.18, 0.26, 0x56603f); ht.add(hb);
     const gr = cyl(0.075, 0.075, 0.02, C.darkSteel, 20); gr.rotation.z = Math.PI / 2; gr.position.x = -0.115; ht.add(gr);
     for (let i = -2; i <= 2; i++) { const b = box(0.005, 0.13, 0.012, C.steel); b.position.set(-0.127, 0, i * 0.028); ht.add(b); }
     const sw = cyl(0.012, 0.012, 0.03, 0x141414, 8); sw.rotation.z = Math.PI / 2; sw.position.set(-0.115, 0.07, 0.1); ht.add(sw);
-    ht.position.set(0.55, 0.17, 0.47); drv.add(S(ht, "Boshqaruv bo'limi isitgichi"));
+    ht.position.set(0.55, 0.1, -0.68); drv.add(S(ht, 'Oldingi isitgich')); // TO rasm 1.3 (35): chap devorda, haydovchi oldida-chapda
   }
   // Pedallar (BTR-80 kabinasi suratiga ko'ra): ilashish muftasi, tormoz (qovurg'ali kvadrat) va baland yonilg'i pedali
   const pedalPad = (w, h, zz, x, y, name) => {
@@ -709,7 +709,7 @@ export function buildBTR80({ exterior = true, v8 = null, assets = {} } = {}) {
   const cmd = new THREE.Group();
   if (assets.seat) { const m = seatModel(assets.seat); m.position.set(-0.05, -0.44, -0.055); m.scale.x *= 0.85; cmd.add(S(m, "Komandir o'rindig'i")); }
   else { const cSeat = seat(); cmd.add(S(cSeat, "Komandir o'rindig'i")); }
-  cmd.add(buildCommanderKit()); // TKN-3, IQ yoritgich, R-174, komandir pulti
+  cmd.add(buildCommanderKit()); // TKN-3MK, OU-3GK yoritgich, R-174 (TO rasm 5.11, 15.2)
   cmd.position.set(2.3, 0.95, 0.47);
   add('commander', cmd);
 
@@ -807,7 +807,7 @@ export function buildBTR80({ exterior = true, v8 = null, assets = {} } = {}) {
     const wp = new THREE.Group();
     const gunM = mat(0x2a2b2a, { metalness: 0.6, roughness: 0.45 }), woodM = mat(0x6b4a2b, { metalness: 0.05, roughness: 0.8 });
     // qurollar bort devori bo'ylab (devor qiyaligiga moslab), nisha ustida; lean — devorga og'ish (z bo'yicha)
-    const rifle = (x, y, z, sd, tilt = 0, label = 'Avtomat (shaxsiy qurol)') => {
+    const rifle = (x, y, z, sd, tilt = 0, label = 'AKMS avtomati') => {
       const r = new THREE.Group();
       const barrel = cyl(0.011, 0.011, 0.3, 0x2a2b2a, 8); barrel.material = gunM; barrel.position.y = 0.3; r.add(barrel);
       const body = box(0.045, 0.24, 0.032, 0x2a2b2a); body.material = gunM; body.position.y = 0.03; r.add(body);
@@ -859,14 +859,18 @@ export function buildBTR80({ exterior = true, v8 = null, assets = {} } = {}) {
     add('fvu', S(vp, 'FVU klapan qutisi dastagi va zaglushkalar'));
   }
 
-  // Desant bo'limida joylangan jihozlar: patron qutilari va suv kanistrlari (yon devorlar bo'ylab)
+  // Desant bo'limida joylangan jihozlar: patron qutilari (TO rasm 4.10) va ichimlik suvi bakchalari (rasm 1.5)
   {
     const st = new THREE.Group();
-    const ammoBox = (x, zz) => { const g = new THREE.Group(); const b = box(0.3, 0.18, 0.16, 0x4f5a37); g.add(b); const lid = box(0.31, 0.02, 0.17, 0x3e4729); lid.position.y = 0.1; g.add(lid); const h = box(0.1, 0.015, 0.02, C.darkSteel); h.position.set(0, 0.12, 0); g.add(h); g.position.set(x, exterior ? 0.67 : 0.93, zz); st.add(S(g, 'Patron qutisi')); };
-    const can = (x, zz, y = 0.68) => { const g = new THREE.Group(); const b = box(0.14, 0.34, 0.24, 0x55603c); g.add(b); const cap = cyl(0.025, 0.025, 0.04, C.darkSteel, 10); cap.position.set(0.04, 0.19, 0.07); g.add(cap); const hd = box(0.03, 0.03, 0.18, C.darkSteel); hd.position.set(-0.02, 0.19, -0.02); g.add(hd); g.position.set(x, y, zz); st.add(S(g, 'Ichimlik suvi kanistri')); };
-    // patron qutilari desant o'rindig'i ostida, suv kanistrlari g'ildirak arkalari ustida (arka ichida emas)
+    const can = (x, zz, y = 0.68) => { const g = new THREE.Group(); const b = box(0.14, 0.34, 0.24, 0x55603c); g.add(b); const cap = cyl(0.025, 0.025, 0.04, C.darkSteel, 10); cap.position.set(0.04, 0.19, 0.07); g.add(cap); const hd = box(0.03, 0.03, 0.18, C.darkSteel); hd.position.set(-0.02, 0.19, -0.02); g.add(hd); g.position.set(x, y, zz); st.add(S(g, 'Ichimlik suvi bakchasi')); };
+    // ichimlik suvi bakchalari g'ildirak nishalari ustida
     // pol listida, tunnel yonida, o'rindiq ostida
-    for (const sd of [-1, 1]) for (const x of exterior ? [-0.62, -0.22, 0.18] : [-0.7, -0.25, 0.2]) ammoBox(x, sd * (exterior ? 0.25 : 0.37));
+    // TO rasm 4.10 (5, 6, 4, 9) va rasm 1.5 (7, 15): KPVT va PKT patron qutilari, katta va kichik PK qutilari — g'ildirak nishalari ustida
+    const ammoAt = (x, y, z, w, h, d, name) => { const g = new THREE.Group(); const b = box(w, h, d, 0x4f5a37); g.add(b); const lid = box(w + 0.01, 0.02, d + 0.01, 0x3e4729); lid.position.y = h / 2 + 0.01; g.add(lid);
+      const hd = box(0.1, 0.015, 0.02, C.darkSteel); hd.position.set(0, h / 2 + 0.03, 0); g.add(hd); g.position.set(x, y + h / 2, z); st.add(S(g, name)); };
+    const NY = 1.418; // nisha ustki listi sathi
+    ammoAt(-1.02, NY, 0.73, 0.36, 0.24, 0.16, 'KPVT patron qutisi'); ammoAt(-1.3, NY, 0.73, 0.2, 0.18, 0.11, 'PKT patron qutisi');
+    ammoAt(0.75, NY, 0.73, 0.3, 0.2, 0.12, 'PK katta patron qutisi'); ammoAt(0.6, NY, -0.73, 0.2, 0.14, 0.1, 'PK kichik patron qutisi');
     can(-1.05, -0.8, 1.6); can(0.62, 0.8, 1.6);
     // TO va IE rasm 2.5: aptechka (29) o'ng bortda, ZIP qutisi (25) jangovar bo'lim polida
     const aid = new THREE.Group();

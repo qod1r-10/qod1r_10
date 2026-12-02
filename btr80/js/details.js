@@ -728,7 +728,7 @@ export function buildCommanderKit() {
   const head = cyl(0.07, 0.07, 0.16, OLV, 16); head.position.y = 0.17; tkn.add(head);
   for (const dz of [-0.045, 0.045]) { const eye = cyl(0.026, 0.03, 0.09, M(DARK), 14); eye.rotation.z = Math.PI / 2; eye.position.set(-0.12, -0.02, dz); tkn.add(eye); const cupE = cyl(0.032, 0.032, 0.02, M(0x111111, { roughness: 0.9 }), 14); cupE.rotation.z = Math.PI / 2; cupE.position.set(-0.17, -0.02, dz); tkn.add(cupE); }
   const handle = box(0.03, 0.03, 0.14, M(DARK)); handle.position.set(-0.05, -0.13, 0); tkn.add(handle);
-  tkn.position.set(0.42, 0.56, 0.02); g.add(S(tkn, "TKN-3 kuzatish pribori")); // boshi korpus tomidan biroz chiqadi
+  tkn.position.set(0.42, 0.56, 0.02); g.add(S(tkn, "TKN-3MK kuzatish pribori")); // boshi korpus tomidan biroz chiqadi
   // Infraqizil yoritgich (tom ustida, TKN-3 bilan birga buriladi)
   const ir = new THREE.Group();
   const lampB = cyl(0.11, 0.09, 0.14, OLV, 20); lampB.rotation.z = Math.PI / 2; ir.add(lampB);
@@ -738,10 +738,6 @@ export function buildCommanderKit() {
   // R-174 ichki aloqa qurilmasi (o'ng devorda)
   const ic = box(0.14, 0.16, 0.06, OLV); ic.position.set(0.05, 0.5, 0.36); g.add(S(ic, "R-174 ichki aloqa apparati"));
   for (let i = 0; i < 2; i++) { const k = cyl(0.018, 0.018, 0.03, M(STEEL), 10); k.rotation.x = Math.PI / 2; k.position.set(0.02 + i * 0.06, 0.52, 0.33); g.add(S(k, "R-174 ichki aloqa apparati")); }
-  // Komandir pulti: kichik panel, uchta asbob, tumblerlar
-  const panel = box(0.12, 0.2, 0.36, OLV); panel.position.set(0.72, 0.34, 0.02); g.add(S(panel, "Komandir pulti"));
-  for (let i = 0; i < 3; i++) { const d = cyl(0.04, 0.04, 0.02, M(0x0e0f0e), 18); d.rotation.z = Math.PI / 2; d.position.set(0.655, 0.38, -0.1 + i * 0.1); g.add(S(d, "Komandir pulti")); const r = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.006, 6, 20), M(STEEL)); r.rotation.y = Math.PI / 2; r.position.set(0.655, 0.38, -0.1 + i * 0.1); g.add(r); }
-  for (let i = 0; i < 4; i++) { const t = cyl(0.006, 0.006, 0.04, M(STEEL), 6); t.rotation.z = Math.PI / 2 - 0.4; t.position.set(0.64, 0.29, -0.12 + i * 0.08); g.add(S(t, "Komandir pulti")); }
   // kabellar
   const cable = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(0.05, 0.5, 0.36), new THREE.Vector3(0.2, 0.6, 0.36), new THREE.Vector3(0.42, 0.5, 0.12)]), 24, 0.01, 6), M(0x141414, { roughness: 0.9 }));
   g.add(S(cable, "R-174 ichki aloqa apparati"));
