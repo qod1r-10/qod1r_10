@@ -34,6 +34,10 @@ export function buildSteering(axleZ) {
   const tie = [rodMesh(0.022, STEEL), rodMesh(0.022, STEEL)];
   const arms = [[rodMesh(0.024, OLIVE), rodMesh(0.024, OLIVE)], [rodMesh(0.024, OLIVE), rodMesh(0.024, OLIVE)]];
   const joints = Array.from({ length: 8 }, () => ball());
+  const S = (o, n) => { o.userData.sub = n; return o; }; // detal nomi (subs.js)
+  S(gbox, 'Rul mexanizmi'); S(pump, 'Gidrokuchaytirgich taqsimlagichi'); S(hose, 'Gidrokuchaytirgich shlangi'); S(pitman, 'Rul soshkasi'); S(drag, "Bo'ylama rul tortqisi");
+  S(booster, 'Rul gidrokuchaytirgichi silindri'); S(boosterRod, 'Rul gidrokuchaytirgichi silindri'); S(link12, "1- va 2-ko'priklar orasidagi tortqi"); S(idler, 'Oraliq richag');
+  tie.forEach((m) => S(m, "Ko'ndalang rul tortqisi")); arms.flat().forEach((m) => S(m, 'Burilish richagi')); joints.forEach((m) => S(m, 'Tortqi sharniri'));
   [pitman, drag, booster, boosterRod, link12, idler, ...tie, ...arms.flat(), ...joints].forEach((m) => g.add(m));
 
   const v = (x, y, z) => new THREE.Vector3(x, y, z);

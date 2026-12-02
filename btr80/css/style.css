@@ -609,3 +609,8 @@ html[lang="zh"] {
   .lang .mode-btn span { display: none; }
   .lang .mode-btn { padding: 7px 8px; }
 }
+
+/* Modelda bosilgan detal (qism ichidagi aniq bo'lak) */
+.subpick { margin: 8px 0 10px; padding: 8px 10px; border-left: 3px solid var(--accent, #c9a227); background: rgba(127, 127, 127, 0.08); border-radius: 4px; }
+.subpick h3 { margin: 2px 0 4px; font-size: 15px; }
+.subpick p { margin: 0; }

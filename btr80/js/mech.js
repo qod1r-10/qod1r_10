@@ -53,6 +53,7 @@ const spin = (g, a) => { g.rotation[g.userData.axis] = a; };
 function casing(m) { m.userData.casing = true; return m; }
 
 /* ================= DVIGATEL (KamAZ-7403, V8 90°) ================= */
+const S = (o, n) => { o.userData.sub = n; return o; }; // detal nomi (subs.js)
 export function buildEngine(v8, kamaz) {
   if (v8) return buildV8(v8, kamaz);
   const root = new THREE.Group();
@@ -178,34 +179,34 @@ export function buildGearbox(A = {}) {
   const root = new THREE.Group();
   const castM = (c) => mat(c, { metalness: 0.55, roughness: 0.55 });
   // KamAZ-14 tipida: ilashish muftasi karteri (qo'ng'iroq), qovurg'ali karter va uzatmalarni ulash mexanizmi qopqog'i
-  const bell = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.2, 0.24, 32), castM(COL.cast)); bell.rotation.z = Math.PI / 2; bell.position.x = -0.15; root.add(casing(bell));
-  const box = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.44, 0.36), castM(COL.cast)); box.position.x = 0.27; root.add(casing(box));
-  const top = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.05, 0.22), castM(COL.red)); top.position.set(0.27, 0.245, 0); root.add(casing(top));
+  const bell = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.2, 0.24, 32), castM(COL.cast)); bell.rotation.z = Math.PI / 2; bell.position.x = -0.15; root.add(S(casing(bell), 'Ilashish muftasi karteri'));
+  const box = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.44, 0.36), castM(COL.cast)); box.position.x = 0.27; root.add(S(casing(box), 'Uzatmalar qutisi karteri'));
+  const top = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.05, 0.22), castM(COL.red)); top.position.set(0.27, 0.245, 0); root.add(S(casing(top), 'Uzatmalarni almashtirish mexanizmi'));
   // uzatmalarni ulash mexanizmi: qisqa richag; uni haydovchi o'rnidagi dastak tortqi orqali buradi (model.js)
-  const arm = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.1, 0.03), mat(COL.castDark)); arm.position.set(0.27, 0.31, -0.05); arm.rotation.x = 0.4; root.add(arm);
-  const pivotB = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.05, 14), mat(COL.castDark)); pivotB.position.set(0.27, 0.27, 0); root.add(pivotB);
+  const arm = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.1, 0.03), mat(COL.castDark)); arm.position.set(0.27, 0.31, -0.05); arm.rotation.x = 0.4; root.add(S(arm, 'Uzatmalarni almashtirish mexanizmi'));
+  const pivotB = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.05, 14), mat(COL.castDark)); pivotB.position.set(0.27, 0.27, 0); root.add(S(pivotB, 'Uzatmalarni almashtirish mexanizmi'));
 
   // ilashish muftasi: yetaklanuvchi disk va bosim diski
-  const clutch = new THREE.Group(); clutch.position.x = -0.16; root.add(clutch);
+  const clutch = new THREE.Group(); clutch.position.x = -0.16; root.add(S(clutch, 'Ilashish muftasi (disklar)'));
   const disc = cylX(0.2, 0.018, 0x8a6a3a, 40); disc.material.metalness = 0.1; disc.material.roughness = 0.8; clutch.add(disc);
   const plate = cylX(0.19, 0.03, COL.steel, 40); plate.position.x = -0.04; clutch.add(plate);
   for (let i = 0; i < 6; i++) { const s = mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.05, 8), COL.brass); const a = i / 6 * Math.PI * 2; s.rotation.z = Math.PI / 2; s.position.set(-0.08, Math.cos(a) * 0.13, Math.sin(a) * 0.13); clutch.add(s); }
 
   // vallar
   const IN_Y = 0.07, CT_Y = -0.1, D = IN_Y - CT_Y;
-  const inShaft = cylX(0.02, 0.62, COL.bright); inShaft.position.set(0.2, IN_Y, 0); root.add(inShaft);
-  const ctShaft = cylX(0.02, 0.5, COL.bright); ctShaft.position.set(0.27, CT_Y, 0); root.add(ctShaft);
+  const inShaft = cylX(0.02, 0.62, COL.bright); inShaft.position.set(0.2, IN_Y, 0); root.add(S(inShaft, "Uzatmalar qutisi vallari va tishli g'ildiraklari"));
+  const ctShaft = cylX(0.02, 0.5, COL.bright); ctShaft.position.set(0.27, CT_Y, 0); root.add(S(ctShaft, "Uzatmalar qutisi vallari va tishli g'ildiraklari"));
   const pairs = [];
   const RM = [0.06, 0.1, 0.085, 0.07, 0.05, 0.04]; // doimiy ilashish, 1..5
   const XS = [0.04, 0.12, 0.2, 0.28, 0.36, 0.44];
   RM.forEach((rm, i) => {
     const rc = D - rm;
-    const gm = gear(rm, 0.035, 'x', i === 0 ? COL.brass : COL.gear); gm.position.set(XS[i], IN_Y, 0); root.add(gm);
-    const gc = gear(rc, 0.035, 'x', COL.gearDark); gc.position.set(XS[i], CT_Y, 0); root.add(gc);
+    const gm = gear(rm, 0.035, 'x', i === 0 ? COL.brass : COL.gear); gm.position.set(XS[i], IN_Y, 0); root.add(S(gm, "Uzatmalar qutisi vallari va tishli g'ildiraklari"));
+    const gc = gear(rc, 0.035, 'x', COL.gearDark); gc.position.set(XS[i], CT_Y, 0); root.add(S(gc, "Uzatmalar qutisi vallari va tishli g'ildiraklari"));
     pairs.push({ gm, gc, rm, rc, i });
   });
   // sinxronizator muftalari
-  const syncs = [0.16, 0.32].map((x) => { const s = cylX(0.045, 0.03, COL.brass); s.position.set(x, IN_Y, 0); root.add(s); return s; });
+  const syncs = [0.16, 0.32].map((x) => { const s = cylX(0.045, 0.03, COL.brass); s.position.set(x, IN_Y, 0); root.add(S(s, 'Sinxronizatorlar')); return s; });
   root.traverse((o) => { if (o.isMesh) o.userData.part = 'gearbox'; });
 
   let last = 0;
@@ -216,12 +217,12 @@ export function buildGearbox(A = {}) {
     pairs.forEach((p) => { root.remove(p.gm); root.remove(p.gc); });
     syncs.forEach((x) => root.remove(x)); root.remove(inShaft); root.remove(ctShaft);
     gears3d = gearboxGears(A.gearbox);
-    root.add(gears3d.group);
+    root.add(S(gears3d.group, "Uzatmalar qutisi vallari va tishli g'ildiraklari"));
     // karter tishli g'ildiraklarga zich: 0,62 × 0,34 × 0,32 m (oldingi 0,82 × 0,44 × 0,44 haddan katta edi)
     box.geometry.dispose(); box.geometry = new THREE.BoxGeometry(0.62, 0.34, 0.32); box.position.set(0.3, 0.05, 0.06);
     top.position.set(0.3, 0.245, 0.06);
-    for (const x of [0.03, 0.3, 0.57]) { const rib = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.36, 0.34), castM(COL.castDark)); rib.position.set(x, 0.05, 0.06); root.add(casing(rib)); }
-    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.085, 0.08, 24), castM(COL.castDark)); cap.rotation.z = Math.PI / 2; cap.position.set(0.65, 0.07, 0); root.add(casing(cap)); // chiqish vali podshipnigi qopqog'i va flanets
+    for (const x of [0.03, 0.3, 0.57]) { const rib = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.36, 0.34), castM(COL.castDark)); rib.position.set(x, 0.05, 0.06); root.add(S(casing(rib), 'Uzatmalar qutisi karteri')); }
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.085, 0.08, 24), castM(COL.castDark)); cap.rotation.z = Math.PI / 2; cap.position.set(0.65, 0.07, 0); root.add(S(casing(cap), 'Uzatmalar qutisi karteri')); // chiqish vali podshipnigi qopqog'i va flanets
     root.traverse((o) => { if (o.isMesh) o.userData.part = 'gearbox'; });
   }
   // KP moy sovitgichi (TO rasm 7.6 — 17, rasm 7.7, 7.8): karter ostida, qovurg'ali korpus, ichida suzishda dengiz
@@ -231,8 +232,9 @@ export function buildGearbox(A = {}) {
     const body = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.16, 0.05), ocM); oc.add(body);
     for (let i = 0; i < 9; i++) { const fin = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.16, 0.05), ocM); fin.position.set(-0.13 + i * 0.033, 0, 0.045); oc.add(fin); }
     for (const dx of [-0.08, 0.08]) { const nip = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.05, 10), mat(COL.brass)); nip.rotation.x = Math.PI / 2; nip.position.set(dx, -0.05, 0.08); oc.add(nip); }
-    oc.rotation.x = -Math.PI / 2; oc.position.set(gears3d ? 0.22 : 0.18, -0.15, 0.06); // karter ostida, old qismida (TO rasm 7.8) casing(body); oc.traverse((o) => { if (o.isMesh) o.userData.part = 'gearbox'; });
-    root.add(oc);
+    oc.rotation.x = -Math.PI / 2; oc.position.set(gears3d ? 0.22 : 0.18, -0.15, 0.06); // karter ostida, old qismida (TO rasm 7.8)
+    casing(body); oc.traverse((o) => { if (o.isMesh) o.userData.part = 'gearbox'; });
+    root.add(S(oc, 'Uzatmalar qutisi moy sovitgichi'));
   }
   function update(crank, wheel, gearNo) {
     if (gears3d) gears3d.update(crank);
@@ -264,7 +266,7 @@ export function buildTransfer(A = {}) {
   const castM = (c) => mat(c, { metalness: 0.55, roughness: 0.55 });
   // BTR-80 taqsimlash qutisi korpusi (ma'ruzadagi qirqim chizmasi bo'yicha): ikki yarim korpus, ajratish
   // chizig'idagi boltlar, yuqorida yetaklovchi val, pastda old va orqa ko'priklarga chiqish vallari.
-  const housing = new THREE.Group(); root.add(housing);
+  const housing = new THREE.Group(); root.add(S(housing, 'Taqsimlash qutisi korpusi'));
   const hm = castM(COL.cast);
   const body = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.36, 0.34), hm); housing.add(casing(body));
   for (const s of [-1, 1]) {
@@ -280,12 +282,12 @@ export function buildTransfer(A = {}) {
     const cap = cylX(0.06, 0.05, COL.castDark, 20); cap.position.set(x * 0.92, y, 0); housing.add(cap);
     const fl = cylX(0.07, 0.02, COL.gearDark, 20); fl.position.set(x * 1.06, y, 0); housing.add(fl);
   }
-  const lever = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.18, 8), mat(COL.steel)); lever.position.set(0.05, 0.26, 0.1); lever.rotation.x = -0.3; housing.add(lever);
-  const pto = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.12, 0.08), hm); pto.position.set(0.08, -0.1, 0.21); housing.add(casing(pto));
-  const g1 = gear(0.075, 0.05, 'x'); g1.position.set(-0.05, 0.08, 0); root.add(g1);
-  const g2 = gear(0.075, 0.05, 'x', COL.gearDark); g2.position.set(-0.05, -0.08, 0); root.add(g2);
-  const g3 = gear(0.05, 0.04, 'x', COL.brass); g3.position.set(0.1, -0.08, 0.1); root.add(g3);
-  const diff = new THREE.Mesh(new THREE.SphereGeometry(0.06, 16, 12), mat(COL.steel)); diff.position.set(0.08, -0.08, -0.08); root.add(diff);
+  const lever = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.18, 8), mat(COL.steel)); lever.position.set(0.05, 0.26, 0.1); lever.rotation.x = -0.3; housing.add(S(lever, 'Taqsimlash qutisi almashtirish shtogi'));
+  const pto = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.12, 0.08), hm); pto.position.set(0.08, -0.1, 0.21); housing.add(S(casing(pto), "Vodomyot va chig'ir quvvat olish qutisi"));
+  const g1 = gear(0.075, 0.05, 'x'); g1.position.set(-0.05, 0.08, 0); root.add(S(g1, "Taqsimlash qutisi tishli g'ildiraklari"));
+  const g2 = gear(0.075, 0.05, 'x', COL.gearDark); g2.position.set(-0.05, -0.08, 0); root.add(S(g2, "Taqsimlash qutisi tishli g'ildiraklari"));
+  const g3 = gear(0.05, 0.04, 'x', COL.brass); g3.position.set(0.1, -0.08, 0.1); root.add(S(g3, "Taqsimlash qutisi tishli g'ildiraklari"));
+  const diff = new THREE.Mesh(new THREE.SphereGeometry(0.06, 16, 12), mat(COL.steel)); diff.position.set(0.08, -0.08, -0.08); root.add(S(diff, "Ko'priklararo differensial"));
   root.traverse((o) => { if (o.isMesh) o.userData.part = 'transfer'; });
   function update(crank, wheel) { spin(g1, wheel * 4); spin(g2, -wheel * 4); spin(g3, wheel * 6); diff.rotation.x = wheel * 4; }
   return { root, update };
@@ -325,17 +327,17 @@ export function buildDiff(A = {}) {
   const root = new THREE.Group();
   const castM = mat(COL.castDark, { metalness: 0.55, roughness: 0.55 });
   const house = new THREE.Mesh(new THREE.SphereGeometry(0.2, 24, 16), castM);
-  house.scale.set(1.15, 0.9, 1); root.add(casing(house));
+  house.scale.set(1.15, 0.9, 1); root.add(S(casing(house), 'Bosh uzatma karteri'));
   // bosh uzatma: yetaklanuvchi konussimon katta g'ildirak (z o'qi) va yetaklovchi shesternya (x o'qi)
-  const ringG = bevel(0.135, 0.032, 'z', COL.brass, 0.32, -1); ringG.position.z = 0.055; root.add(ringG);
-  const pinion = bevel(0.05, 0.07, 'x', COL.gear, 0.5, -1); pinion.position.set(0.1, 0, 0); root.add(pinion);
+  const ringG = bevel(0.135, 0.032, 'z', COL.brass, 0.32, -1); ringG.position.z = 0.055; root.add(S(ringG, "Yetaklanuvchi konussimon g'ildirak"));
+  const pinion = bevel(0.05, 0.07, 'x', COL.gear, 0.5, -1); pinion.position.set(0.1, 0, 0); root.add(S(pinion, 'Yetaklovchi konussimon shesternya'));
   // shesternya vali, podshipniklar va kardan flanetsi
-  const pShaft = cylX(0.022, 0.2, COL.steel, 14); pShaft.position.set(0.22, 0, 0); root.add(pShaft);
-  for (const x of [0.17, 0.25]) { const b = mesh(new THREE.TorusGeometry(0.03, 0.01, 8, 18), COL.bright); b.rotation.y = Math.PI / 2; b.position.set(x, 0, 0); root.add(b); }
-  const flange = cylX(0.055, 0.02, COL.gearDark, 20); flange.position.set(0.33, 0, 0); root.add(flange);
+  const pShaft = cylX(0.022, 0.2, COL.steel, 14); pShaft.position.set(0.22, 0, 0); root.add(S(pShaft, 'Yetaklovchi shesternya vali va flanetsi'));
+  for (const x of [0.17, 0.25]) { const b = mesh(new THREE.TorusGeometry(0.03, 0.01, 8, 18), COL.bright); b.rotation.y = Math.PI / 2; b.position.set(x, 0, 0); root.add(S(b, 'Yetaklovchi shesternya vali va flanetsi')); }
+  const flange = cylX(0.055, 0.02, COL.gearDark, 20); flange.position.set(0.33, 0, 0); root.add(S(flange, 'Yetaklovchi shesternya vali va flanetsi'));
   for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + 0.4; const bt = cylX(0.007, 0.03, COL.steel, 6); bt.position.set(0.335, Math.cos(a) * 0.038, Math.sin(a) * 0.038); root.add(bt); }
   // differensial korobkasi (ochiq ko'rinishda — ikki yarim jild), krestovina va 4 ta satellit
-  const cage = new THREE.Group(); root.add(cage);
+  const cage = new THREE.Group(); root.add(S(cage, 'Differensial korobkasi va satellitlari'));
   const cupM = mat(COL.gearDark, { metalness: 0.7, roughness: 0.4, side: THREE.DoubleSide });
   for (const s of [-1, 1]) {
     const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.075, 0.03, 20, 1, true), cupM);
@@ -348,16 +350,16 @@ export function buildDiff(A = {}) {
     sp.position[ax] = s * 0.052; cage.add(sp);
   }
   // yarim o'q shesternyalari va chiqish vallari (shlitsli)
-  const side = [-1, 1].map((s) => { const g = bevel(0.04, 0.028, 'z', COL.gear, 0.4, -s); g.position.z = s * 0.045; root.add(g); return g; });
+  const side = [-1, 1].map((s) => { const g = bevel(0.04, 0.028, 'z', COL.gear, 0.4, -s); g.position.z = s * 0.045; root.add(S(g, "Yarim o'q shesternyalari")); return g; });
   const outs = [-1, 1].map((s) => {
     const o = new THREE.Group(); o.userData.axis = 'z';
     const sh = mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.16, 12), COL.steel); sh.rotation.x = Math.PI / 2; o.add(sh);
     for (let i = 0; i < 6; i++) { const sp = mesh(new THREE.BoxGeometry(0.006, 0.006, 0.07), COL.bright); const a = i / 6 * Math.PI * 2; sp.position.set(Math.cos(a) * 0.021, Math.sin(a) * 0.021, s * 0.04); o.add(sp); }
     const fl = mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.018, 18), COL.gearDark); fl.rotation.x = Math.PI / 2; fl.position.z = s * 0.085; o.add(fl);
-    o.position.z = s * 0.13; root.add(o); return o;
+    o.position.z = s * 0.13; root.add(S(o, 'Differensial chiqish vallari')); return o;
   });
   root.traverse((o) => { if (o.isMesh) o.userData.part = 'axles'; });
-  if (A.diff) { root.remove(house); root.add(diffHousing(A.diff)); }
+  if (A.diff) { root.remove(house); root.add(S(diffHousing(A.diff), 'Bosh uzatma karteri')); }
   function update(crank, wheel) {
     const a = wheel * 2.5;
     spin(ringG, a); cage.rotation.z = a;

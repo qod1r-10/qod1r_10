@@ -15,6 +15,7 @@ import { buildCoolFlow } from './coolflow.js';
 import { buildOilFlow, buildFuelFlow, buildStartFlow } from './systemflows.js';
 import { createDemoExplode } from './demoexplode.js';
 import { tr, getLang, setLang, translateDom, localize } from './i18n.js';
+import { UNIT_SUB, MESH_SUB, SUB_FN } from './subs.js';
 
 const $ = (s) => document.querySelector(s);
 // Oflayn (bitta fayl) versiyada fayllar ichki xotiradan olinadi
@@ -369,7 +370,8 @@ function selectCategory(id, { toggle = true } = {}) {
   flyToMeshes(CAT.get(id).parts.flatMap((p) => meshesByPart.get(p.id) || []));
   render();
 }
-function selectPart(id, fromModel = false) {
+function selectPart(id, fromModel = false, keepSub = false) {
+  if (!keepSub) state.sub = null;
   if (window.matchMedia('(min-width: 861px)').matches) $('.side-info').scrollTo({ top: 0, behavior: reduceMotionPref() ? 'auto' : 'smooth' });
   else if (!fromModel) window.scrollTo({ top: 0, behavior: reduceMotionPref() ? 'auto' : 'smooth' }); // telefonda: menyudan tanlansa, model ko'rinadi
   const info = PART.get(id);
@@ -389,6 +391,7 @@ function selectPart(id, fromModel = false) {
 }
 function resetView() {
   leaveDemo();
+  state.sub = null;
   state.cat = null; state.part = null; state.open = null;
   applyMeshStates();
   flyTo(HOME.pos.clone(), HOME.target.clone());
@@ -641,7 +644,9 @@ function pickDemo(x, y) {
   if (!P) return;
   clearPick(); pickKey = 'part|' + P.part.id; pickSet = new Set(meshesByPart.get(P.part.id) || []);
   applyMeshStates();
-  showPop(P.part.name, null, firstSentence(P.part.desc), x, y);
+  const sb = subOf(m);
+  if (sb) showPop(subLabel(P.part.name, sb), null, tr(SUB_FN[sb] || '') || firstSentence(P.part.desc), x, y);
+  else showPop(P.part.name, null, firstSentence(P.part.desc), x, y);
   render();
 }
 const firstSentence = (s) => { const k = s.search(/[.!?](\s|$)/); return k > 0 ? s.slice(0, k + 1) : s; };
@@ -802,7 +807,8 @@ function render() {
     info.innerHTML = demoHTML(DEMO.get(state.demo));
   } else if (state.part) {
     const { part, cat } = PART.get(state.part);
-    info.innerHTML = `<p class="eyebrow">${esc(cat.name)}</p><h2>${esc(part.name)}</h2><p>${esc(part.desc)}</p>${specsHTML(part.specs)}${catPartsHTML(cat)}${figsHTML(part.id)}`;
+    const subBox = state.sub ? `<div class="subpick"><p class="eyebrow">${esc(tr('Bosilgan detal'))}</p><h3>${esc(tr(state.sub))}</h3>${SUB_FN[state.sub] ? `<p>${esc(tr(SUB_FN[state.sub]))}</p>` : ''}</div>` : '';
+    info.innerHTML = `<p class="eyebrow">${esc(cat.name)}</p><h2>${esc(part.name)}</h2>${subBox}<p>${esc(part.desc)}</p>${specsHTML(part.specs)}${catPartsHTML(cat)}${figsHTML(part.id)}`;
   } else if (state.cat) {
     const cat = CAT.get(state.cat);
     info.innerHTML = `<p class="eyebrow">${esc(trf('Asosiy qism · {n} ta ichki qism', { n: cat.parts.length }))}</p><h2>${esc(cat.name)}</h2><p>${esc(cat.desc)}</p><p class="hint">${esc(tr("Ichki qismlardan birini tanlang: uning BTR ichidagi joyi ko'rsatiladi."))}</p>${catPartsHTML(cat)}`;
@@ -961,6 +967,16 @@ function pickMesh(clientX, clientY) {
   return (visible || hits[0]).object;
 }
 function pick(clientX, clientY) { const m = pickMesh(clientX, clientY); return m ? m.userData.part : null; }
+// Detal nomi (subs.js): mesh yoki uning ota guruhlaridagi nom; topilmasa — null (faqat qism nomi ko'rsatiladi)
+function subOf(m) {
+  for (let a = m; a && a !== interior && a !== model; a = a.parent) {
+    if (a.userData.sub) return a.userData.sub;
+    if (a.name && UNIT_SUB[a.name]) return UNIT_SUB[a.name];
+    if (a.name) for (const [rx, n] of MESH_SUB) if (rx.test(a.name)) return n;
+  }
+  return null;
+}
+const subLabel = (partName, sub) => (sub && tr(sub) !== partName ? `${partName} › ${tr(sub)}` : partName);
 // Bosish: qisqa va joyidan siljimagan bosish qismni tanlaydi; aylantirish uchun bosish tanlamaydi.
 // Ikki marta tez bosish (yoki ikki marta teginish) umumiy ko'rinishga qaytaradi.
 let down = null, lastTap = null, tapTimer = null;
@@ -981,7 +997,7 @@ renderer.domElement.addEventListener('pointerup', (e) => {
   lastTap = { t: now, x: e.clientX, y: e.clientY };
   const x = e.clientX, y = e.clientY;
   clearTimeout(tapTimer);
-  tapTimer = setTimeout(() => { if (state.demo) { pickDemo(x, y); return; } const id = pick(x, y); if (id) selectPart(id, true); }, 260);
+  tapTimer = setTimeout(() => { if (state.demo) { pickDemo(x, y); return; } const m = pickMesh(x, y), id = m && m.userData.part; if (id) { state.sub = subOf(m); selectPart(id, true, true); } }, 260);
 });
 let hoverReq = null;
 renderer.domElement.addEventListener('pointermove', (e) => {
@@ -994,7 +1010,7 @@ renderer.domElement.addEventListener('pointermove', (e) => {
     const r = viewer.getBoundingClientRect();
     // namoyishda: aynan shu detalning raqami va nomi (yorlig'i bo'lsa)
     const l = state.demo ? demoLabels.find((q) => q.meshSet && q.meshSet.has(m)) : null;
-    tipEl.textContent = l ? `${l.n}. ${l.text}` : PART.get(id).part.name;
+    tipEl.textContent = l ? `${l.n}. ${l.text}` : subLabel(PART.get(id).part.name, subOf(m));
     tipEl.style.transform = `translate(${e.clientX - r.left + 14}px, ${e.clientY - r.top + 14}px)`;
     tipEl.hidden = false;
     renderer.domElement.style.cursor = 'pointer';
