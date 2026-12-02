@@ -9,9 +9,12 @@ export function createDemoExplode(stop) {
   let units = [];           // { o, local, world }
   const byName = new Map(); // nom -> dunyo koordinatalaridagi siljish (p=1 da)
 
+  // bo'lak: eng yaqin unit-guruh; detal boshqa detalning bolasi bo'lsa (masalan, porshen halqasi porshenda) —
+  // ota detal bilan birga siljiydi (ikki marta siljimasligi uchun)
   function unitOf(m) {
     for (let a = m; a && a !== stop; a = a.parent) if (a.userData.unit) return a;
-    return m;
+    let top = m; for (let a = m.parent; a && a !== stop; a = a.parent) if (a.isMesh) top = a;
+    return top;
   }
 
   function build(meshList) {

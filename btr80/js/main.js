@@ -16,6 +16,10 @@ import { buildOilFlow, buildFuelFlow, buildStartFlow } from './systemflows.js';
 import { createDemoExplode } from './demoexplode.js';
 import { tr, getLang, setLang, translateDom, localize } from './i18n.js';
 import { UNIT_SUB, MESH_SUB, SUB_FN } from './subs.js';
+import { HOTSPOTS, wheelSub } from './hotspots.js';
+import { BOOK_FIGS } from './bookfigs.js';
+// TO kitobidan olingan rasmlar ma'ruza rasmlaridan keyin qo'shiladi
+for (const [k, list] of Object.entries(BOOK_FIGS)) FIGS[k] = [...(FIGS[k] || []), ...list];
 
 const $ = (s) => document.querySelector(s);
 // Oflayn (bitta fayl) versiyada fayllar ichki xotiradan olinadi
@@ -123,6 +127,13 @@ sun.shadow.mapSize.set(1536, 1536);
 Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, near: 1, far: 30 });
 sun.shadow.bias = -0.0005;
 scene.add(sun);
+// orqa tomondan yumshoq yorug'lik: BTR ning orqa qismi (vodomyot qopqog'i, fonarlar) qorong'i bo'lib qolmasligi uchun
+const rearFill = new THREE.DirectionalLight(0xfff4e6, 1.1);
+rearFill.position.set(-3, 6, -10);
+scene.add(rearFill);
+const sideFill = new THREE.DirectionalLight(0xe8f0ff, 0.45);
+sideFill.position.set(-9, 4, 2);
+scene.add(sideFill);
 
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ opacity: 0.22 }));
 ground.rotation.x = -Math.PI / 2;
@@ -130,6 +141,28 @@ ground.receiveShadow = true;
 scene.add(ground);
 
 let grid;
+// Podium: ko'rgazmadagi kabi dumaloq tribuna va to'rt burchakda projektorlar ("Podium" tugmasi bilan yoqiladi;
+// yoyilma, yurgizish, kesim va namoyishlarda avtomatik yashiriladi)
+const stage = new THREE.Group(); stage.visible = false; scene.add(stage);
+{
+  const top = new THREE.Mesh(new THREE.CylinderGeometry(4.6, 4.75, 0.14, 96), new THREE.MeshStandardMaterial({ color: 0x2b2e31, metalness: 0.6, roughness: 0.35 }));
+  top.position.y = -0.07; top.receiveShadow = true; stage.add(top);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(4.68, 0.035, 10, 120), new THREE.MeshStandardMaterial({ color: 0xc9a24a, metalness: 0.9, roughness: 0.25, emissive: 0x3a2a08 }));
+  rim.rotation.x = Math.PI / 2; rim.position.y = 0.0; stage.add(rim);
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(4.9, 5.0, 0.06, 96), new THREE.MeshStandardMaterial({ color: 0x15171a, roughness: 0.8 }));
+  base.position.y = -0.17; stage.add(base);
+  for (const [x, z] of [[6.4, 6.4], [-6.4, 6.4], [6.4, -6.4], [-6.4, -6.4]]) {
+    const st = new THREE.Group(); st.position.set(x, 0, z); stage.add(st);
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.06, 3.6, 12), new THREE.MeshStandardMaterial({ color: 0x1c1e21, metalness: 0.7, roughness: 0.4 })); pole.position.y = 1.8; st.add(pole);
+    const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.45, 0.06, 20), pole.material); foot.position.y = 0.03; st.add(foot);
+    const head = new THREE.Group(); head.position.y = 3.65; st.add(head);
+    const can = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 0.3, 18), new THREE.MeshStandardMaterial({ color: 0x4a4e53, metalness: 0.7, roughness: 0.35 })); can.rotation.x = Math.PI / 2; head.add(can);
+    const lens = new THREE.Mesh(new THREE.CircleGeometry(0.12, 18), new THREE.MeshBasicMaterial({ color: 0xfff3d6 })); lens.position.z = 0.155; head.add(lens);
+    head.lookAt(0, 1.1, 0);
+    const sp = new THREE.SpotLight(0xfff1d8, 90, 18, 0.4, 0.55, 1.6); sp.position.set(x, 3.65, z); sp.target.position.set(0, 1.0, 0);
+    stage.add(sp); stage.add(sp.target);
+  }
+}
 function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
 const HL = new THREE.Color();
 function applyTheme() {
@@ -312,6 +345,13 @@ function focusIds() {
 
 // namoyishda Rentgen: ro'yxatdagi o'rniga ko'ra holat (asosiy — ochiq, ichidan o'tadigan — yarim shaffof, korpus — arvoh)
 const XRAY_STATE = { show: 'show', xray: 'see', context: 'shell', faint: 'faint' };
+const CONNECT = {
+  shafts: ['gearbox', 'transfer', 'axles', 'waterjet', 'winch'], transfer: ['shafts', 'gearbox'], gearbox: ['engine', 'shafts', 'transfer'],
+  axles: ['shafts', 'halfshafts'], halfshafts: ['axles', 'wheels', 'brakes'], brakes: ['wheels', 'halfshafts'], suspension: ['wheels', 'halfshafts'],
+  wheels: ['brakes', 'suspension', 'halfshafts'], steering: ['wheels', 'driver'], waterjet: ['shafts'], winch: ['shafts'],
+  engine: ['gearbox', 'acc', 'radiator', 'oil', 'fuel', 'starter'], acc: ['engine'], radiator: ['engine'], oil: ['engine'], fuel: ['engine'], starter: ['engine', 'battery'],
+  crank: ['engine'], valvetrain: ['engine'], ppo: ['engine'], bilge: ['waterjet'], battery: ['starter'],
+};
 function applyMeshStates() {
   const D = state.demo ? DEMO.get(state.demo) : null;
   if (D) {
@@ -331,9 +371,11 @@ function applyMeshStates() {
     return;
   }
   const f = focusIds();
+  // tanlangan qismga bevosita ulangan agregatlar yarim shaffof ko'rinadi (val yoki quvur havoda osilib qolmasligi uchun)
+  const near = new Set(); if (f) for (const id of f) for (const c of CONNECT[id] || []) if (!f.has(c)) near.add(c);
   for (const m of meshes) {
     const id = m.userData.part;
-    if (f) m.userData.state = f.has(id) ? 'focus' : 'dim';
+    if (f) m.userData.state = f.has(id) ? 'focus' : near.has(id) ? 'context' : 'dim';
     else m.userData.state = state.xray && ARMOR_PARTS.has(id) ? 'ghost' : 'normal';
     if (m.userData.ghost && m.userData.state !== 'focus') m.userData.state = 'hidden';
   }
@@ -584,8 +626,12 @@ function syncCatLabels() {
   const list = CAT.get(id).parts.map((p, i) => {
     const ms = meshesByPart.get(p.id) || [];
     if (!ms.length) return null;
-    box.makeEmpty(); ms.forEach((m) => box.expandByObject(m));
-    return { n: i + 1, text: p.name, fn: firstSentence(p.desc), local: box.applyMatrix4(inv).getCenter(new THREE.Vector3()), partId: p.id, meshSet: new Set(ms) };
+    // raqam qismning eng katta detali markaziga qo'yiladi: qism detallari bir-biridan uzoqda bo'lsa
+    // (masalan, taqsimlash qutisi va uning dvigatel bo'limidagi moy radiatorlari) umumiy markaz bo'sh joyga tushardi
+    let best = null, bv = -1; const sz = new THREE.Vector3();
+    for (const m of ms) { box.makeEmpty().expandByObject(m); if (box.isEmpty()) continue; box.getSize(sz); const v = sz.x * sz.y * sz.z + 1e-6 * (sz.x + sz.y + sz.z); if (v > bv) { bv = v; best = box.clone(); } }
+    if (!best) return null;
+    return { n: i + 1, text: p.name, fn: firstSentence(p.desc), local: best.applyMatrix4(inv).getCenter(new THREE.Vector3()), partId: p.id, meshSet: new Set(ms) };
   }).filter(Boolean);
   makeLabelEls(list);
   labelsEl.hidden = !state.labels;
@@ -757,7 +803,7 @@ function specsHTML(specs) {
   return `<dl class="specs">${specs.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`;
 }
 
-function figsHTML(key, heading = tr("Ma'ruzadan rasmlar")) {
+function figsHTML(key, heading = tr("Rasmlar: ma'ruza va TO kitobi")) {
   const list = FIGS[key];
   if (!list || !list.length) return '';
   return `<div class="figs"><p class="eyebrow">${esc(heading)}</p>${list.map(([src, title, legend, source], i) => `
@@ -870,6 +916,14 @@ $('#btn-rotate').addEventListener('click', (e) => {
   controls.autoRotate = !controls.autoRotate;
   e.currentTarget.setAttribute('aria-pressed', controls.autoRotate);
 });
+// Podium: tribuna va projektorlar; yoqilganda kamera BTR atrofida sekin aylanadi
+let stageOn = false;
+$('#btn-stage').addEventListener('click', (e) => {
+  stageOn = !stageOn;
+  e.currentTarget.setAttribute('aria-pressed', stageOn);
+  controls.autoRotate = stageOn; $('#btn-rotate').setAttribute('aria-pressed', stageOn);
+  if (stageOn) resetView();
+});
 window.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
   if (!$('#lightbox').hidden) { $('#lightbox').hidden = true; return; }
@@ -964,11 +1018,20 @@ function pickMesh(clientX, clientY) {
   const hits = ray.intersectObjects(meshes.filter((m) => m.visible), false);
   if (!hits.length) return null;
   const visible = hits.find((h) => h.object.userData.state !== 'dim' && h.object.userData.state !== 'ghost');
-  return (visible || hits[0]).object;
+  const h = visible || hits[0];
+  lastHit.copy(h.point).applyMatrix4(interior.matrixWorld.clone().invert()); lastHitObj = h.object;
+  return h.object;
 }
+const lastHit = new THREE.Vector3(); let lastHitObj = null;
 function pick(clientX, clientY) { const m = pickMesh(clientX, clientY); return m ? m.userData.part : null; }
 // Detal nomi (subs.js): mesh yoki uning ota guruhlaridagi nom; topilmasa — null (faqat qism nomi ko'rsatiladi)
 function subOf(m) {
+  // tashqi yaxlit model (korpus, minora, g'ildiraklar): nom bosilgan nuqta joyidan
+  if (m === lastHitObj && real && underObj(m, real)) {
+    const part = m.userData.part, p = lastHit;
+    if (part === 'wheels') { const b = new THREE.Box3().setFromObject(m).applyMatrix4(interior.matrixWorld.clone().invert()); const c = b.getCenter(new THREE.Vector3()); return wheelSub(Math.hypot(p.x - c.x, p.y - c.y)); }
+    for (const [pt, name, x0, x1, y0, y1, z0, z1] of HOTSPOTS) if ((pt === '*' || pt === part) && p.x >= x0 && p.x <= x1 && p.y >= y0 && p.y <= y1 && p.z >= z0 && p.z <= z1) return name;
+  }
   for (let a = m; a && a !== interior && a !== model; a = a.parent) {
     if (a.userData.sub) return a.userData.sub;
     if (a.name && UNIT_SUB[a.name]) return UNIT_SUB[a.name];
@@ -1102,6 +1165,9 @@ function frame() {
       ud.efFlames.children.forEach((c) => c.scale.set(1, fl, 1));
     }
   }
+  // podium faqat umumiy ko'rinishda: yoyilma, yurgizish, kesim yoki namoyishda qismlar yer ostiga kirib ketmasligi uchun yashiriladi
+  stage.visible = stageOn && !explode.state.on && explode.state.p < 0.01 && !drive.state.on && !drive.state.flow && !cut.state.on && !state.demo;
+  if (grid) grid.visible = !stage.visible;
   controls.update();
 
   const pulse = reduceMotion ? 0.45 : 0.38 + 0.22 * Math.sin(t * 3.4);

@@ -129,7 +129,7 @@ export const DEMOS = [
     from: 'oil',
     kind: 'Tizim',
     name: 'Moylash tizimi',
-    show: ['oil'], xray: [], context: ['engine', 'acc'], faint: ['crank', 'valvetrain'],
+    show: ['oil'], xray: [], context: ['engine', 'acc', 'radiator', 'fuel'], faint: ['crank', 'valvetrain'],
     view: [0.15, 0.55, -1],
     swatches: [['#e0782a', 'issiq moy'], ['#f7d66a', 'sovigan, tozalangan moy'], ['#9a5f2a', 'karterga qaytayotgan moy']],
     desc: "Ishqalanuvchi detallarga moy uzatib, ularning yeyilishini kamaytiradi, sovitadi va tozalaydi. KamAZ-7403 da moylash kombinatsiyalangan: asosiy podshipniklar bosim bilan, silindr devorlari va boshqa detallar sachratib moylanadi.",

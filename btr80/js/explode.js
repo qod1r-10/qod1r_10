@@ -16,12 +16,30 @@ const RULES = {
   radio: [0.6, 1.8, 0.9], battery: [0.4, 0.6, -1.3], fvu: [0.3, 1.3, 1.3],
 };
 
+// Bo'lak (unit): detal nomi (userData.sub) yoki unit-guruh — qism ichida shu bo'laklar ham bir-biridan ajraladi,
+// shunda yoyilmada detallar bir-birining ichida qolmaydi.
+function groupKey(m) {
+  for (let a = m; a; a = a.parent) { if (a.userData.sub) return a.userData.part + '|' + a.userData.sub + '|' + a.id; if (a.userData.unit) return a.userData.part + '|' + a.name; }
+  return m.userData.part + '|' + m.id;
+}
+const ARMOR = new Set(['hull', 'hatch_front', 'hatch_roof', 'side_doors', 'vision', 'lights', 'turret', 'trimvane', 'antenna', 'smoke', 'sight', 'wheels']);
 export function createExplode(meshes) {
   const S = { on: false, p: 0 };
   const C = new THREE.Vector3(0, 1.2, 0);
-  const items = meshes.map((m, i) => {
-    const b = new THREE.Box3().setFromObject(m);
-    const c = b.isEmpty() ? m.getWorldPosition(new THREE.Vector3()) : b.getCenter(new THREE.Vector3());
+  // boshqa detalning ichidagi detal (porshen halqasi kabi) ota detal bilan birga siljiydi
+  const set = new Set(meshes);
+  const list = meshes.filter((m) => { for (let a = m.parent; a; a = a.parent) if (set.has(a)) return false; return true; });
+  const boxOf = (m) => new THREE.Box3().setFromObject(m);
+  const partBox = new Map(), grpBox = new Map(), mBox = new Map();
+  for (const m of list) {
+    const b = boxOf(m); if (b.isEmpty()) continue; mBox.set(m, b);
+    const p = m.userData.part, g = groupKey(m);
+    if (!partBox.has(p)) partBox.set(p, new THREE.Box3()); partBox.get(p).union(b);
+    if (!grpBox.has(g)) grpBox.set(g, new THREE.Box3()); grpBox.get(g).union(b);
+  }
+  const items = list.map((m, i) => {
+    const b = mBox.get(m);
+    const c = b ? b.getCenter(new THREE.Vector3()) : m.getWorldPosition(new THREE.Vector3());
     const r = RULES[m.userData.part];
     let off;
     if (r) {
@@ -30,6 +48,9 @@ export function createExplode(meshes) {
       const side = -c.x >= 0 ? 1 : -1;
       const dz = typeof r[2] === 'string' ? side * parseFloat(r[2].slice(1)) : r[2];
       off = new THREE.Vector3(-dz, r[1], r[0]);
+      // qism ichidagi bo'lak o'z qismi markazidan tashqariga qo'shimcha ajraladi
+      const pb = partBox.get(m.userData.part), gb = grpBox.get(groupKey(m));
+      if (pb && gb && !ARMOR.has(m.userData.part)) off.add(gb.getCenter(new THREE.Vector3()).sub(pb.getCenter(new THREE.Vector3())).multiplyScalar(0.9));
     } else off = c.clone().sub(C).multiplyScalar(0.8);
     // kichik tasodifiy kechikish — "portlash" tabiiyroq ko'rinadi
     const delay = ((i * 9301 + 49297) % 233280) / 233280 * 0.25;

@@ -1,4 +1,4 @@
-// Muallif yozuvi: BTR korpusining ikki yon tomoniga harbiy texnikadagi kabi oq bo'yoq bilan yozilgan
+// Muallif yozuvi: BTR korpusining tomiga (minora va desant lyuklari orasiga) harbiy texnikadagi kabi oq bo'yoq bilan yozilgan
 // ism-familiya. Yozuv korpus sirtiga "yopishtiriladi" (DecalGeometry) va korpus detaliga bola sifatida
 // qo'shiladi, shuning uchun yoyilma, yurish va kesimda korpus bilan birga harakatlanadi.
 import * as THREE from 'three';
@@ -39,15 +39,17 @@ export async function addSignature(real) {
   real.traverse((o) => { if (o.isMesh && o.userData.part === 'hull') hulls.push(o); });
   const ray = new THREE.Raycaster();
   const decals = [];
-  const Z = -1.72, Y = 1.5, SIZE = new THREE.Vector3(0.86, 0.215, 0.25);
-  for (const s of [-1, 1]) {
-    ray.set(new THREE.Vector3(s * 4, Y, Z), new THREE.Vector3(-s, 0, 0));
-    const hit = ray.intersectObjects(hulls, false)[0];
-    if (!hit) continue;
+  // Yozuv korpus tomida: minora pogoni va desant bo'limi yuqori lyuklari orasidagi tekis joyda (orqadan qaraganda o'qiladi).
+  // Haqiqiy model o'qlari: old tomon +z, mashinaning o'ng tomoni -x.
+  const SIZE = new THREE.Vector3(0.72, 0.18, 0.2);
+  ray.set(new THREE.Vector3(0, 5, -0.02), new THREE.Vector3(0, -1, 0));
+  const hit = ray.intersectObjects(hulls, false)[0];
+  if (hit) {
     const n = hit.face.normal.clone().transformDirection(hit.object.matrixWorld);
-    if (n.x * s < 0) n.negate();
-    const xA = new THREE.Vector3(0, 1, 0).cross(n).normalize();   // tashqaridan qaraganda o'ngga
-    const yA = n.clone().cross(xA).normalize();                    // sirt bo'ylab yuqoriga
+    if (n.y < 0) n.negate();
+    const xA = new THREE.Vector3(-1, 0, 0);                        // matn chapdan o'ngga — mashinaning o'ng tomoniga
+    const yA = n.clone().cross(xA).normalize();                    // matn yuqorisi — mashinaning old tomoniga
+    xA.copy(yA).cross(n).normalize();
     const rot = new THREE.Euler().setFromRotationMatrix(new THREE.Matrix4().makeBasis(xA, yA, n));
     const geo = new DecalGeometry(hit.object, hit.point, rot, SIZE);
     geo.applyMatrix4(hit.object.matrixWorld.clone().invert());

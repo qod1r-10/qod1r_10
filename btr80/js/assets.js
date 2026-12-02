@@ -5,6 +5,7 @@
 //  Kardan vali — PolyPhantom (CC BY 4.0) · Akkumulyator — NatharaQuetzl · Kardan sharniri — ravindra.mohan09
 //  O'rindiq — DeWolfePilot · O't o'chirgich — Renend Studio (Sketchfab Standard)
 import * as THREE from 'three';
+import { KAMAZ_NAMES, KAMAZ_ISL } from './kamaztab.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -47,9 +48,39 @@ function paint(obj, mat, part, casing = false) {
   return obj;
 }
 
-// Dvigatel korpusi (dvigatel koordinatalarida: o'q +x maxovik tomonga, tirsakli val o'qi y = -0.16)
+// Dvigatel korpusi (dvigatel koordinatalarida: o'q +x maxovik tomonga, tirsakli val o'qi y = -0.16).
+// Asl modelda maxovik radiator tomonda edi — 180° burildi (maxovik karteri uzatmalar qutisiga qaraydi).
+// Har bir material-mesh orolchalarga bo'linadi va kitob bo'yicha nomlanadi (kamaztab.js); BTR-80 da alohida
+// modellashtirilgan yoki dizelda bo'lmagan bo'laklar (turbinalar, ventilyator, starter, kompressor, shkivlar,
+// ichki porshen va val) ko'rsatilmaydi.
+function splitNamed(mesh, table) {
+  const g = mesh.geometry, pos = g.attributes.position, idx = g.index, n = pos.count;
+  const par = new Int32Array(n).map((_, i) => i);
+  const f = (a) => { while (par[a] !== a) { par[a] = par[par[a]]; a = par[a]; } return a; };
+  const u = (a, b) => { a = f(a); b = f(b); if (a !== b) par[a] = b; };
+  const seen = new Map();
+  for (let i = 0; i < n; i++) { const k = Math.round(pos.getX(i) * 1e3) + ',' + Math.round(pos.getY(i) * 1e3) + ',' + Math.round(pos.getZ(i) * 1e3); if (seen.has(k)) u(i, seen.get(k)); else seen.set(k, i); }
+  const tri = idx ? idx.count / 3 : n / 3; const T = (t, k) => (idx ? idx.getX(t * 3 + k) : t * 3 + k);
+  for (let t = 0; t < tri; t++) { u(T(t, 0), T(t, 1)); u(T(t, 0), T(t, 2)); }
+  const box = new Map(); const v = new THREE.Vector3();
+  for (let i = 0; i < n; i++) { const r = f(i); let b = box.get(r); if (!b) { b = new THREE.Box3(); box.set(r, b); } b.expandByPoint(v.fromBufferAttribute(pos, i)); }
+  const label = new Map();
+  for (const [r, b] of box) { const c = b.getCenter(new THREE.Vector3()); let best = -1, bd = 1e9; for (const e of table) { const d = (e[0] - c.x) ** 2 + (e[1] - c.y) ** 2 + (e[2] - c.z) ** 2; if (d < bd) { bd = d; best = e[3]; } } label.set(r, best); }
+  const groups = new Map();
+  for (let t = 0; t < tri; t++) { const l = label.get(f(T(t, 0))); if (l < 0) continue; let a = groups.get(l); if (!a) { a = []; groups.set(l, a); } a.push(T(t, 0), T(t, 1), T(t, 2)); }
+  const out = [];
+  for (const [l, ix] of groups) {
+    const ng = new THREE.BufferGeometry(); for (const k of Object.keys(g.attributes)) ng.setAttribute(k, g.attributes[k]);
+    ng.setIndex(ix); const m = new THREE.Mesh(ng, mesh.material); m.name = mesh.name + '_' + l; m.userData.sub = KAMAZ_NAMES[l];
+    m.position.copy(mesh.position); m.quaternion.copy(mesh.quaternion); m.scale.copy(mesh.scale); out.push(m);
+  }
+  return out;
+}
 export function kamazCasing(scene) {
-  const w = wrap(scene, { pivot: [-230, 1046, -6127], scale: 0.001, rot: [0, -Math.PI / 2, 0], pos: [-0.03, -0.16, 0] });
+  const src = scene.clone(true);
+  const list = []; src.traverse((o) => { if (o.isMesh) list.push(o); });
+  for (const m of list) { const t = KAMAZ_ISL[m.name]; if (!t) continue; const parts = splitNamed(m, t); for (const p of parts) m.parent.add(p); m.parent.remove(m); }
+  const w = wrap(src, { pivot: [-230, 1046, -6127], scale: 0.001, rot: [0, Math.PI / 2, 0], pos: [0.336, -0.16, -0.006] });
   w.name = 'u_engine'; w.userData.unit = true; // namoyish yoyilmasida korpus bitta bo'lak bo'lib siljiydi
   return paint(w, { color: 0x50565b, metalness: 0.55, roughness: 0.5 }, 'engine', true);
 }

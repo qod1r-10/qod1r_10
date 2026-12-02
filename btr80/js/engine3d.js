@@ -15,14 +15,15 @@ export async function loadV8(fetchBuffer) {
   return { scene: gltf.scene, meta };
 }
 
+// Metall yaltiroqligi o'rtacha: juda yaltiroq (metalness 0.9) detallar orqa tomondan qaraganda qop-qora ko'rinardi
 const MAT = {
-  crank: { color: 0xb9bdc1, metalness: 0.9, roughness: 0.28 },
-  piston: { color: 0xd3d6d9, metalness: 0.65, roughness: 0.32 },
-  rod: { color: 0x9aa1a8, metalness: 0.85, roughness: 0.3 },
-  cam: { color: 0xc4c7ca, metalness: 0.9, roughness: 0.25 },
-  valve: { color: 0xe1e3e5, metalness: 0.9, roughness: 0.22 },
-  push: { color: 0xa9aeb3, metalness: 0.85, roughness: 0.3 },
-  vtstatic: { color: 0x878d93, metalness: 0.8, roughness: 0.35 },
+  crank: { color: 0xb9bdc1, metalness: 0.55, roughness: 0.42 },
+  piston: { color: 0xd3d6d9, metalness: 0.45, roughness: 0.4 },
+  rod: { color: 0x9aa1a8, metalness: 0.5, roughness: 0.42 },
+  cam: { color: 0xc4c7ca, metalness: 0.5, roughness: 0.4 },
+  valve: { color: 0xe1e3e5, metalness: 0.5, roughness: 0.38 },
+  push: { color: 0xa9aeb3, metalness: 0.5, roughness: 0.42 },
+  vtstatic: { color: 0x9aa0a6, metalness: 0.5, roughness: 0.42 },
   engstatic: { color: 0x6d7378, metalness: 0.6, roughness: 0.45 },
 };
 const PART = { crank: 'crank', piston: 'crank', rod: 'crank', cam: 'valvetrain', valve: 'valvetrain', push: 'valvetrain', vtstatic: 'valvetrain', engstatic: 'engine' };
@@ -78,6 +79,7 @@ export function buildV8(asset, kamaz) {
   [...scene.children].forEach((o) => {
     if (!o.isMesh) return;
     const kind = o.name.split('_')[0];
+    if (kind === 'engstatic') return; // benzinli V8 ning trambleri va uning yuritmasi — KamAZ-740 dizelida yo'q
     o.geometry = toCreasedNormals(o.geometry, Math.PI / 6);
     o.material = new THREE.MeshStandardMaterial(MAT[kind] || MAT.engstatic);
     o.userData.part = PART[kind] || 'engine';
@@ -190,7 +192,7 @@ export function buildV8(asset, kamaz) {
   const SMAX = R + L, CLEAR = 0.9;
   // Porshen halqalari: ikkita kompression va bitta moy sidiruvchi halqa.
   // Porshenning bolasi sifatida qo'shiladi, shuning uchun u bilan birga harakatlanadi.
-  const ringC = new THREE.MeshStandardMaterial({ color: 0x3f4448, metalness: 0.85, roughness: 0.35 });
+  const ringC = new THREE.MeshStandardMaterial({ color: 0x6a7076, metalness: 0.5, roughness: 0.4 });
   const ringO = new THREE.MeshStandardMaterial({ color: 0x9c7a3c, metalness: 0.8, roughness: 0.35 });
   const zAxis = new THREE.Vector3(0, 0, 1);
   for (const g of gasCols) {
