@@ -54,6 +54,8 @@ export function buildOilFlow() {
       L(7, 'Koromislo vtulkalari, shtanga va turtkichlar', [-2.85, 1.24, 0.3], 'u_engine', "Kallakdagi harakatlanuvchi detallarga moy boradi, so'ng shtangalar bo'ylab karterga oqib tushadi."),
       L(8, 'Ventilyator gidromuftasi', [-3.44, 1.46, 0.04], 'u_coupling', "Gidromuftaning ishchi suyuqligi — dvigatel moyi: muftaga moy berilganda ventilyator aylanadi."),
       L(9, 'Kompressor va YuBYoN podshipniklari', [-2.22, 1.5, -0.2], 'u_comp', "Yordamchi agregatlar podshipniklari ham bosh magistraldan moylanadi, moy karterga qaytadi."),
+      L(10, "Moy datchiklari", [-2.55, 1.22, -0.52], 'u_oilsens', "Moy filtri korpusida: moy bosimi ko'rsatkichi datchigi, avariya bosimi signal datchigi va filtr ifloslanishi datchigi; karterda — moy harorati datchigi. Ko'rsatkichlar va signal lampalari haydovchi panelida (TO rasm 14.22)."),
+      L(11, "Karter ventilyatsiyasi (sapun)", [-2.97, 1.3, -0.3], 'u_breather', "Karterga sizib o'tgan gazlarni sapun va shlang orqali chiqaradi: karterda bosim oshmaydi, moy salnik va zichlagichlardan siqilib chiqmaydi (TO 6.4.7)."),
     ],
     rad: [...common,
       L(3, 'Markazdan qochma moy filtri', [-3.1, 1.16, -0.47], 'u_cf', "Rotor moy bosimi ta'sirida tez aylanib, moydagi mayda zarrachalarni markazdan qochma kuch bilan devorlarga ajratadi."),
@@ -99,6 +101,9 @@ export function buildFuelFlow(ud) {
       L(6, "Yuqori bosimli yoqilg'i nasosi (YuBYoN)", [-2.62, 1.5, 0], 'u_tnvd', "Yoqilg'ini silindrlarning ishlash tartibi bo'yicha, kerakli paytda va miqdorda, yuqori bosim bilan forsunkalarga haydaydi."),
       L(7, 'Yuqori bosimli quvurlar', mid, 'u_hp', "YuBYoN seksiyalaridan yuqori bosimli yoqilg'ini har bir forsunkaga olib boradi; barcha quvurlar bir xil uzunlikda."),
       L(8, 'Forsunkalar → silindr', injPos, null, "Yoqilg'ini siqilib qizigan havoga mayda zarrachalar holida purkaydi; u o'z-o'zidan alangalanadi."),
+      L(9, "Purkashni ilgarilatish muftasi", [-2.84, 1.44, 0], 'u_advance', "YuBYoN yuritmasida: aylanishlar oshgan sari yuklar markazdan qochma kuch bilan tarqalib, kulachokli valni burab qo'yadi — yoqilg'i oldinroq purkaladi (TO 6.2.8)."),
+      L(10, "Yoqilg'i uzatishni boshqarish yuritmasi", toPP([-1.95, 1.74, -0.3]), 'u_throttle', "Haydovchi yoqilg'i pedalini bosganda tortqilar pol ostidan dvigatel bo'limiga o'tib, YuBYoN rostlagichi richagini buradi — yoqilg'i berilishi va aylanishlar soni oshadi; yong'inga qarshi tizim ishga tushganda yuritma uziladi (TO 6.2.11)."),
+      L(11, "Yoqilg'i o'lchagich datchiklari", toPP([-3.25, 1.84, -0.84]), 'u_fgauge', "Har bir bak tepasida: qalqovichli reostat datchik bakdagi yoqilg'i sathini paneldagi ko'rsatkichga uzatadi; ko'rsatkich qaysi bakni ko'rsatishi paneldagi almashtirgich bilan tanlanadi (TO 6.2.3, 14.4.2)."),
     ],
     ret: [
       L(1, 'Forsunkalar', injPos, null, "Igna va korpus orasidan sizib chiqqan ortiqcha yoqilg'ini drenajga chiqaradi."),

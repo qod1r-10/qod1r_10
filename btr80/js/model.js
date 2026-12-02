@@ -435,6 +435,134 @@ export function buildBTR80({ exterior = true, v8 = null, assets = {} } = {}) {
     add('fuel', fs, PP);
   }
 
+  /* ---------- Kitob (TO, 6-nashr) bo'yicha qo'shimcha qismlar — korpus koordinatalarida ---------- */
+  {
+    const T = (pts, r, color, seg = 8) => new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))), Math.max(16, pts.length * 12), r, seg), mat(color, { metalness: 0.3, roughness: 0.6 }));
+    const made = [];
+    const U = (name, part) => { const u = new THREE.Group(); u.name = name; u.userData.unit = true; add(part, u); made.push([part, u]); return u; };
+    const WIRE = 0x1a1a1a, BRASS = 0xb89a52, SENS = 0xc9ccd0;
+    const sensor = (u, p, r = 0.012, h = 0.045, dir = 'y') => { // datchik: olti qirrali asos va korpus
+      const g = new THREE.Group(); const hex = cyl(r * 1.5, r * 1.5, h * 0.3, BRASS, 6); hex.position.y = -h * 0.35; g.add(hex);
+      const b = cyl(r, r, h, SENS, 12); g.add(b); const t = cyl(r * 0.5, r * 0.5, h * 0.3, 0x2a2a2a, 8); t.position.y = h * 0.62; g.add(t);
+      if (dir === 'z-') g.rotation.x = -Math.PI / 2; if (dir === 'z+') g.rotation.x = Math.PI / 2; if (dir === 'x-') g.rotation.z = Math.PI / 2;
+      g.position.set(...p); u.add(g); return g; };
+    // 1) Dvigateldagi datchiklar (TO rasm 14.22): moy filtri korpusida — 2 filtr ifloslanishi, 6 moy bosimi ko'rsatkichi, 8 avariya bosimi
+    const P = (x, y, z) => [x + PP_OFF[0], y + PP_OFF[1], z + PP_OFF[2]];
+    { const u = U('u_oilsens', 'oil');
+      sensor(u, P(-2.63, 1.1, -0.598), 0.011, 0.04, 'z-'); sensor(u, P(-2.48, 1.1, -0.598), 0.011, 0.04, 'z-');
+      const big = cyl(0.022, 0.022, 0.035, SENS, 16); big.rotation.x = -Math.PI / 2; big.position.set(...P(-2.555, 1.1, -0.595)); u.add(big);
+      const nut = cyl(0.026, 0.026, 0.012, BRASS, 6); nut.rotation.x = -Math.PI / 2; nut.position.set(...P(-2.555, 1.1, -0.578)); u.add(nut);
+      // 1 — moy harorati datchigi: karterning chap yon devorida
+      sensor(u, P(-2.86, 0.62, -0.215), 0.011, 0.04, 'z-');
+      for (const x of [-2.63, -2.555, -2.48]) u.add(T([P(x, 1.1, -0.625), P(x, 1.06, -0.64), P(x + 0.02, 0.96, -0.64), P(-2.5, 0.9, -0.63)], 0.004, WIRE));
+      u.add(T([P(-2.86, 0.62, -0.245), P(-2.8, 0.66, -0.3), P(-2.65, 0.8, -0.58), P(-2.5, 0.9, -0.63)], 0.004, WIRE)); }
+    // 4 va 5 — sovitish suyuqligi harorati ko'rsatkichi va qizib ketish signal datchiklari chap suv quvurida (rasm 14.22, A ko'rinish)
+    { const u = U('u_coolsens', 'radiator');
+      sensor(u, P(-3.2, 1.205, -0.33), 0.011, 0.04, 'z-'); sensor(u, P(-3.27, 1.262, -0.31), 0.011, 0.04, 'z-');
+      for (const p of [P(-3.2, 1.205, -0.36), P(-3.27, 1.262, -0.34)]) u.add(T([p, [p[0], p[1] - 0.02, p[2] - 0.04], P(-3.18, 1.17, -0.42)], 0.004, WIRE)); }
+    // 2) Karter ventilyatsiyasi (6.4.7): chap kallak qopqog'idagi sapun va undan pastga chiqarish shlangi
+    { const u = U('u_breather', 'oil');
+      const base = cyl(0.028, 0.032, 0.03, 0x5c6166, 16); base.rotation.x = Math.PI / 2; base.position.set(-2.6, 1.08, -0.266); u.add(base);
+      const capB = cyl(0.038, 0.03, 0.035, 0x3a3d40, 16); capB.rotation.x = Math.PI / 2; capB.position.set(-2.6, 1.08, -0.298); u.add(capB);
+      u.add(T([[-2.6, 1.06, -0.315], [-2.6, 1.04, -0.33], [-2.6, 1.0, -0.335]], 0.01, 0x1c1d1c)); }
+    // 3) Bug'-havo klapani (6.5.3): kengaytiruvchi bakcha tiqinida; bug' chiqarish naychasi
+    { const u = U('u_steamvalve', 'radiator');
+      const vb = cyl(0.026, 0.03, 0.022, 0xb8322a, 14); vb.position.set(...P(-3.6, 1.605, 0.65)); u.add(vb);
+      const vt = cyl(0.01, 0.01, 0.02, BRASS, 8); vt.rotation.x = Math.PI / 2; vt.position.set(...P(-3.6, 1.6, 0.685)); u.add(vt);
+      u.add(T([P(-3.6, 1.6, 0.69), P(-3.62, 1.59, 0.71), [-3.45, 1.84, 0.72], [-3.49, 1.82, 0.72]], 0.005, 0x1c1d1c)); } // orqa list orqali tashqariga
+    // 5) Gidromufta ulagichi (6.5.7.2): dvigatel old qopqog'ida, A (avtomatik) va P (doimiy ulangan) holatli dastak
+    { const u = U('u_cplswitch', 'radiator');
+      const sb = box(0.05, 0.06, 0.06, 0x6b7075); sb.position.set(...P(-3.44, 1.2, 0.2)); u.add(sb);
+      const piv = cyl(0.012, 0.012, 0.03, 0x2a2a2a, 10); piv.rotation.z = Math.PI / 2; piv.position.set(...P(-3.475, 1.21, 0.2)); u.add(piv);
+      const lev = cylBetween(P(-3.49, 1.21, 0.2), P(-3.49, 1.27, 0.24), 0.007, C.steel, 6); u.add(lev);
+      const kn = new THREE.Mesh(new THREE.SphereGeometry(0.012, 10, 8), mat(0xb8322a)); kn.position.set(...P(-3.49, 1.27, 0.24)); u.add(kn);
+      u.add(T([P(-3.44, 1.17, 0.2), P(-3.43, 1.12, 0.17), P(-3.41, 1.06, 0.14)], 0.007, 0x9a7b4f)); }
+    // 4) Yoqilg'i purkashni ilgarilatish avtomatik muftasi (6.2.8): YuBYoN yuritma uchida
+    { const u = U('u_advance', 'fuel');
+      const body = cyl(0.058, 0.058, 0.07, 0x7a7f84, 24); body.rotation.z = Math.PI / 2; body.position.set(...P(-2.84, 1.36, 0)); u.add(body);
+      for (const dx of [-0.025, 0.025]) { const r = new THREE.Mesh(new THREE.TorusGeometry(0.058, 0.005, 6, 24), mat(0x4a4f54)); r.rotation.y = Math.PI / 2; r.position.set(...P(-2.84 + dx, 1.36, 0)); u.add(r); }
+      const hub = cyl(0.02, 0.02, 0.04, C.steel, 12); hub.rotation.z = Math.PI / 2; hub.position.set(...P(-2.89, 1.36, 0)); u.add(hub); }
+    // 7) Yoqilg'i o'lchagich datchiklari (6.2.3): har bir bak tepasida, flanets va reostat qopqog'i
+    { const u = U('u_fgauge', 'fuel');
+      for (const s of [-1, 1]) {
+        const fl = cyl(0.04, 0.04, 0.012, C.darkSteel, 16); fl.position.set(-3.25, 1.776, s * 0.84); u.add(fl);
+        const cv = cyl(0.03, 0.034, 0.03, SENS, 16); cv.position.set(-3.25, 1.797, s * 0.84); u.add(cv);
+        const pl = box(0.02, 0.02, 0.025, 0x2a2a2a); pl.position.set(-3.22, 1.805, s * 0.84); u.add(pl);
+        u.add(T([[-3.21, 1.81, s * 0.84], [-3.1, 1.86, s * 0.8], [-2.9, 1.88, s * 0.7], [-1.6, 1.88, s * 0.7], [-1.46, 1.7, s * 0.69], [-1.412, s > 0 ? 1.22 : 1.42, s * 0.67]], 0.004, WIRE)); } } // to'siqdagi plitaga — u orqali haydovchi paneliga
+    // 6) Yoqilg'i uzatishni boshqarish yuritmasi (6.2.11): pedaldan pol ostidan YuBYoN rostlagichi richagigacha tortqilar
+    { const u = U('u_throttle', 'fuel');
+      const ROD = 0x8c9196;
+      const path = [[2.84, 0.7, -0.3], [2.7, 0.62, -0.36], [2.3, 0.6, -0.45], [1.9, 0.62, -0.5], [1.6, 0.74, -0.53], [1.2, 0.8, -0.52], [-1.0, 0.8, -0.52], [-1.5, 0.8, -0.52], [-1.62, 0.95, -0.5], [-1.72, 1.4, -0.42], [-1.95, 1.72, -0.3], [-2.12, 1.79, -0.14]];
+      u.add(T(path, 0.006, ROD, 6));
+      for (const p of [path[2], path[4], path[5], path[7]]) { const br = box(0.03, 0.03, 0.03, C.darkSteel); br.position.set(...p); u.add(br); } // tayanch kronshteynlari
+      const lev = cylBetween([-2.18, 1.72, -0.1], [-2.12, 1.79, -0.14], 0.008, C.steel, 6); u.add(lev); // rostlagich richagi
+      const pv = cyl(0.014, 0.014, 0.03, C.darkSteel, 10); pv.rotation.x = Math.PI / 2; pv.position.set(-2.18, 1.72, -0.1); u.add(pv); }
+    // 8) Rele-regulyatorlar (TO 14.1.2.2): dvigatel bo'limida, to'rtinchi g'ildiraklar nishalarida — har bir generatorga bittadan
+    { const u = U('u_relreg', 'elec');
+      for (const s of [-1, 1]) {
+        const rb = box(0.2, 0.13, 0.06, 0x3d4247); rb.position.set(-2.52, 1.25, s * 0.845); u.add(rb);
+        for (let i = 0; i < 5; i++) { const f = box(0.004, 0.11, 0.015, 0x2a2e31); f.position.set(-2.6 + i * 0.04, 1.25, s * 0.808); u.add(f); }
+        const cn = cyl(0.016, 0.016, 0.03, 0x2a2a2a, 10); cn.position.set(-2.44, 1.33, s * 0.84); u.add(cn);
+        u.add(T([[-2.44, 1.345, s * 0.84], [-2.42, 1.39, s * 0.8], [-2.32, 1.5, s * 0.76], [-2.2, 1.84, s * 0.76], [-1.6, 1.85, s * 0.76], [-1.46, 1.7, s * 0.74], [-1.412, s > 0 ? 1.18 : 1.38, s * 0.7]], 0.006, WIRE)); } }
+    // 9) Ichki yoritish (14.2.2.2): jangovar bo'limda 4 ta va dvigatel bo'limida 4 ta PMV-71 plafoni; komandir joyida PD308A fonarlari
+    { const u = U('u_plafon', 'elec');
+      const plaf = (x, y, z) => { const b = cyl(0.05, 0.055, 0.02, 0x4a5236, 16); b.position.set(x, y, z); u.add(b);
+        const l = new THREE.Mesh(new THREE.SphereGeometry(0.035, 16, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), mat(0xf3e6b8, { emissive: 0x3a3218, roughness: 0.3, metalness: 0 })); l.position.set(x, y - 0.01, z); u.add(l); };
+      for (const [x, z] of [[0.15, 0.5], [0.15, -0.5], [-0.55, 0.5], [-0.55, -0.5]]) plaf(x, 1.966, z);
+      for (const [x, z] of [[-1.95, 0.6], [-1.95, -0.6], [-2.75, 0.6], [-2.75, -0.6]]) plaf(x, 1.912, z);
+      for (const [x, z] of [[1.9, 0.78], [1.95, -0.85]]) { const f = cyl(0.03, 0.035, 0.06, 0x3a3d40, 12); f.rotation.x = Math.PI / 2; f.position.set(x, 1.6, z); u.add(f);
+        const ln = cyl(0.025, 0.025, 0.005, 0xf3e6b8, 12, { emissive: 0x3a3218 }); ln.rotation.x = Math.PI / 2; ln.position.set(x, 1.6, z - Math.sign(z) * 0.032); u.add(ln); } }
+    // 10) Tashqi ishga tushirish rozetkasi (14.3.1): akkumulyatorlar lyuki ortida
+    { const u = U('u_extsocket', 'elec');
+      const pl = box(0.16, 0.11, 0.02, 0x3a3d40); pl.position.set(-2.8, 1.62, 1.12); u.add(pl);
+      for (const dx of [-0.04, 0.04]) { const pin = cyl(0.014, 0.014, 0.03, dx < 0 ? 0xb33a2a : 0x222222, 10); pin.rotation.x = Math.PI / 2; pin.position.set(-2.8 + dx, 1.63, 1.1); u.add(pin); }
+      u.add(T([[-2.84, 1.57, 1.1], [-2.8, 1.5, 1.05], [-2.68, 1.55, 1.0], [-2.58, 1.745, 0.98]], 0.01, WIRE)); } // akkumulyator qisqichiga
+    // 11) Suv chiqarish tizimi (TO rasm 19.1–19.4)
+    { const HYD = 0x2c2c2c;
+      // 1 — gidrotaqsimlagich apparati: haydovchining chap tomonida, old g'ildirak nishasi devorida
+      const hd = U('u_hydrodist', 'bilge');
+      const disk = cyl(0.085, 0.085, 0.03, 0x4a5236, 24); disk.rotation.x = Math.PI / 2; disk.position.set(2.22, 1.18, -0.605); hd.add(disk);
+      const hub = cyl(0.03, 0.03, 0.04, C.darkSteel, 12); hub.rotation.x = Math.PI / 2; hub.position.set(2.22, 1.18, -0.58); hd.add(hub);
+      const hl = cylBetween([2.22, 1.18, -0.57], [2.3, 1.26, -0.56], 0.008, C.steel, 6); hd.add(hl);
+      const hk = new THREE.Mesh(new THREE.SphereGeometry(0.02, 12, 8), mat(0x141414)); hk.position.set(2.3, 1.26, -0.56); hd.add(hk);
+      // 8 — old suv chiqarish klapani (jangovar bo'lim polida), 13 — orqa klapan (vodomyot oldida); gidrotsilindrlari bilan
+      const valve = (name, x, y, z) => { const v = U(name, 'bilge');
+        const d = cyl(0.075, 0.075, 0.025, C.darkSteel, 20); d.position.set(x, y + 0.012, z); v.add(d);
+        const brk = box(0.16, 0.02, 0.03, C.darkSteel); brk.position.set(x, y + 0.09, z); v.add(brk);
+        for (const dx of [-0.07, 0.07]) { const leg = box(0.015, 0.08, 0.025, C.darkSteel); leg.position.set(x + dx, y + 0.05, z); v.add(leg); }
+        const hc = cyl(0.025, 0.025, 0.12, 0x6b7075, 14); hc.position.set(x, y + 0.16, z); v.add(hc);
+        const cap = cyl(0.03, 0.03, 0.02, 0x2a2a2a, 14); cap.position.set(x, y + 0.23, z); v.add(cap); return v; };
+      const fv = valve('u_bvalve_f', -1.12, 0.556, -0.27);
+      const rv = valve('u_bvalve_r', -2.85, 0.556, -0.2);
+      // 9 — klapan novi va 10 — o'tkazish quvuri: suv dvigatel bo'limini chetlab orqa klapanga
+      const tr = box(0.2, 0.04, 0.12, 0x4a4f54); tr.position.set(-1.27, 0.58, -0.28); fv.add(tr);
+      const sp = U('u_bpipe', 'bilge');
+      sp.add(T([[-1.36, 0.6, -0.29], [-1.6, 0.62, -0.4], [-2.2, 0.62, -0.42], [-2.6, 0.61, -0.36], [-2.76, 0.6, -0.26]], 0.035, 0x5c6166, 12));
+      // gidroquvurlar: taqsimlagichdan pol ostidan ikkala klapan gidrotsilindrlariga
+      for (const dz of [0, 0.03]) {
+        hd.add(T([[2.28, 1.1, -0.6 + dz], [2.32, 0.8, -0.6 + dz], [2.25, 0.63, -0.6 + dz], [1.9, 0.63, -0.6 + dz], [1.6, 0.74, -0.6 + dz], [1.4, 0.78, -0.6 + dz], [-0.9, 0.78, -0.6 + dz], [-1.0, 0.74, -0.45 + dz], [-1.08, 0.75, -0.3 + dz], [-1.12, 0.775, -0.295 + dz]], 0.005, HYD, 6));
+        hd.add(T([[-1.0, 0.78, -0.6 + dz], [-1.6, 0.78, -0.6 + dz], [-2.5, 0.78, -0.6 + dz], [-2.75, 0.79, -0.3 + dz], [-2.85, 0.79, -0.225 + dz]], 0.005, HYD, 6)); }
+      // 3 — to'kish klapani: komandir o'rindig'i oldidagi polda, mahovikchali; 6 — o'tkazish klapani: o'ng ko'p o'rinli o'rindiq orqa uchida
+      const drain = (name, x, y, z) => { const v = U(name, 'bilge');
+        const d = cyl(0.06, 0.06, 0.02, C.darkSteel, 18); d.position.set(x, y + 0.01, z); v.add(d);
+        const st = cyl(0.009, 0.009, 0.09, C.steel, 8); st.position.set(x, y + 0.065, z); v.add(st);
+        const hw = box(0.11, 0.018, 0.022, 0x2a2a2a); hw.position.set(x, y + 0.11, z); v.add(hw); };
+      drain('u_drainvalve', 2.62, 0.556, 0.4);
+      drain('u_bypassvalve', -1.2, 0.556, 0.22); }
+    // 12) Kimyoviy razvedka va degazatsiya jihozlari (TO 16.3–16.4)
+    { const u = U('u_vpxr', 'nbc'); // VPXR yashigi: chap ko'p o'rinli o'rindiq oldidagi g'ildirak nishasida
+      const b = box(0.3, 0.17, 0.2, 0x4d5636); b.position.set(0.32, 1.505, -0.82); u.add(b);
+      const lid = box(0.31, 0.02, 0.21, 0x3f472c); lid.position.set(0.32, 1.6, -0.82); u.add(lid);
+      for (const dx of [-0.08, 0.08]) { const lt = box(0.03, 0.02, 0.01, C.darkSteel); lt.position.set(0.32 + dx, 1.56, -0.715); u.add(lt); } }
+    { const u = U('u_tdp', 'nbc'); // ikki TDP asbobi: boshqaruv bo'limida o'ng va chap old g'ildirak nishalari ustida, qisqichlarda
+      for (const s of [-1, 1]) {
+        const body = cyl(0.06, 0.06, 0.36, 0x6f7a4a, 18); body.rotation.z = Math.PI / 2; body.position.set(2.02, 1.485, s * 0.76); u.add(body);
+        const hd2 = cyl(0.03, 0.035, 0.05, C.darkSteel, 12); hd2.rotation.z = Math.PI / 2; hd2.position.set(2.23, 1.485, s * 0.76); u.add(hd2);
+        for (const dx of [-0.1, 0.1]) { const cl = new THREE.Mesh(new THREE.TorusGeometry(0.062, 0.006, 6, 18), mat(C.darkSteel)); cl.rotation.y = Math.PI / 2; cl.position.set(2.02 + dx, 1.485, s * 0.76); u.add(cl); } } }
+
+    for (const [part, u] of made) tag(part, u); // detallar guruhga keyin qo'shilgani uchun qayta belgilanadi
+  }
+
   // Dvigatel yuritmalari va jihozlari: shkivlar, tasmalar, generator, kompressor va boshqalar
   add('acc', buildAccessories(), PP);
   // Havo balloni (TO va IE rasm 2.6, 15): kompressordan siqilgan havo — tormozlar va shinalardagi bosimni boshqarish tizimi uchun

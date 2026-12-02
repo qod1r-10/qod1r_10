@@ -349,18 +349,19 @@ export function buildFireSuppression() {
   }
   // issiqlik datchiklari (termodatchiklar) va ularning simlari
   // taqsimlash qutichasi chap bortda (o'rtada uzatmalar qutisi turadi)
-  const BZ = -0.62;
-  const box2 = box(0.18, 0.13, 0.07, M(0x8a8f93, { metalness: 0.6 })); box2.position.set(X + 0.02, 1.36, BZ); g.add(box2);
-  for (let i = 0; i < 4; i++) { const lid = cyl(0.008, 0.008, 0.02, M(STEEL), 6); lid.rotation.x = Math.PI / 2; lid.position.set(X - 0.05 + (i % 2) * 0.14, 1.31 + Math.floor(i / 2) * 0.1, BZ + 0.04); g.add(lid); }
+  // TO 17.1.1 (rasm 17.1, 9): rele qutisi dvigatel bo'limida, chap to'rtinchi g'ildirak nishasida
+  const RBX = -2.22, RBY = 1.25, BZ = -0.84;
+  const box2 = box(0.18, 0.13, 0.06, M(0x8a8f93, { metalness: 0.6 })); box2.position.set(RBX, RBY, BZ); g.add(box2);
+  for (let i = 0; i < 4; i++) { const lid = cyl(0.008, 0.008, 0.02, M(STEEL), 6); lid.rotation.x = Math.PI / 2; lid.position.set(RBX - 0.07 + (i % 2) * 0.14, RBY - 0.05 + Math.floor(i / 2) * 0.1, BZ + 0.035); g.add(lid); }
   const sensors = [[-2.2, -0.55], [-2.7, 0.55], [-3.15, -0.55], [-2.45, 0.0]];
   for (const [x, z] of sensors) {
     const sd = cyl(0.025, 0.025, 0.04, M(0xd0d2d4, { metalness: 0.7 }), 14); sd.position.set(x, CY - 0.005, z); g.add(sd);
     // sim kollektor quvuri bo'ylab oldinga, so'ng chap bortdagi qutichaga (dvigatel ustidan kesib o'tmaydi)
     const wz = z === 0 ? -0.06 : z * 0.82;
-    g.add(tube([[x, CY + 0.02, z], [x + 0.06, CY + 0.025, wz], [X - 0.5, CY + 0.025, wz], [X - 0.38, CY - 0.02, -0.56], [X - 0.12, 1.6, BZ + 0.04], [X - 0.05, 1.42, BZ + 0.02]], 0.006, wire));
+    g.add(tube([[x, CY + 0.02, z], [x + 0.06, CY + 0.025, wz], [RBX - 0.12, CY + 0.025, wz], [RBX - 0.05, CY - 0.02, -0.7], [RBX, 1.55, BZ + 0.05], [RBX, RBY + 0.07, BZ + 0.02]], 0.006, wire));
   }
   // ballon piropatronlariga simlar
-  for (const bz of BZS) g.add(tube([[X + 0.04, 1.42, BZ + 0.02], [X + 0.1, 1.44, BZ + 0.06], [BXF + 0.04, 1.46, bz - 0.03], [BXF + 0.035, BYC + 0.225, bz]], 0.006, wire));
+  for (const bz of BZS) g.add(tube([[RBX + 0.06, RBY + 0.07, BZ + 0.02], [RBX + 0.1, 1.78, -0.74], [X - 0.05, 1.84, -0.62], [X, 1.8, bz - 0.04], [BXF + 0.04, 1.6, bz - 0.03], [BXF + 0.035, BYC + 0.225, bz]], 0.006, wire));
   return g;
 }
 

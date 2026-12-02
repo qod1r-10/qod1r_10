@@ -114,6 +114,9 @@ export function buildCoolFlow() {
     small: [...common,
       L(5, 'Termostat (yopiq)', [-3.2, 1.5, 0.32], 'u_thermo', "Suyuqlik 80 °C dan sovuq: termostat yopiq, suyuqlikni radiatorga o'tkazmaydi — dvigatel tezroq qiziydi."),
       L(6, "Aylanib o'tish shlangi", [-3.27, 1.12, 0.22], 'u_bypass', "Termostat yopiqligida suyuqlikni radiatorni chetlab yana nasosga qaytaradi."),
+      L('C', "Sovitish suyuqligi datchiklari", [-3.24, 1.26, -0.36], 'u_coolsens', "Chap suv quvurida: suyuqlik harorati ko'rsatkichi datchigi va suyuqlik qizib ketishi signal lampasi datchigi (TO rasm 14.22)."),
+      L('D', "Bug'-havo klapani", [-3.6, 1.64, 0.65], 'u_steamvalve', "Kengaytiruvchi bakcha tiqinida: suyuqlik qizib bosim oshganda bug'ni chiqaradi, sovib vakuum hosil bo'lganda havoni kiritadi — tizim yorilib ketmaydi va siqilmaydi (TO 6.5.3)."),
+      L('E', "Gidromufta ulagichi", [-3.42, 1.3, 0.18], 'u_cplswitch', "Gidromuftaga moy berilishini boshqaradi: A holatida suyuqlik harorati 86–90 °C ga yetganda ventilyator avtomatik ulanadi, P holatida doimiy ishlaydi, O holatida o'chiriladi (TO 6.5.7.2)."),
     ],
     large: [...common,
       L(5, 'Termostat (ochiq)', [-3.2, 1.5, 0.32], 'u_thermo', "80 °C da ochila boshlab, 93 °C da to'liq ochiladi va issiq suyuqlikni radiatorga yo'naltiradi."),
@@ -122,6 +125,9 @@ export function buildCoolFlow() {
       L(8, 'Pastki shlang', [-3.47, 1.0, -0.32], 'u_hose_low', "Radiatorda sovigan suyuqlikni nasosga qaytaradi."),
       L('A', 'Kengaytiruvchi bakcha', [-3.6, 1.6, 0.6], 'u_tank', "Qiziganda kengaygan suyuqlikni qabul qiladi, tizimni to'ldirib turadi va bug'ni chiqaradi."),
       L('B', 'Ventilyator', [RX - 0.15, RY - 0.3, 0], 'u_fan', "Radiator orqali havo oqimini hosil qiladi; dvigateldan gidromufta orqali aylanadi."),
+      L('C', "Sovitish suyuqligi datchiklari", [-3.24, 1.26, -0.36], 'u_coolsens', "Chap suv quvurida: suyuqlik harorati ko'rsatkichi datchigi va suyuqlik qizib ketishi signal lampasi datchigi (TO rasm 14.22)."),
+      L('D', "Bug'-havo klapani", [-3.6, 1.64, 0.65], 'u_steamvalve', "Kengaytiruvchi bakcha tiqinida: suyuqlik qizib bosim oshganda bug'ni chiqaradi, sovib vakuum hosil bo'lganda havoni kiritadi — tizim yorilib ketmaydi va siqilmaydi (TO 6.5.3)."),
+      L('E', "Gidromufta ulagichi", [-3.42, 1.3, 0.18], 'u_cplswitch', "Gidromuftaga moy berilishini boshqaradi: A holatida suyuqlik harorati 86–90 °C ga yetganda ventilyator avtomatik ulanadi, P holatida doimiy ishlaydi, O holatida o'chiriladi (TO 6.5.7.2)."),
     ],
   };
   return { group: F.group, sets: F.sets, setCircuit: F.setCircuit, update: F.update, labels, get circuit() { return F.circuit; } };

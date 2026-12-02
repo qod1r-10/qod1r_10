@@ -205,7 +205,7 @@ const meshesByPart = new Map();
 // Korpus ichidagi qismlar: korpus yopiq (shaffof emas) turganda ular ko'rinmaydi, shuning uchun chizilmaydi.
 // Bu kadr tezligini bir necha barobar oshiradi (1480 ta detaldan ~1000 tasi ichkarida).
 const INSIDE_PARTS = new Set(['engine', 'crank', 'valvetrain', 'gearbox', 'transfer', 'shafts', 'axles', 'fuel', 'radiator', 'oil', 'acc',
-  'starter', 'ppo', 'winch', 'waterjet', 'driver', 'commander', 'troop_seats', 'stowage', 'radio', 'battery', 'fvu', 'fire']);
+  'starter', 'ppo', 'winch', 'waterjet', 'driver', 'commander', 'troop_seats', 'stowage', 'radio', 'battery', 'fvu', 'fire', 'bilge', 'elec', 'nbc']);
 // Soyani faqat tashqi qismlar tashlaydi (ichkaridagilar soyasi korpus ostida qoladi).
 const CAST_PARTS = new Set(['hull', 'turret', 'wheels', 'side_doors', 'hatch_front', 'hatch_roof', 'trimvane', 'kpvt', 'pkt', 'sight', 'smoke', 'lights', 'vision', 'antenna']);
 const underObj = (o, root) => { for (let a = o; a; a = a.parent) if (a === root) return true; return false; };
