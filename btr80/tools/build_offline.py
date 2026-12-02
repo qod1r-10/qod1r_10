@@ -18,10 +18,10 @@ bundle = bundle.replace('</script', '<\\/script')
 # 2) Modellar va rasmlar (sayt so'raydigan yo'llar bo'yicha)
 MIME = {'.glb': 'model/gltf-binary', '.json': 'application/json', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp'}
 embed = {}
-for folder in ('models', 'img'):
+for folder in ('models', 'img', 'img/to'):
     for f in sorted(os.listdir(os.path.join(ROOT, folder))):
         ext = os.path.splitext(f)[1].lower()
-        if ext not in MIME or f.endswith('.glb.json'):
+        if ext not in MIME or f.endswith('.glb.json') or os.path.isdir(os.path.join(ROOT, folder, f)):
             continue
         data = open(os.path.join(ROOT, folder, f), 'rb').read()
         embed[f'{folder}/{f}'] = [MIME[ext], base64.b64encode(data).decode()]
