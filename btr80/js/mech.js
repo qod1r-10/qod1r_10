@@ -336,21 +336,49 @@ export function buildDiff(A = {}) {
   for (const x of [0.17, 0.25]) { const b = mesh(new THREE.TorusGeometry(0.03, 0.01, 8, 18), COL.bright); b.rotation.y = Math.PI / 2; b.position.set(x, 0, 0); root.add(S(b, 'Yetaklovchi shesternya vali va flanetsi')); }
   const flange = cylX(0.055, 0.02, COL.gearDark, 20); flange.position.set(0.33, 0, 0); root.add(S(flange, 'Yetaklovchi shesternya vali va flanetsi'));
   for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + 0.4; const bt = cylX(0.007, 0.03, COL.steel, 6); bt.position.set(0.335, Math.cos(a) * 0.038, Math.sin(a) * 0.038); root.add(bt); }
-  // differensial korobkasi (ochiq ko'rinishda — ikki yarim jild), krestovina va 4 ta satellit
-  const cage = new THREE.Group(); root.add(S(cage, 'Kulachokli differensial'));
+  // Kulachokli differensial (TO rasm 7.31): 1 — chashka, 2 — tashqi yulduzcha (kulachoklari butun eni bo'ylab),
+  // 3 — ichki yulduzcha (ikki qator kulachok), 4 va 6 — suxarilar (ikki qator), 7 — separator.
+  // Satellit va krestovina yo'q: moment yetaklanuvchi g'ildirakdan separator va suxarilar orqali yulduzchalarga o'tadi.
+  const cage = new THREE.Group(); cage.userData.axis = 'z'; root.add(cage);
   const cupM = mat(COL.gearDark, { metalness: 0.7, roughness: 0.4, side: THREE.DoubleSide });
   for (const s of [-1, 1]) {
-    const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.075, 0.03, 20, 1, true), cupM);
-    cup.rotation.x = Math.PI / 2; cup.position.z = s * 0.075; cage.add(cup);
+    const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.026, 24, 1, true), cupM);
+    cup.rotation.x = Math.PI / 2; cup.position.z = s * 0.047; cage.add(S(cup, 'Differensial chashkasi'));
   }
-  const crossA = mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.15, 8), COL.steel); cage.add(crossA);
-  const crossB = crossA.clone(); crossB.rotation.z = Math.PI / 2; cage.add(crossB);
-  for (const [ax, s] of [['y', 1], ['y', -1], ['x', 1], ['x', -1]]) {
-    const sp = bevel(0.03, 0.026, ax, COL.gearDark, 0.45, -s);
-    sp.position[ax] = s * 0.052; cage.add(sp);
+  // kulachokli profil: r(θ) = r0 + h·cos(nθ) — yulduzcha kulachoklari
+  const wavy = (path, r0, h, n, seg = 120) => {
+    for (let i = 0; i <= seg; i++) { const t = i / seg * Math.PI * 2, r = r0 + h * Math.cos(n * t); i ? path.lineTo(Math.cos(t) * r, Math.sin(t) * r) : path.moveTo(Math.cos(t) * r, Math.sin(t) * r); }
+    return path;
+  };
+  const ext = (shape, depth) => { const g = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: 32 }); g.translate(0, 0, -depth / 2); return g; };
+  // 2 — tashqi yulduzcha: tashqi tomoni silliq, ichida kulachoklar
+  const outerShape = new THREE.Shape(); outerShape.absarc(0, 0, 0.078, 0, Math.PI * 2, false);
+  outerShape.holes.push(wavy(new THREE.Path(), 0.0635, 0.0035, 11));
+  const starOut = new THREE.Group(); starOut.userData.axis = 'z';
+  starOut.add(S(mesh(ext(outerShape, 0.05), COL.gear, { flatShading: true }), 'Tashqi kulachokli yulduzcha'));
+  root.add(starOut);
+  // 3 — ichki yulduzcha: ikki qator kulachok, ichi shlitsli
+  const starIn = new THREE.Group(); starIn.userData.axis = 'z';
+  for (const [z, ph] of [[-0.012, 0], [0.012, Math.PI / 10]]) {
+    const sh = wavy(new THREE.Shape(), 0.0415, 0.0035, 10);
+    const hole = new THREE.Path(); for (let i = 0; i <= 24; i++) { const t = i / 24 * Math.PI * 2, r = i % 2 ? 0.019 : 0.022; i ? hole.lineTo(Math.cos(t) * r, Math.sin(t) * r) : hole.moveTo(Math.cos(t) * r, Math.sin(t) * r); }
+    sh.holes.push(hole);
+    const row = S(mesh(ext(sh, 0.021), COL.gearDark, { flatShading: true }), 'Ichki kulachokli yulduzcha');
+    row.position.z = z; row.rotation.z = ph; starIn.add(row);
   }
-  // yarim o'q shesternyalari va chiqish vallari (shlitsli)
-  const side = [-1, 1].map((s) => { const g = bevel(0.04, 0.028, 'z', COL.gear, 0.4, -s); g.position.z = s * 0.045; root.add(S(g, 'Kulachokli differensial')); return g; });
+  root.add(starIn);
+  // 7 — separator: yulduzchalar orasidagi halqa, chashka bilan birga aylanadi
+  const sep = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.052, 0.05, 36, 1, true), mat(COL.steel, { side: THREE.DoubleSide, metalness: 0.6, roughness: 0.45 }));
+  sep.rotation.x = Math.PI / 2; cage.add(S(sep, 'Differensial separatori'));
+  // 4 va 6 — suxarilar: separator teshiklarida, ikki qatorda; uchlari yulduzchalar kulachoklariga tiraladi
+  const crackerG = new THREE.BoxGeometry(0.021, 0.0075, 0.019);
+  for (const [z, off] of [[-0.012, 0], [0.012, 0.5]]) {
+    for (let i = 0; i < 12; i++) {
+      const t = (i + off) / 12 * Math.PI * 2;
+      const c = mesh(crackerG, COL.bright); c.position.set(Math.cos(t) * 0.0515, Math.sin(t) * 0.0515, z); c.rotation.z = t;
+      cage.add(S(c, 'Differensial suxarilari'));
+    }
+  }
   const outs = [-1, 1].map((s) => {
     const o = new THREE.Group(); o.userData.axis = 'z';
     const sh = mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.16, 12), COL.steel); sh.rotation.x = Math.PI / 2; o.add(sh);
@@ -362,9 +390,10 @@ export function buildDiff(A = {}) {
   if (A.diff) { root.remove(house); root.add(S(diffHousing(A.diff), 'Bosh uzatma karteri')); }
   function update(crank, wheel) {
     const a = wheel * 2.5;
-    spin(ringG, a); cage.rotation.z = a;
+    spin(ringG, a); spin(cage, a);
     spin(pinion, -a * 0.135 / 0.05); pShaft.rotation.x = flange.rotation.x = -a * 0.135 / 0.05;
-    side.forEach((g) => spin(g, a)); outs.forEach((g) => spin(g, a));
+    // to'g'ri harakatda ikkala yulduzcha separator bilan bir xil tezlikda aylanadi (TO 7.5)
+    spin(starOut, a); spin(starIn, a); outs.forEach((g) => spin(g, a));
   }
   return { root, update };
 }

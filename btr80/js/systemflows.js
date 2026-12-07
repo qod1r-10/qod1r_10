@@ -47,14 +47,14 @@ export function buildOilFlow() {
   ];
   const labels = {
     main: [...common,
-      L(3, "To'liq oqimli moy filtri", [-2.55, 1.15, -0.56], 'u_ff', "Bosh magistralga boradigan butun moyni mexanik zarrachalardan tozalaydi."),
+      L(3, "To'liq oqimli moy filtri", [-2.33, 1.25, -0.57], 'u_ff', "Bosh magistralga boradigan butun moyni mexanik zarrachalardan tozalaydi."),
       L(4, 'Bosh moy magistrali', [-2.36, 1.4, 0.45], 'u_engine', "Silindrlar blokidagi kanal: tozalangan moyni barcha ishqalanish nuqtalariga taqsimlaydi."),
       L(5, "Tirsakli val o'zak va shatun podshipniklari", [-3.29, 0.76, 0.03], 'u_engine', "Vkladishlar orasiga bosim bilan kelgan moy moy pardasi hosil qilib, ishqalanishni kamaytiradi va podshipniklarni sovitadi."),
-      L(6, 'Taqsimlash vali podshipniklari', [-2.9, 1.2, 0.3], 'u_engine', "Taqsimlash vali tayanch bo'yinlari magistraldan bosim bilan moylanadi."),
+      L(6, 'Taqsimlash vali podshipniklari', [-2.3, 1.15, 0], 'u_engine', "Taqsimlash vali tayanch bo'yinlari magistraldan bosim bilan moylanadi."),
       L(7, 'Koromislo vtulkalari, shtanga va turtkichlar', [-2.85, 1.24, 0.3], 'u_engine', "Kallakdagi harakatlanuvchi detallarga moy boradi, so'ng shtangalar bo'ylab karterga oqib tushadi."),
       L(8, 'Ventilyator gidromuftasi', [-3.44, 1.46, 0.04], 'u_coupling', "Gidromuftaning ishchi suyuqligi — dvigatel moyi: muftaga moy berilganda ventilyator aylanadi."),
       L(9, 'Kompressor va YuBYoN podshipniklari', [-2.22, 1.5, -0.2], 'u_comp', "Yordamchi agregatlar podshipniklari ham bosh magistraldan moylanadi, moy karterga qaytadi."),
-      L(10, "Moy datchiklari", [-2.55, 1.22, -0.52], 'u_oilsens', "Moy filtri korpusida: moy bosimi ko'rsatkichi datchigi, avariya bosimi signal datchigi va filtr ifloslanishi datchigi; karterda — moy harorati datchigi. Ko'rsatkichlar va signal lampalari haydovchi panelida (TO rasm 14.22)."),
+      L(10, "Moy datchiklari", [-2.44, 1.16, -0.42], 'u_oilsens', "Moy filtri korpusida: moy bosimi ko'rsatkichi datchigi, avariya bosimi signal datchigi va filtr ifloslanishi datchigi; karterda — moy harorati datchigi. Ko'rsatkichlar va signal lampalari haydovchi panelida (TO rasm 14.22)."),
       L(11, "Karter ventilyatsiyasi (sapun)", [-2.97, 1.3, -0.3], 'u_breather', "Karterga sizib o'tgan gazlarni sapun va shlang orqali chiqaradi: karterda bosim oshmaydi, moy salnik va zichlagichlardan siqilib chiqmaydi (TO 6.4.7)."),
     ],
     rad: [...common,

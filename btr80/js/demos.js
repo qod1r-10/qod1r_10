@@ -130,6 +130,7 @@ export const DEMOS = [
     kind: 'Tizim',
     name: 'Moylash tizimi',
     show: ['oil'], xray: [], context: ['engine', 'acc', 'radiator', 'fuel'], faint: ['crank', 'valvetrain'],
+    faintUnits: ['u_muffler'], // oldingi so'ndirgich dvigatel blokini to'smasin
     view: [0.15, 0.55, -1],
     swatches: [['#e0782a', 'issiq moy'], ['#f7d66a', 'sovigan, tozalangan moy'], ['#9a5f2a', 'karterga qaytayotgan moy']],
     desc: "Ishqalanuvchi detallarga moy uzatib, ularning yeyilishini kamaytiradi, sovitadi va tozalaydi. KamAZ-7403 da moylash kombinatsiyalangan: asosiy podshipniklar bosim bilan, silindr devorlari va boshqa detallar sachratib moylanadi.",
@@ -160,6 +161,7 @@ export const DEMOS = [
     name: "Ta'minlash tizimi",
     show: ['fuel'], xray: ['crank'], context: ['engine'], faint: [],
     view: [0.35, 0.7, 1],
+    focus: [[-3.5, 0.6, -1.0], [-1.6, 2.0, 1.0]], // kamera dvigatel va ikki yon bakka qaratiladi (pedal tortqisi butun korpus bo'ylab kadrni kengaytirmasin)
     swatches: [['#ffd24a', 'past bosim'], ['#ff3d24', 'yuqori bosim'], ['#b9a05a', 'qaytayotgan yoqilg\'i']],
     live: 'strokes',
     desc: "Yoqilg'ini saqlaydi, tozalaydi va dvigatel silindrlariga ishlash tartibiga mos ravishda, o'z vaqtida, yuqori bosim bilan, aniq miqdorda purkab beradi. Yoqilg'i: dizel (yozgi L, qishki Z, arktik A).",

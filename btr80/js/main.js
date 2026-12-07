@@ -360,11 +360,15 @@ function applyMeshStates() {
     // o'tadigan qismlari yarim shaffof, dvigatel esa "arvoh" kabi xira ko'rinadi — suyuqlik, moy, yoqilg'i va tok
     // aynan qaysi qismlardan o'tayotgani ko'rinib turadi.
     // "Faqat" atrofdagi BTR qismlarini yashiradi. Namoyishga aloqasi yo'q ichki qismlar chizilmaydi (tezlik uchun).
+    // faintUnits: namoyishda ko'rinishni to'sadigan bo'laklar (masalan, moylashda oldingi so'ndirgich) xira chiziladi
+    const fu = D.faintUnits ? new Set(D.faintUnits) : null;
+    const underUnit = (m) => { for (let o = m; o; o = o.parent) if (fu.has(o.name)) return true; return false; };
     for (const m of meshes) {
       const id = m.userData.part;
       const own = D.show.includes(id) ? 'show' : D.xray.includes(id) ? 'xray' : (D.context || []).includes(id) ? 'context' : D.faint.includes(id) ? 'faint' : null;
       if (own) m.userData.state = !state.xray ? 'show' : XRAY_STATE[own];
       else m.userData.state = state.xray || state.only || m.userData.inside ? 'hidden' : 'dim';
+      if (own && fu && underUnit(m)) m.userData.state = 'faint';
       // ro'yxatdan yoki modeldan tanlangan qism yorishadi, tizimning qolgan qismlari xiralashadi
       if (pickSet) m.userData.state = pickSet.has(m) ? 'focus' : own ? 'context' : m.userData.state;
     }

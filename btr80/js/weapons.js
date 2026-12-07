@@ -33,9 +33,9 @@ export function buildKPVT() {
   const Y = -0.04, X = -0.01;
   // zatvor qutisi (korobka) va qopqoq
   g.add(S(box(0.15, 0.17, 0.78, GUN, X, Y, -0.46), "KPVT zatvor qutisi"));
-  g.add(S(box(0.16, 0.05, 0.62, GUN2, X, Y + 0.11, -0.42), "Lenta qabul qilgich qopqog'i"));          // lenta qabul qilgich qopqog'i
-  g.add(S(box(0.2, 0.06, 0.12, GUN2, X, Y + 0.09, -0.22), "Lenta uzatuvchi mexanizm"));            // lenta uzatuvchi mexanizm
-  for (const z of [-0.68, -0.5, -0.32]) g.add(S(box(0.162, 0.012, 0.02, STEEL, X, Y + 0.09, z), "Lenta qabul qilgich qopqog'i"));
+  g.add(S(box(0.16, 0.05, 0.62, GUN2, X, Y + 0.07, -0.42), "Lenta qabul qilgich qopqog'i"));          // zatvor qutisi ustida yotadi (avval 4 sm yuqorida osilib, minora tomidan chiqib turardi)          // lenta qabul qilgich qopqog'i
+  g.add(S(box(0.2, 0.06, 0.12, GUN2, X, Y + 0.075, -0.22), "Lenta uzatuvchi mexanizm"));            // lenta uzatuvchi mexanizm
+  for (const z of [-0.68, -0.5, -0.32]) g.add(S(box(0.162, 0.012, 0.02, STEEL, X, Y + 0.1, z), "Lenta qabul qilgich qopqog'i"));
   g.add(S(box(0.14, 0.15, 0.06, GUN2, X, Y, -0.88), "Orqa bufer"));                  // orqa bufer
   g.add(S(cylZ(0.035, 0.06, STEEL, X, Y, -0.93), "Orqa bufer"));
   g.add(S(box(0.03, 0.03, 0.16, STEEL, X + 0.095, Y + 0.02, -0.5), "Qayta zaryadlash mexanizmi"));  // qayta zaryadlash dastagi
@@ -47,14 +47,8 @@ export function buildKPVT() {
     const h = box(0.012, 0.012, 0.05, 0x0d0e0f, X + Math.cos(a) * 0.05, Y + Math.sin(a) * 0.05, -0.15 + i * 0.085);
     h.rotation.z = a; g.add(S(h, "Stvol kojuxi"));
   }
-  // patron qutisi va lenta (chap tomonda)
-  const boxX = X + 0.21;
-  g.add(S(box(0.2, 0.24, 0.42, OLIVE, boxX, Y - 0.16, -0.45), "KPVT patron qutisi"));
-  g.add(S(box(0.21, 0.02, 0.43, 0x3c432a, boxX, Y - 0.03, -0.45), "KPVT patron qutisi"));
-  g.add(belt(9, (i) => {
-    const t = i / 8;
-    return [boxX - 0.04 - t * 0.12, Y - 0.04 + Math.sin(t * Math.PI) * 0.09, -0.45 + (i % 2) * 0.004, Math.PI / 2];
-  }, 0, 0.0145, 0.075, 0.035));
+  // KPVT patron qutisi bu yerda chizilmaydi: TO rasm 4.2 bo'yicha u (19-quti ushlagichi bilan) minora ichida,
+  // pulemyotlarning o'ng tomonida turadi — buildTurretInterior ga qarang.
   // gilza chiqarish trubkasi
   const chute = cylZ(0.035, 0.32, STEEL, X, Y - 0.2, -0.38); chute.rotation.x = Math.PI / 2 + 0.9; g.add(S(chute, "Gilza chiqarish trubkasi"));
   g.traverse((o) => { if (o.isMesh) { o.userData.part = 'kpvt'; o.castShadow = true; } });
@@ -143,10 +137,11 @@ export function buildTurretInterior() {
   };
   g.add(S(part(handwheel(0.34, 1.72, 0.1, Math.PI / 2), 'turret'), "Minora burish mexanizmi"));   // burish mexanizmi
   g.add(S(part(handwheel(-0.3, 1.78, 0.25, -Math.PI / 2), 'turret'), "Ko'tarish mexanizmi")); // ko'tarish mexanizmi
-  // patron qutilari (KPVT — o'ngda, PKT — chapda) va gilza trubkalari
+  // patron qutilari: TO rasm 4.2 (yuqoridan) bo'yicha ikkala quti ushlagichi ham pulemyotlarning o'ng tomonida —
+  // 19 (KPVT) oldinroqda, 21 (PKT) undan orqada
   const ammo = (x, z, w, h, d, p) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M(OL)); b.position.set(x, 1.7, z); const lid = new THREE.Mesh(new THREE.BoxGeometry(w + 0.01, 0.02, d + 0.01), M(OL2)); lid.position.set(x, 1.7 + h / 2, z); const grp = new THREE.Group(); grp.add(b, lid); return part(grp, p); };
   g.add(S(ammo(-0.38, 0.0, 0.16, 0.26, 0.36, 'kpvt'), "KPVT patron qutisi"));
-  g.add(S(ammo(0.36, 0.42, 0.12, 0.2, 0.26, 'pkt'), "PKT patron qutisi"));
+  g.add(S(ammo(-0.37, -0.33, 0.12, 0.2, 0.26, 'pkt'), "PKT patron qutisi"));
   // osma o'q otuvchi o'rindig'i (karkas halqasiga ilingan)
   // TO va IE rasm 5.5: o'rindiq minora karkasiga osilgan — yumaloq yumshoq o'rindiq, qiya suyanchiq, ramka, oyoq tayanchi
   const seat = new THREE.Group();

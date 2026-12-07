@@ -1,5 +1,5 @@
 // Tashqi (yaxlit) 3D model uchun detal nomlari: bosilgan nuqta (ichki koordinatalarda: x — old, y — yuqori, z — o'ng)
-// qaysi sohaga tushsa, o'sha detal nomi ko'rsatiladi. Nomlar TO (6-nashr) rasm 3.1, 3.2, 3.4, 4.1, 5.1, 5.10, 14.11 bo'yicha.
+// qaysi sohaga tushsa, o'sha detal nomi ko'rsatiladi. Nomlar TO (6-nashr) rasm 3.1, 3.2, 3.4, 4.1, 4.2, 5.1, 5.10, 14.11 bo'yicha.
 // Soha: [qism yoki '*', nom, xmin, xmax, ymin, ymax, zmin, zmax] — ro'yxatda birinchi mos kelgani olinadi.
 export const HOTSPOTS = [
   // kuzatish lyuklari (old qiya list): oyna va zirhli qopqoq
@@ -18,6 +18,10 @@ export const HOTSPOTS = [
   ['*', "Desant bo'limi yuqori lyukining qopqog'i", -1.05, -0.45, 1.95, 2.25, 0.3, 0.85],
   ['*', "Desant bo'limi yuqori lyukining qopqog'i", -1.05, -0.45, 1.95, 2.25, -0.85, -0.3],
   ['*', "FVU havo olish qalpog'i", -1.45, -1.05, 1.95, 2.3, -0.65, -0.25],
+  // TO rasm 3.4, 17 — antenna kiritish uyasi: modelda alohida 'antenna' qismi (tomchisimon asos, gumbaz va kabel).
+  // Rasm 3.4 dagi 19 (suzishda dvigatel havo olish qalpog'i) tashqi modelda yo'q — uning o'rnida antenna asosi turadi,
+  // shuning uchun unga soha berilmagan (taxminiy nom qo'yilmaydi).
+  ['antenna', "Antenna kiritish uyasi", -1.45, -1.0, 1.95, 2.3, 0.25, 0.95],
   ['*', "Antenna kiritish uyasi", -1.45, -1.0, 1.95, 2.3, 0.5, 0.95],
   ['*', "Havo kirish qopqoqlari (radiatorga)", -2.75, -1.45, 1.9, 2.25, -0.95, 0.95],
   ['*', "Havo chiqish qopqoqlari", -3.4, -2.75, 1.85, 2.25, -0.95, 0.95],
@@ -43,7 +47,10 @@ export const HOTSPOTS = [
   ['lights', "Oldingi fonar (gabarit va burilish ko'rsatkichi)", 2.8, 3.9, 1.0, 1.9, -1.3, 1.3],
   ['lights', "Orqa fonar (gabarit, tormoz signali, burilish ko'rsatkichi)", -4.0, -3.0, 1.0, 2.0, -1.4, 1.4],
   ['*', "Chig'ir trosi chiqadigan lyukning qopqog'i", 3.3, 3.95, 0.6, 1.2, -0.45, 0.45],
-  // minora
+  // minora: TO rasm 4.1 (1 — yoritgich, 2 — pritsel kirish oynasining qopqog'i) va rasm 4.2 (44 — yoritgichni mahkamlash kronshteyni)
+  ['sight', "Yoritgich", 1.1, 1.4, 2.36, 2.55, -0.15, 0.15],
+  ['sight', "Yoritgichni mahkamlash kronshteyni", 1.1, 1.4, 2.2, 2.36, -0.15, 0.15],
+  ['turret', "Pritsel kirish oynasining qopqog'i", 1.12, 1.32, 2.05, 2.3, -0.29, -0.19],
   ['turret', "Minora niqobi (KPVT va PKT o'rnatilgan)", 1.35, 1.9, 1.95, 2.6, -0.45, 0.45],
   ['turret', "Minora (BPU-1)", -1, 3, 0, 4, -2, 2],
 ];
