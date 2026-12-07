@@ -48,9 +48,9 @@ export function buildOilFlow() {
   const labels = {
     main: [...common,
       L(3, "To'liq oqimli moy filtri", [-2.55, 1.15, -0.56], 'u_ff', "Bosh magistralga boradigan butun moyni mexanik zarrachalardan tozalaydi."),
-      L(4, 'Bosh moy magistrali', [-2.72, 0.93, 0.18], 'u_engine', "Silindrlar blokidagi kanal: tozalangan moyni barcha ishqalanish nuqtalariga taqsimlaydi."),
+      L(4, 'Bosh moy magistrali', [-2.36, 1.4, 0.45], 'u_engine', "Silindrlar blokidagi kanal: tozalangan moyni barcha ishqalanish nuqtalariga taqsimlaydi."),
       L(5, "Tirsakli val o'zak va shatun podshipniklari", [-3.29, 0.76, 0.03], 'u_engine', "Vkladishlar orasiga bosim bilan kelgan moy moy pardasi hosil qilib, ishqalanishni kamaytiradi va podshipniklarni sovitadi."),
-      L(6, 'Taqsimlash vali podshipniklari', [-3.05, 1.04, 0.02], 'u_engine', "Taqsimlash vali tayanch bo'yinlari magistraldan bosim bilan moylanadi."),
+      L(6, 'Taqsimlash vali podshipniklari', [-2.9, 1.2, 0.3], 'u_engine', "Taqsimlash vali tayanch bo'yinlari magistraldan bosim bilan moylanadi."),
       L(7, 'Koromislo vtulkalari, shtanga va turtkichlar', [-2.85, 1.24, 0.3], 'u_engine', "Kallakdagi harakatlanuvchi detallarga moy boradi, so'ng shtangalar bo'ylab karterga oqib tushadi."),
       L(8, 'Ventilyator gidromuftasi', [-3.44, 1.46, 0.04], 'u_coupling', "Gidromuftaning ishchi suyuqligi — dvigatel moyi: muftaga moy berilganda ventilyator aylanadi."),
       L(9, 'Kompressor va YuBYoN podshipniklari', [-2.22, 1.5, -0.2], 'u_comp', "Yordamchi agregatlar podshipniklari ham bosh magistraldan moylanadi, moy karterga qaytadi."),
