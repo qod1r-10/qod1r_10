@@ -70,15 +70,16 @@ export function buildCoolFlow() {
   function engineLoop(target, cIn, cMid, cOut) {
     for (const s of [-1, 1]) {
       // nasosdan har bir qator blok g'ilofiga (details.js dagi nasos chiqish quvurlari bo'ylab)
-      seg(target, [PUMP, [-3.3, 1.04, 0.1 * s], [-3.22, 1.1, 0.24 * s], [-3.05, 1.15, 0.3 * s], [-2.92, 1.15, 0.3 * s]], cIn, cIn);
-      // blok g'ilofi (silindrlar atrofida, blok ichida) oldinga
+      seg(target, [PUMP, [-3.3, 1.04, 0.1 * s], [-3.22, 1.1, 0.24 * s], [-3.05, 1.15, 0.3 * s]], cIn, cIn);
+      // blok g'ilofi (qatordagi to'rtala silindr atrofida, blok ichida) maxovik tomonga.
+      // TO rasm 6.59: qatorlar orasida orqada ko'ndalang kanal yo'q — har bir qator suyuqligi o'z kallagiga ko'tariladi
       const block = [];
-      for (let k = 0; k <= 8; k++) block.push([-2.92 + k * 0.059, k % 2 ? 1.16 : 1.14, 0.3 * s]);
+      for (let k = 0; k <= 8; k++) block.push([-3.05 + k * 0.094, k % 2 ? 1.16 : 1.14, 0.3 * s]);
       seg(target, block, cIn, cMid);
-      seg(target, [[-2.45, 1.15, 0.3 * s], [-2.42, 1.165, 0.31 * s], [-2.45, 1.18, 0.31 * s]], cMid, cMid);
-      // kallak g'ilofi orqaga
+      seg(target, [[-2.3, 1.15, 0.3 * s], [-2.27, 1.165, 0.31 * s], [-2.3, 1.18, 0.31 * s]], cMid, cMid);
+      // kallak g'ilofi oldinga (suv yig'uvchi quvurlar tomon)
       const head = [];
-      for (let k = 0; k <= 8; k++) head.push([-2.48 - k * 0.084, 1.18, (k % 2 ? 0.25 : 0.29) * s]);
+      for (let k = 0; k <= 8; k++) head.push([-2.33 - k * 0.1025, 1.18, (k % 2 ? 0.25 : 0.29) * s]);
       seg(target, head, cMid, cOut);
     }
     // suv yig'uvchi quvurlar termostatga (details.js dagi quvurlar bilan bir yo'ldan; kallak ichidan boshlanadi)
@@ -105,7 +106,7 @@ export function buildCoolFlow() {
   // unit — yoyilmada yorliq qaysi bo'lak bilan birga siljishi.
   const L = (n, text, pos, unit, fn) => ({ n, text, pos, unit, fn });
   const common = [
-    L(1, 'Suyuqlik nasosi', [-2.95, 1.33, 0], 'u_pump', "Tirsakli valdan tasma orqali aylanib, suyuqlikni dvigatel g'iloflari va radiator orqali majburan aylantiradi."),
+    L(1, 'Suyuqlik nasosi', [-3.17, 1.03, 0], 'u_pump', "Tirsakli valdan tasma orqali aylanib, suyuqlikni dvigatel g'iloflari va radiator orqali majburan aylantiradi."),
     L(2, "Silindrlar bloki g'ilofi", [-2.75, 0.88, 0.34], 'u_engine', "Silindr gilzalarini o'rab turgan bo'shliq: suyuqlik gilzalar issiqligini olib ketadi."),
     L(3, "Silindrlar kallagi g'ilofi", [-2.45, 1.3, 0.34], 'u_engine', "Kallakdagi yonish kamerasi va klapanlar atrofini sovitadi."),
     L(4, "Suv yig'uvchi quvurlar", [-3.08, 1.31, 0.3], 'u_coll_r', "Ikkala qator kallagidan isigan suyuqlikni yig'ib, termostatga olib boradi."),
@@ -115,19 +116,19 @@ export function buildCoolFlow() {
       L(5, 'Termostat (yopiq)', [-3.2, 1.5, 0.32], 'u_thermo', "Suyuqlik 80 °C dan sovuq: termostat yopiq, suyuqlikni radiatorga o'tkazmaydi — dvigatel tezroq qiziydi."),
       L(6, "Aylanib o'tish shlangi", [-3.27, 1.12, 0.22], 'u_bypass', "Termostat yopiqligida suyuqlikni radiatorni chetlab yana nasosga qaytaradi."),
       L('C', "Sovitish suyuqligi datchiklari", [-3.24, 1.26, -0.36], 'u_coolsens', "Chap suv quvurida: suyuqlik harorati ko'rsatkichi datchigi va suyuqlik qizib ketishi signal lampasi datchigi (TO rasm 14.22)."),
-      L('D', "Bug'-havo klapani", [-3.42, 1.87, 0.67], 'u_steamvalve', "Kengaytiruvchi bakcha tiqinida: suyuqlik qizib bosim oshganda bug'ni chiqaradi, sovib vakuum hosil bo'lganda havoni kiritadi — tizim yorilib ketmaydi va siqilmaydi (TO 6.5.3)."),
-      L('E', "Gidromufta ulagichi", [-3.23, 1.47, 0.19], 'u_cplswitch', "Gidromuftaga moy berilishini boshqaradi: A holatida suyuqlik harorati 86–90 °C ga yetganda ventilyator avtomatik ulanadi, P holatida doimiy ishlaydi, O holatida o'chiriladi (TO 6.5.7.2)."),
+      L('D', "Bug'-havo klapani", [-3.64, 1.58, 0.67], 'u_steamvalve', "Kengaytiruvchi bakcha tiqinida: suyuqlik qizib bosim oshganda bug'ni chiqaradi, sovib vakuum hosil bo'lganda havoni kiritadi — tizim yorilib ketmaydi va siqilmaydi (TO 6.5.3)."),
+      L('E', "Gidromufta ulagichi", [-3.45, 1.17, 0.19], 'u_cplswitch', "Gidromuftaga moy berilishini boshqaradi: A holatida suyuqlik harorati 86–90 °C ga yetganda ventilyator avtomatik ulanadi, P holatida doimiy ishlaydi, O holatida o'chiriladi (TO 6.5.7.2)."),
     ],
     large: [...common,
       L(5, 'Termostat (ochiq)', [-3.2, 1.5, 0.32], 'u_thermo', "80 °C da ochila boshlab, 93 °C da to'liq ochiladi va issiq suyuqlikni radiatorga yo'naltiradi."),
       L(6, 'Yuqori shlang', [-3.34, 1.66, 0.3], 'u_hose_up', "Termostatdan chiqqan issiq suyuqlikni radiatorning yuqori bakchasiga olib boradi."),
       L(7, 'Radiator', [RX, RY + 0.05, -0.42], 'u_radiator', "Issiq suyuqlik yupqa naychalarda oqib, ventilyator haydagan havoga issiqlik beradi va soviydi."),
       L(8, 'Pastki shlang', [-3.47, 1.0, -0.32], 'u_hose_low', "Radiatorda sovigan suyuqlikni nasosga qaytaradi."),
-      L('A', 'Kengaytiruvchi bakcha', [-3.38, 1.77, 0.6], 'u_tank', "Qiziganda kengaygan suyuqlikni qabul qiladi, tizimni to'ldirib turadi va bug'ni chiqaradi."),
-      L('B', 'Ventilyator', [-3.49, 1.64, 0], 'u_fan', "Radiator orqali havo oqimini hosil qiladi; dvigateldan gidromufta orqali aylanadi."),
+      L('A', 'Kengaytiruvchi bakcha', [-3.6, 1.5, 0.6], 'u_tank', "Qiziganda kengaygan suyuqlikni qabul qiladi, tizimni to'ldirib turadi va bug'ni chiqaradi."),
+      L('B', 'Ventilyator', [-3.72, 1.34, 0], 'u_fan', "Radiator orqali havo oqimini hosil qiladi; dvigateldan gidromufta orqali aylanadi."),
       L('C', "Sovitish suyuqligi datchiklari", [-3.24, 1.26, -0.36], 'u_coolsens', "Chap suv quvurida: suyuqlik harorati ko'rsatkichi datchigi va suyuqlik qizib ketishi signal lampasi datchigi (TO rasm 14.22)."),
-      L('D', "Bug'-havo klapani", [-3.42, 1.87, 0.67], 'u_steamvalve', "Kengaytiruvchi bakcha tiqinida: suyuqlik qizib bosim oshganda bug'ni chiqaradi, sovib vakuum hosil bo'lganda havoni kiritadi — tizim yorilib ketmaydi va siqilmaydi (TO 6.5.3)."),
-      L('E', "Gidromufta ulagichi", [-3.23, 1.47, 0.19], 'u_cplswitch', "Gidromuftaga moy berilishini boshqaradi: A holatida suyuqlik harorati 86–90 °C ga yetganda ventilyator avtomatik ulanadi, P holatida doimiy ishlaydi, O holatida o'chiriladi (TO 6.5.7.2)."),
+      L('D', "Bug'-havo klapani", [-3.64, 1.58, 0.67], 'u_steamvalve', "Kengaytiruvchi bakcha tiqinida: suyuqlik qizib bosim oshganda bug'ni chiqaradi, sovib vakuum hosil bo'lganda havoni kiritadi — tizim yorilib ketmaydi va siqilmaydi (TO 6.5.3)."),
+      L('E', "Gidromufta ulagichi", [-3.45, 1.17, 0.19], 'u_cplswitch', "Gidromuftaga moy berilishini boshqaradi: A holatida suyuqlik harorati 86–90 °C ga yetganda ventilyator avtomatik ulanadi, P holatida doimiy ishlaydi, O holatida o'chiriladi (TO 6.5.7.2)."),
     ],
   };
   return { group: F.group, sets: F.sets, setCircuit: F.setCircuit, update: F.update, labels, get circuit() { return F.circuit; } };

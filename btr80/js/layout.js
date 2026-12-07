@@ -8,3 +8,7 @@ export const toPP = (p) => [p[0] - PP_OFF[0], p[1] - PP_OFF[1], p[2]];
 // o't oldirish kaliti haydovchi asboblar panelida ("СТАРТЕР" belgisi o'rnida)
 export const MASSA_SW = [-1.48, 1.53, 0.92];
 export const IGN_KEY = [3.012, 1.244, -0.136];
+// KamAZ-740 korpusiga moslash: porshenlar silindrlar bloki ichida, maxovik maxovik karteri ichida turishi uchun
+// ichki mexanizm (tirsakli val, porshenlar, gaz taqsimlash, forsunkalar) maxovik tomonga shuncha suriladi (engine3d.js).
+// Maxovik gardishiga ilashadigan starter va tirsakli val shkivining vtulkasi ham shu qiymatga moslangan.
+export const V8_DX = 0.185;

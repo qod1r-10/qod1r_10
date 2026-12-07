@@ -26,6 +26,11 @@ const ARMOR = new Set(['hull', 'hatch_front', 'hatch_roof', 'side_doors', 'visio
 export function createExplode(meshes) {
   const S = { on: false, p: 0 };
   const C = new THREE.Vector3(0, 1.2, 0);
+  // o'lchashdan oldin dunyo matritsalari yangilanadi: aks holda yuklangan modellarning masshtabi (masalan, KamAZ dvigateli 0.001)
+  // hali hisobga olinmagan bo'lib, qutilar minglab metr chiqadi va detallar juda uzoqqa uchib ketadi
+  const roots = new Set();
+  for (const m of meshes) { let r = m; while (r.parent) r = r.parent; roots.add(r); }
+  roots.forEach((r) => r.updateMatrixWorld(true));
   // boshqa detalning ichidagi detal (porshen halqasi kabi) ota detal bilan birga siljiydi
   const set = new Set(meshes);
   const list = meshes.filter((m) => { for (let a = m.parent; a; a = a.parent) if (set.has(a)) return false; return true; });
@@ -52,6 +57,8 @@ export function createExplode(meshes) {
       const pb = partBox.get(m.userData.part), gb = grpBox.get(groupKey(m));
       if (pb && gb && !ARMOR.has(m.userData.part)) off.add(gb.getCenter(new THREE.Vector3()).sub(pb.getCenter(new THREE.Vector3())).multiplyScalar(0.9));
     } else off = c.clone().sub(C).multiplyScalar(0.8);
+    // xavfsizlik chegarasi: hech bir detal 4.5 m dan uzoqqa ketmaydi
+    if (off.length() > 4.5) off.setLength(4.5);
     // kichik tasodifiy kechikish — "portlash" tabiiyroq ko'rinadi
     const delay = ((i * 9301 + 49297) % 233280) / 233280 * 0.25;
     return { m, off, delay, applied: new THREE.Vector3() };

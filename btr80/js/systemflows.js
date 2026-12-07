@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { makeFlow } from './coolflow.js';
 import { START_CABLE } from './details.js';
-import { toPP, MASSA_SW, IGN_KEY } from './layout.js';
+import { toPP, MASSA_SW, IGN_KEY, V8_DX } from './layout.js';
 
 const C = (h) => new THREE.Color(h);
 const L = (n, text, pos, unit, fn) => ({ n, text, pos, unit, fn });
@@ -24,7 +24,8 @@ export function buildOilFlow() {
   F.seg('main', [[-2.18, 1.235, -0.16], [-2.16, 1.05, -0.12], [-2.12, 0.9, -0.1]], OIL, OIL_DRAIN, 0.01);
   F.seg('main', [[-2.45, 0.93, 0.12], [-2.45, 1.12, 0.06], [-2.5, 1.26, 0.06], [-2.55, 1.29, 0.06]], OIL_COOL, OIL, 0.008);
   F.seg('main', [[-2.45, 0.93, 0.12], [-2.9, 0.93, 0.12], [-3.3, 0.93, 0.12]], OIL_COOL, OIL_COOL, 0.015);
-  for (const x of [-2.45, -2.66, -2.87, -3.08, -3.29]) F.seg('main', [[x, 0.93, 0.12], [x, 0.86, 0.07], [x, 0.79, 0.01]], OIL_COOL, OIL, 0.01);
+  // tirsakli valning 5 ta o'zak podshipnigi (val dvigatel blokida, layout.js V8_DX)
+  for (const x of [-2.45, -2.61, -2.77, -2.93, -3.09]) F.seg('main', [[x, 0.93, 0.12], [x, 0.86, 0.07], [x, 0.79, 0.01]], OIL_COOL, OIL, 0.01);
   for (const x of [-2.55, -3.0]) F.seg('main', [[x, 0.93, 0.12], [x, 0.97, 0.07], [x, 1.0, 0.02]], OIL_COOL, OIL, 0.009);
   for (const s of [-1, 1]) {
     for (const x of [-2.6, -3.15]) F.seg('main', [[x, 0.93, 0.12], [x, 1.05, 0.18 * s + 0.02], [x, 1.2, 0.28 * s]], OIL_COOL, OIL, 0.01);
@@ -41,21 +42,28 @@ export function buildOilFlow() {
   F.seg('rad', [[-3.6, 1.55, -0.59], [-3.3, 1.47, -0.52], [-3.0, 1.3, -0.35], [-2.96, 1.05, -0.33], [-2.98, 0.8, -0.4], [-3.08, 0.68, -0.44]], OIL_COOL, OIL_COOL);
   F.seg('rad', [[-3.06, 0.64, -0.44], [-2.74, 0.64, -0.44]], OIL_COOL, OIL_COOL, 0.015);
   F.seg('rad', [[-2.74, 0.64, -0.44], [-2.7, 0.56, -0.25], [-2.78, 0.53, -0.03]], OIL_COOL, OIL_DRAIN);
+  // poddondagi moy (28 l tizim sig'imining asosiy qismi): poddon devori namoyishda yarim shaffof, ichida moy sathi ko'rinadi
+  {
+    const sump = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.085, 0.36),
+      new THREE.MeshBasicMaterial({ color: 0xd88a22, transparent: true, opacity: 0.55, depthWrite: false, toneMapped: false }));
+    sump.position.set(-2.63, 0.535, -0.05); sump.renderOrder = 5; sump.raycast = () => {};
+    F.group.add(sump);
+  }
   const common = [
-    L(1, 'Moy poddoni (karter)', [-3.0, 0.48, 0.22], 'u_engine', "Dvigatel moyini saqlaydi; ishqalanish nuqtalaridan oqib tushgan moy shu yerga qaytadi."),
+    L(1, 'Moy poddoni (karter)', [-2.45, 0.5, -0.24], 'u_engine', "Dvigatel moyini saqlaydi; ishqalanish nuqtalaridan oqib tushgan moy shu yerga qaytadi."),
     L(2, "Moy qabul qilgich va moy nasosi", [-2.62, 0.55, 0.1], 'u_oilpump', "Qabul qilgich to'ri orqali moyni so'rib, ikki seksiyali nasos uni bosim bilan tizimga haydaydi: biri — moylashga, ikkinchisi — sovitishga."),
   ];
   const labels = {
     main: [...common,
-      L(3, "To'liq oqimli moy filtri", [-2.33, 1.25, -0.57], 'u_ff', "Bosh magistralga boradigan butun moyni mexanik zarrachalardan tozalaydi."),
-      L(4, 'Bosh moy magistrali', [-2.36, 1.4, 0.45], 'u_engine', "Silindrlar blokidagi kanal: tozalangan moyni barcha ishqalanish nuqtalariga taqsimlaydi."),
-      L(5, "Tirsakli val o'zak va shatun podshipniklari", [-3.29, 0.76, 0.03], 'u_engine', "Vkladishlar orasiga bosim bilan kelgan moy moy pardasi hosil qilib, ishqalanishni kamaytiradi va podshipniklarni sovitadi."),
-      L(6, 'Taqsimlash vali podshipniklari', [-2.3, 1.15, 0], 'u_engine', "Taqsimlash vali tayanch bo'yinlari magistraldan bosim bilan moylanadi."),
+      L(3, "To'liq oqimli moy filtri", [-2.55, 1.15, -0.56], 'u_ff', "Bosh magistralga boradigan butun moyni mexanik zarrachalardan tozalaydi."),
+      L(4, 'Bosh moy magistrali', [-2.72, 0.93, 0.12], 'u_engine', "Silindrlar blokidagi kanal: tozalangan moyni barcha ishqalanish nuqtalariga taqsimlaydi."),
+      L(5, "Tirsakli val o'zak va shatun podshipniklari", [-3.09, 0.76, 0.03], 'u_engine', "Vkladishlar orasiga bosim bilan kelgan moy moy pardasi hosil qilib, ishqalanishni kamaytiradi va podshipniklarni sovitadi."),
+      L(6, 'Taqsimlash vali podshipniklari', [-2.72, 1.0, 0], 'u_engine', "Taqsimlash vali tayanch bo'yinlari magistraldan bosim bilan moylanadi."),
       L(7, 'Koromislo vtulkalari, shtanga va turtkichlar', [-2.85, 1.24, 0.3], 'u_engine', "Kallakdagi harakatlanuvchi detallarga moy boradi, so'ng shtangalar bo'ylab karterga oqib tushadi."),
       L(8, 'Ventilyator gidromuftasi', [-3.44, 1.46, 0.04], 'u_coupling', "Gidromuftaning ishchi suyuqligi — dvigatel moyi: muftaga moy berilganda ventilyator aylanadi."),
       L(9, 'Kompressor va YuBYoN podshipniklari', [-2.22, 1.5, -0.2], 'u_comp', "Yordamchi agregatlar podshipniklari ham bosh magistraldan moylanadi, moy karterga qaytadi."),
-      L(10, "Moy datchiklari", [-2.44, 1.16, -0.42], 'u_oilsens', "Moy filtri korpusida: moy bosimi ko'rsatkichi datchigi, avariya bosimi signal datchigi va filtr ifloslanishi datchigi; karterda — moy harorati datchigi. Ko'rsatkichlar va signal lampalari haydovchi panelida (TO rasm 14.22)."),
-      L(11, "Karter ventilyatsiyasi (sapun)", [-2.97, 1.3, -0.3], 'u_breather', "Karterga sizib o'tgan gazlarni sapun va shlang orqali chiqaradi: karterda bosim oshmaydi, moy salnik va zichlagichlardan siqilib chiqmaydi (TO 6.4.7)."),
+      L(10, "Moy datchiklari", [-2.62, 0.95, -0.45], 'u_oilsens', "Moy filtri korpusida: moy bosimi ko'rsatkichi datchigi, avariya bosimi signal datchigi va filtr ifloslanishi datchigi; karterda — moy harorati datchigi. Ko'rsatkichlar va signal lampalari haydovchi panelida (TO rasm 14.22)."),
+      L(11, "Karter ventilyatsiyasi (sapun)", [-2.82, 0.78, -0.3], 'u_breather', "Karterga sizib o'tgan gazlarni sapun va shlang orqali chiqaradi: karterda bosim oshmaydi, moy salnik va zichlagichlardan siqilib chiqmaydi (TO 6.4.7)."),
     ],
     rad: [...common,
       L(3, 'Markazdan qochma moy filtri', [-3.1, 1.16, -0.47], 'u_cf', "Rotor moy bosimi ta'sirida tez aylanib, moydagi mayda zarrachalarni markazdan qochma kuch bilan devorlarga ajratadi."),
@@ -127,10 +135,10 @@ export function buildStartFlow() {
   // massa: akkumulyator minusi → uzgich kontakti → korpus
   F.seg('massa', [[-1.72, 1.76, 0.98], [-1.64, 1.72, 0.95], [-1.54, 1.62, 0.89], [mx - 0.03, my + 0.02, fz - 0.012], [mx + 0.03, my + 0.02, fz - 0.012], [mx + 0.06, my - 0.03, fz], [mx + 0.06, my - 0.08, mz + 0.1], [mx + 0.05, my - 0.1, mz + 0.16]].map(toPP), AMP2, AMP, 0.011);
   for (const k of ['starter', 'cold']) F.seg(k, cable, AMP2, AMP, 0.016);
-  F.seg('starter', [[-2.62, 0.72, 0.32], [-2.5, 0.62, 0.3], [-2.38, 0.6, 0.25]], AMP, AMP, 0.012);
+  F.seg('starter', [[-2.62, 0.72, 0.32], [-2.5, 0.62, 0.3], [-2.38, 0.6, 0.25]].map(([x, y, z]) => [x + V8_DX, y, z]), AMP, AMP, 0.012); // starter V8_DX ga surilgan
   // boshqaruv toki: kalitdan (asboblar panelidan) pol ostidan tortish relesiga
   const k0 = IGN_KEY;
-  F.seg('starter', [[k0[0] - 0.02, k0[1], k0[2]], [2.9, 1.05, -0.05], [2.75, 0.8, 0.2], [2.4, 0.76, 0.45], [-0.9, 0.76, 0.5], [-1.6, 0.95, 0.55], [-2.2, 1.04, 0.45], [-2.38, 1.03, 0.34]].map(toPP), CTRL, CTRL, 0.008);
+  F.seg('starter', [[k0[0] - 0.02, k0[1], k0[2]], [2.9, 1.05, -0.05], [2.75, 0.8, 0.2], [2.4, 0.76, 0.45], [-0.9, 0.76, 0.5], [-1.6, 0.95, 0.55], [-2.2 + V8_DX, 1.04, 0.45], [-2.38 + V8_DX, 1.03, 0.34]].map(toPP), CTRL, CTRL, 0.008);
   // dvigatel ishlagach: generatordan akkumulyatorga (zaryadlash) va iste'molchilarga
   F.seg('gen', [[-3.36, 1.04, -0.32], [-3.3, 1.25, -0.25], [-3.05, 1.48, 0.0], [-2.7, 1.52, 0.35], toPP([-2.25, 1.8, 0.85]), toPP([-2.1, 1.76, 0.92])], GEN, GEN, 0.013);
   F.seg('cold', [cable[1], [-2.6, 1.45, 0.4], [-3.05, 1.45, 0.2], [-3.25, 1.43, 0.16]], AMP, AMP, 0.01);
@@ -144,9 +152,9 @@ export function buildStartFlow() {
       batL(2),
       L(3, "O't oldirish kaliti", toPP(IGN_KEY), 'u_ignkey', "I holatda asboblar va boshqaruv zanjirlari ulanadi; II (START) holatda tortish relesiga boshqaruv toki beriladi. Qo'yib yuborilsa, kalit o'zi I holatga qaytadi."),
       L(4, 'Kuch kabeli', [-2.27, 1.0, 0.66], 'u_cable', "Akkumulyatordan starterga bir necha yuz amperli ishga tushirish tokini o'tkazadi."),
-      L(5, 'Starter tortish relesi', [-2.5, 0.78, 0.33], 'u_starter', "Boshqaruv toki kelganda shesternyani maxovik gardishiga kiritadi va kuch kontaktlarini tutashtirib, starter elektrodvigateliga tok beradi."),
-      L(6, 'Starter elektrodvigateli', [-2.68, 0.5, 0.33], 'u_starter', "Ketma-ket qo'zg'atishli doimiy tok dvigateli: tirsakli valni dvigatel o't oladigan tezlikda aylantiradi."),
-      L(7, 'Shesternya va maxovik tishli gardishi', [-2.33, 0.52, 0.2], 'u_starter', "Shesternya gardishga ilashib tirsakli valni aylantiradi; dvigatel ishlagach erkin yurish muftasi starterni himoya qiladi va shesternya maxovikdan chiqadi."),
+      L(5, 'Starter tortish relesi', [-2.5 + V8_DX, 0.78, 0.33], 'u_starter', "Boshqaruv toki kelganda shesternyani maxovik gardishiga kiritadi va kuch kontaktlarini tutashtirib, starter elektrodvigateliga tok beradi."),
+      L(6, 'Starter elektrodvigateli', [-2.68 + V8_DX, 0.5, 0.33], 'u_starter', "Ketma-ket qo'zg'atishli doimiy tok dvigateli: tirsakli valni dvigatel o't oladigan tezlikda aylantiradi."),
+      L(7, 'Shesternya va maxovik tishli gardishi', [-2.33 + V8_DX, 0.52, 0.2], 'u_starter', "Shesternya gardishga ilashib tirsakli valni aylantiradi; dvigatel ishlagach erkin yurish muftasi starterni himoya qiladi va shesternya maxovikdan chiqadi."),
       L(8, 'Generator', [-3.48, 1.1, -0.32], 'u_gen', "Ikkita generator (chap va o'ng) dvigatel ishlagach tasma orqali aylanadi: barcha iste'molchilarni tok bilan ta'minlaydi va akkumulyatorlarni zaryadlaydi; har birining kuchlanishini o'z rele-regulyatori ushlab turadi (TO rasm 14.2)."),
     ],
     cold: [

@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { kamazCasing } from './assets.js';
+import { V8_DX } from './layout.js';
 
 export async function loadV8(fetchBuffer) {
   const [buf, meta] = await Promise.all([
@@ -72,7 +73,7 @@ export function buildV8(asset, kamaz) {
   inner.scale.setScalar(K);
   inner.rotation.y = -Math.PI / 2;
   const ax = meta.crankAxis, zMid = 27;
-  inner.position.set(zMid * K, -0.16 - ax[1] * K, -ax[0] * K);
+  inner.position.set(zMid * K + V8_DX, -0.16 - ax[1] * K, -ax[0] * K);
   root.add(inner);
 
   const byName = {};
@@ -163,7 +164,7 @@ export function buildV8(asset, kamaz) {
   front.position.set(-0.53, -0.1, 0); casing.push(front);
   if (kamaz) root.add(kamazCasing(kamaz)); // haqiqiy KamAZ-740 korpusi
 
-  else casing.forEach((m) => { m.userData.casing = true; m.userData.part = 'engine'; m.castShadow = true; root.add(m); });
+  else casing.forEach((m) => { m.position.x += V8_DX; m.userData.casing = true; m.userData.part = 'engine'; m.castShadow = true; root.add(m); });
   // Silindr ichidagi gaz ("Qo'shimcha" namoyishida): porshen tepasidan kallakkacha bo'lgan hajm,
   // rangi takt bo'yicha o'zgaradi — kiritilgan havo, siqilgan havo, yonish, ishlatilgan gazlar.
   const gas = new THREE.Group(); gas.name = 'v8gas'; gas.visible = false;

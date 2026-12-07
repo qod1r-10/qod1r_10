@@ -146,7 +146,7 @@ let grid;
 const stage = new THREE.Group(); stage.visible = false; scene.add(stage);
 {
   const top = new THREE.Mesh(new THREE.CylinderGeometry(4.6, 4.75, 0.14, 96), new THREE.MeshStandardMaterial({ color: 0x2b2e31, metalness: 0.6, roughness: 0.35 }));
-  top.position.y = -0.07; top.receiveShadow = true; stage.add(top);
+  top.position.y = -0.07; top.receiveShadow = false; stage.add(top);
   const rim = new THREE.Mesh(new THREE.TorusGeometry(4.68, 0.035, 10, 120), new THREE.MeshStandardMaterial({ color: 0xc9a24a, metalness: 0.9, roughness: 0.25, emissive: 0x3a2a08 }));
   rim.rotation.x = Math.PI / 2; rim.position.y = 0.0; stage.add(rim);
   const base = new THREE.Mesh(new THREE.CylinderGeometry(4.9, 5.0, 0.06, 96), new THREE.MeshStandardMaterial({ color: 0x15171a, roughness: 0.8 }));
@@ -363,12 +363,18 @@ function applyMeshStates() {
     // faintUnits: namoyishda ko'rinishni to'sadigan bo'laklar (masalan, moylashda oldingi so'ndirgich) xira chiziladi
     const fu = D.faintUnits ? new Set(D.faintUnits) : null;
     const underUnit = (m) => { for (let o = m; o; o = o.parent) if (fu.has(o.name)) return true; return false; };
+    // xrayUnits: boshqa qismga tegishli, lekin namoyishda raqam bilan ko'rsatiladigan bo'laklar (masalan, o't oldirishda generator)
+    const xu = D.xrayUnits ? new Set(D.xrayUnits) : null;
+    const inXU = (m) => { for (let o = m; o; o = o.parent) if (xu.has(o.name)) return true; return false; };
     for (const m of meshes) {
       const id = m.userData.part;
-      const own = D.show.includes(id) ? 'show' : D.xray.includes(id) ? 'xray' : (D.context || []).includes(id) ? 'context' : D.faint.includes(id) ? 'faint' : null;
+      let own = D.show.includes(id) ? 'show' : D.xray.includes(id) ? 'xray' : (D.context || []).includes(id) ? 'context' : D.faint.includes(id) ? 'faint' : null;
+      if (!own && xu && inXU(m)) own = 'xray';
       if (own) m.userData.state = !state.xray ? 'show' : XRAY_STATE[own];
       else m.userData.state = state.xray || state.only || m.userData.inside ? 'hidden' : 'dim';
       if (own && fu && underUnit(m)) m.userData.state = 'faint';
+      // seeSubs: ichini ko'rsatish kerak bo'lgan detal (masalan, moylashda moy poddoni) yarim shaffof
+      if (own && D.seeSubs && D.seeSubs.includes(subOf(m))) m.userData.state = 'see';
       // ro'yxatdan yoki modeldan tanlangan qism yorishadi, tizimning qolgan qismlari xiralashadi
       if (pickSet) m.userData.state = pickSet.has(m) ? 'focus' : own ? 'context' : m.userData.state;
     }
@@ -635,7 +641,9 @@ function syncCatLabels() {
     let best = null, bv = -1; const sz = new THREE.Vector3();
     for (const m of ms) { box.makeEmpty().expandByObject(m); if (box.isEmpty()) continue; box.getSize(sz); const v = sz.x * sz.y * sz.z + 1e-6 * (sz.x + sz.y + sz.z); if (v > bv) { bv = v; best = box.clone(); } }
     if (!best) return null;
-    return { n: i + 1, text: p.name, fn: firstSentence(p.desc), local: best.applyMatrix4(inv).getCenter(new THREE.Vector3()), partId: p.id, meshSet: new Set(ms) };
+    // nuqta detalning ustki yuzasida: markaz ko'pincha boshqa detal ichida qolib, raqam havoda osilgandek ko'rinardi
+    const lb = best.applyMatrix4(inv), local = lb.getCenter(new THREE.Vector3()); local.y = lb.max.y;
+    return { n: i + 1, text: p.name, fn: firstSentence(p.desc), local, partId: p.id, meshSet: new Set(ms) };
   }).filter(Boolean);
   makeLabelEls(list);
   labelsEl.hidden = !state.labels;
@@ -1172,6 +1180,8 @@ function frame() {
   // podium faqat umumiy ko'rinishda: yoyilma, yurgizish, kesim yoki namoyishda qismlar yer ostiga kirib ketmasligi uchun yashiriladi
   stage.visible = stageOn && !explode.state.on && explode.state.p < 0.01 && !drive.state.on && !drive.state.flow && !cut.state.on && !state.demo;
   if (grid) grid.visible = !stage.visible;
+  // podium ustida soya tekisligi yashiriladi: ikkalasi y=0 da turib bir-birini almashib chizardi (soya titrardi)
+  ground.visible = !stage.visible && !drive.state.on;
   controls.update();
 
   const pulse = reduceMotion ? 0.45 : 0.38 + 0.22 * Math.sin(t * 3.4);

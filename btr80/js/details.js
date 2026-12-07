@@ -1,7 +1,7 @@
 // O'zimiz yasagan batafsil detallar: haydovchi asboblar paneli (ko'rsatkichlari jonli),
 // R-163-50U radiostansiyasi, filtr-ventilyatsiya qurilmasi, suv-reaktiv harakatlantirgich (parragi aylanadi).
 import * as THREE from 'three';
-import { toPP } from './layout.js';
+import { toPP, V8_DX } from './layout.js';
 
 const M = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, metalness: 0.45, roughness: 0.55, ...o });
 const box = (w, h, d, m) => new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
@@ -493,7 +493,9 @@ export function buildAccessories() {
   const cp = unit('u_cpulley');
   const cpul = cylX(0.1, 0.07, pulleyM, 36); cpul.position.set(XP - 0.015, 0.78, 0); cp.add(cpul);
   for (const dx of [-0.032, 0.002]) { const gr = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.006, 6, 36), metal(0x3c4044)); gr.rotation.y = Math.PI / 2; gr.position.set(XP + dx, 0.78, 0); cp.add(gr); }
-  const hub = cylX(0.03, 0.14, metal(STEEL)); hub.position.set(-3.49, 0.78, 0); cp.add(hub);
+  // vtulka shkivni tirsakli valning oldingi uchiga ulaydi: val uchi agregat koordinatasida x = -3.35 + V8_DX (layout.js)
+  const hubX0 = -3.56, hubX1 = -3.35 + V8_DX + 0.02;
+  const hub = cylX(0.03, hubX1 - hubX0, metal(STEEL)); hub.position.set((hubX0 + hubX1) / 2, 0.78, 0); cp.add(hub);
   // suyuqlik nasosi shkivi (nasos vali tasmalar tekisligigacha uzaytirilgan)
   const pp = unit('u_ppulley');
   const ppul = cylX(0.06, 0.03, pulleyM, 28); ppul.position.set(XP, 0.98, 0); pp.add(ppul);
@@ -680,12 +682,13 @@ export function buildLubrication() {
    Elektr starter maxovik tishli gardishini aylantiradi; sovuq havoda kiritish kollektorlaridagi
    alangali shamlar (elektrofakel) havoni qizdiradi. Dizelda yoqilg'i siqilgan qaynoq havoda o'zi alangalanadi. */
 // Kuch kabeli: o'ng bortdagi akkumulyator qisqichidan (korpusda) starter tortish relesigacha (agregatda)
-export const START_CABLE = [[...toPP([-2.1, 1.76, 0.92])], [...toPP([-2.0, 1.55, 0.78])], [...toPP([-2.05, 1.25, 0.62])], [...toPP([-2.3, 1.08, 0.45])], [-2.62, 0.74, 0.34]];
+export const START_CABLE = [[...toPP([-2.1, 1.76, 0.92])], [...toPP([-2.0, 1.55, 0.78])], [...toPP([-2.05, 1.25, 0.62])], [...toPP([-2.3 + V8_DX, 1.08, 0.45])], [-2.62 + V8_DX, 0.74, 0.34]];
 export function buildStarter() {
   const g = new THREE.Group();
   const unit = (name) => { const u = new THREE.Group(); u.name = name; u.userData.unit = true; g.add(u); return u; };
   const bodyM = M(0x3f4447, { metalness: 0.55, roughness: 0.45 });
   const st = unit('u_starter');
+  st.position.x = V8_DX; // starter maxovik karteriga o'rnatilgan: shesternya maxovik gardishi qarshisida (layout.js)
   const body = cyl(0.065, 0.065, 0.26, bodyM, 24); body.rotation.z = Math.PI / 2; body.position.set(-2.58, 0.6, 0.3); st.add(body);
   const endc = cyl(0.05, 0.065, 0.04, M(DARK), 24); endc.rotation.z = Math.PI / 2; endc.position.set(-2.73, 0.6, 0.3); st.add(endc);
   const sol = cyl(0.035, 0.035, 0.16, M(0x6b7075, { metalness: 0.6 }), 18); sol.rotation.z = Math.PI / 2; sol.position.set(-2.55, 0.69, 0.32); st.add(sol); // tortish relesi

@@ -131,6 +131,7 @@ export const DEMOS = [
     name: 'Moylash tizimi',
     show: ['oil'], xray: [], context: ['engine', 'acc', 'radiator', 'fuel'], faint: ['crank', 'valvetrain'],
     faintUnits: ['u_muffler'], // oldingi so'ndirgich dvigatel blokini to'smasin
+    seeSubs: ['Moy poddoni (karter)'], // 1 — poddon yarim shaffof: ichidagi moy ko'rinadi
     view: [0.15, 0.55, -1],
     swatches: [['#e0782a', 'issiq moy'], ['#f7d66a', 'sovigan, tozalangan moy'], ['#9a5f2a', 'karterga qaytayotgan moy']],
     desc: "Ishqalanuvchi detallarga moy uzatib, ularning yeyilishini kamaytiradi, sovitadi va tozalaydi. KamAZ-7403 da moylash kombinatsiyalangan: asosiy podshipniklar bosim bilan, silindr devorlari va boshqa detallar sachratib moylanadi.",
@@ -195,6 +196,7 @@ export const DEMOS = [
     kind: 'Tizim',
     name: "O't oldirish (ishga tushirish) tizimi",
     show: ['starter'], xray: ['battery', 'crank'], context: ['engine'], faint: [],
+    xrayUnits: ['u_gen'], // 8 — generator (o't olgandan keyin tokni u beradi)
     view: [0.1, 0.5, 1],
     focus: [[-3.3, 0.75, -0.6], [-1.55, 1.95, 1.1]], // kamera dvigatel atrofiga qaratiladi (akkumulyator oldinda, kabel bo'ylab)
     swatches: [['#ffe14d', 'akkumulyator toki'], ['#9fd3ff', 'boshqaruv toki (kalitdan)'], ['#6dff8a', 'generator toki'], ['#ffd24a', 'yoqilg\'i']],
