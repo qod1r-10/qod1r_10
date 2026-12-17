@@ -50,8 +50,14 @@ Asosiy manba: **joriy yil** bo'yicha dehqonlar kiritgan ekin rejasi (ekin turi, 
 4. Dehqon ekmoqchi bo'lgan ekin «ortiqcha xavfi» ro'yxatida bo'lsa, tizim muqobil ekinlarni tavsiya qiladi (masalan, sabzi, piyoz). Tavsiya ulushi kam ekilgan va talabi yuqori ekinlardan tanlanadi.
 5. Qo'shni mahalla va boshqa hududlar ekinlari ham ko'rinadi. Tizim ular ulushini ham hisobga oladi.
 
-**Ochiq savollar:**
-- «Chegara» (me'yor) qiymati qanday belgilanadi: qo'lda (hokimlik yoki vazirlik) yoki oldingi yil va iste'mol hajmiga qarab avtomatik?
+**Chegarani tizim o'zi hisoblaydi (qoida):**
+- Har bir ekin uchun **talab ulushi** hisoblanadi: shu ekinning respublika iste'moli (oldingi yil va o'sish tendensiyasi asosida) jami iste'molning necha foizini tashkil etishi.
+- Har bir ekin uchun **rejalashtirilgan ulush** hisoblanadi: joriy yilda kiritilgan ekin maydoni jami maydonning necha foizi.
+- Agar rejalashtirilgan ulush talab ulushidan **20% dan ortiq** yuqori bo'lsa, ekin «ortiqcha xavfi» deb belgilanadi.
+- Agar rejalashtirilgan ulush talab ulushidan **20% dan ortiq** past bo'lsa, ekin «yetishmovchilik xavfi» deb belgilanadi.
+- 20% oralig'i boshlang'ich qiymat. Demo ma'lumotlarida sinab ko'rib, o'zgartirish mumkin.
+
+**Ochiq savol:**
 - Dehqon ekin rejasini qachon kiritadi va o'zgartirishi mumkinmi?
 - Tavsiya faqat ekin turi bo'yicha bo'ladimi, yoki hudud tuprog'i va maydoniga ham qaraydimi?
 
