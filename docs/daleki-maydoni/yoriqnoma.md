@@ -57,8 +57,11 @@ Asosiy manba: **joriy yil** bo'yicha dehqonlar kiritgan ekin rejasi (ekin turi, 
 - Agar rejalashtirilgan ulush talab ulushidan **20% dan ortiq** past bo'lsa, ekin «yetishmovchilik xavfi» deb belgilanadi.
 - 20% oralig'i boshlang'ich qiymat. Demo ma'lumotlarida sinab ko'rib, o'zgartirish mumkin.
 
-**Ochiq savol:**
-- Dehqon ekin rejasini qachon kiritadi va o'zgartirishi mumkinmi?
+**Ekin rejasini o'zgartirish qoidasi:**
+- Dehqon ekin rejasini istalgan vaqtda kiritishi va o'zgartirishi mumkin.
+- Rejani o'zgartirish faqat oyning boshida yoki oyning o'rtasida amalga oshiriladi.
+- Dehqon o'zgartirish kiritmoqchi bo'lsa, avval o'zgartirish so'rovini yuboradi. So'rov tasdiqlangach, o'zgarish kuchga kiradi.
+- Shu tariqa ekin tarkibidagi o'zgarishlar oyiga ikki marta ko'rinadi va statistika barqaror bo'ladi.
 - Tavsiya faqat ekin turi bo'yicha bo'ladimi, yoki hudud tuprog'i va maydoniga ham qaraydimi?
 
 ## 6. Hozirgi bosqich va hakaton
