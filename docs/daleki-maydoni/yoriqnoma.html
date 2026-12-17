@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daleki maydoni: loyiha yo'riqnomasi</title>
+<style>
+  :root { --ink:#1d2b24; --mute:#5b6b63; --accent:#2f7a4f; --soft:#eef6f1; --line:#d7e3dc; --warn:#8a5a00; --warn-soft:#fbf3dc; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif; color:var(--ink); background:#f7faf8; line-height:1.6; }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 32px 20px 64px; }
+  header { border-bottom: 3px solid var(--accent); margin-bottom: 28px; padding-bottom: 16px; }
+  header h1 { margin: 0 0 6px; font-size: 28px; }
+  header p { margin: 0; color: var(--mute); }
+  .badge { display:inline-block; margin-top:10px; padding:4px 10px; border-radius:999px; background:var(--soft); color:var(--accent); font-size:13px; font-weight:600; }
+  h2 { font-size: 20px; margin: 36px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--line); color: var(--accent); }
+  p, li { font-size: 16px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px 20px; margin: 14px 0; }
+  .rule { background: var(--soft); border-left: 4px solid var(--accent); border-radius: 8px; padding: 14px 18px; margin: 14px 0; }
+  .open { background: var(--warn-soft); border-left: 4px solid var(--warn); border-radius: 8px; padding: 14px 18px; margin: 14px 0; }
+  table { width: 100%; border-collapse: collapse; background:#fff; border:1px solid var(--line); border-radius:10px; overflow:hidden; margin: 12px 0; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: var(--soft); font-size: 14px; }
+  td { font-size: 15px; }
+  .steps { counter-reset: s; list-style: none; padding: 0; }
+  .steps li { counter-increment: s; position: relative; padding: 10px 12px 10px 48px; margin: 8px 0; background:#fff; border:1px solid var(--line); border-radius:10px; }
+  .steps li::before { content: counter(s); position:absolute; left:12px; top:10px; width:24px; height:24px; border-radius:50%; background:var(--accent); color:#fff; font-size:13px; font-weight:700; text-align:center; line-height:24px; }
+  .note { color: var(--mute); font-size: 14px; }
+  code { background:#eef1ef; padding:1px 6px; border-radius:4px; font-size: 14px; }
+  footer { margin-top: 40px; color: var(--mute); font-size: 13px; border-top: 1px solid var(--line); padding-top: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>Daleki maydoni: loyiha yo'riqnomasi</h1>
+  <p>Oziq-ovqat xavfsizligi, iqtisodiy xavfsizlik yo'nalishidagi veb-platforma</p>
+  <span class="badge">Qoralama v0.1 · Ishchi nom</span>
+</header>
+
+<p class="note">Ishchi nom: <b>Daleki maydoni</b>. Muqobil nom: «Aqlli zara». Nom keyin o'zgartiriladi.</p>
+
+<h2>1. Loyihaning mazmuni</h2>
+<p>Platforma oziq-ovqat xavfsizligini ta'minlaydi, xususan iqtisodiy xavfsizlik yo'nalishida ishlaydi. Dehqonlar qaysi ekinni ekishni o'zi ko'radi. Hokimlik, vazirlik va tahlilchilar esa ekinlar tarkibini shaffof kuzatadi.</p>
+<div class="card">
+  <p><b>Muammo:</b> dehqonlar qaysi ekinni ekishni bilmaydi va odatda o'tgan yilgi ekinni (masalan, kartoshka) qayta ekadi. Ko'p dehqon bir xil ekinni ekgach, yil oxirida o'sha mahsulot ortiqcha bo'lib ketadi, boshqa mahsulotlar esa yetishmaydi.</p>
+  <p><b>Yechim:</b> platforma respublika miqyosida har bir ekin qancha maydonga ekilayotganini ko'rsatadi va dehqonga qaysi ekinni ekish foydaliligini tavsiya qiladi.</p>
+</div>
+
+<h2>2. Maqsadlar</h2>
+<ul>
+  <li>Ekinlar tarkibini respublika, viloyat va tuman kesimida shaffof qilish.</li>
+  <li>Ortiqcha va yetishmovchi mahsulotlarni oldindan ko'rsatish.</li>
+  <li>Dehqonga ekin bo'yicha asosli tavsiya berish.</li>
+  <li>Hokimlik, vazirlik va tahlilchilarga qaror qabul qilish uchun ma'lumot berish.</li>
+</ul>
+
+<h2>3. Foydalanuvchilar va rollar</h2>
+<table>
+  <thead><tr><th>Rol</th><th>Nima qiladi</th></tr></thead>
+  <tbody>
+    <tr><td><b>Dehqon</b></td><td>O'z xo'jaligi bo'yicha ekin maydonlari va rejasini kiritadi, tavsiyalarni ko'radi</td></tr>
+    <tr><td><b>Tuman (hokimlik)</b></td><td>O'z tumani bo'yicha ekinlar holatini ko'radi, kiritilgan ma'lumotlarni tekshiradi</td></tr>
+    <tr><td><b>Viloyat va respublika (vazirlik)</b></td><td>Hudud kesimida tahlil, ortiqcha va yetishmovchi mahsulotlar monitoringi</td></tr>
+    <tr><td><b>Tahlilchi</b></td><td>Ma'lumotlarni ko'radi, tahlil va hisobot tayyorlaydi</td></tr>
+  </tbody>
+</table>
+<p class="note">Rollar soni va huquqlari keyinroq aniqlanadi.</p>
+
+<h2>4. Ma'lumot oqimi</h2>
+<ol class="steps">
+  <li>Dehqon platformaga kiradi va ekin ma'lumotlarini kiritadi (ekin turi, maydon, hudud).</li>
+  <li>Tizim ma'lumotlarni tekshiradi (majburiy maydonlar, mantiqiy xatolar).</li>
+  <li>Ma'lumotlar tuman, viloyat va respublika bo'yicha yig'iladi.</li>
+  <li>Tizim har bir ekinning ulushini (foizini) hisoblaydi.</li>
+  <li>Tizim ortiqcha va yetishmovchi ekinlarni aniqlaydi.</li>
+  <li>Dehqonga tavsiya ko'rsatiladi.</li>
+  <li>Hokimlik, vazirlik va tahlilchilar hisobot va grafiklarni ko'radi.</li>
+</ol>
+
+<h2>5. Tavsiya logikasi</h2>
+<div class="rule">
+  <p><b>Asosiy manba:</b> joriy yil bo'yicha dehqonlar kiritgan ekin rejasi (ekin turi, maydon, hudud). Oldingi yil ma'lumoti fon sifatida ishlatiladi.</p>
+</div>
+<ol class="steps">
+  <li>Har bir ekinning hudud va respublika bo'yicha ulushi (foizi) hisoblanadi.</li>
+  <li>Ekin ulushi <b>chegaradan yuqori</b> bo'lsa, u «ortiqcha xavfi» deb belgilanadi. Masalan, kartoshka hududda haddan tashqari ko'p ekilgan.</li>
+  <li>Ekin ulushi <b>chegaradan past</b> bo'lsa, u «yetishmovchilik xavfi» deb belgilanadi.</li>
+  <li>Dehqon ekmoqchi bo'lgan ekin «ortiqcha xavfi» ro'yxatida bo'lsa, tizim muqobil ekinlarni tavsiya qiladi (masalan, sabzi, piyoz). Tavsiya ulushi kam ekilgan va talabi yuqori ekinlardan tanlanadi.</li>
+  <li>Qo'shni mahalla va boshqa hududlar ekinlari ham ko'rinadi. Tizim ularning ulushini ham hisobga oladi.</li>
+</ol>
+
+<h3>Chegarani tizim o'zi hisoblaydi</h3>
+<div class="card">
+  <ul>
+    <li>Har bir ekin uchun <b>talab ulushi</b> hisoblanadi: shu ekinning respublika iste'moli (oldingi yil va o'sish tendensiyasi asosida) jami iste'molning necha foizini tashkil etishi.</li>
+    <li>Har bir ekin uchun <b>rejalashtirilgan ulush</b> hisoblanadi: joriy yilda kiritilgan ekin maydoni jami maydonning necha foizi.</li>
+    <li>Rejalashtirilgan ulush talab ulushidan <b>20% dan ortiq</b> yuqori bo'lsa, ekin «ortiqcha xavfi» deb belgilanadi.</li>
+    <li>Rejalashtirilgan ulush talab ulushidan <b>20% dan ortiq</b> past bo'lsa, ekin «yetishmovchilik xavfi» deb belgilanadi.</li>
+  </ul>
+  <p class="note">20% boshlang'ich qiymat. Demo ma'lumotlarida sinab ko'rib, o'zgartirish mumkin.</p>
+</div>
+
+<h3>Ekin rejasini o'zgartirish qoidasi</h3>
+<div class="rule">
+  <ul>
+    <li>Dehqon ekin rejasini istalgan vaqtda kiritishi va o'zgartirishi mumkin.</li>
+    <li>Rejani o'zgartirish faqat oyning boshida yoki oyning o'rtasida kuchga kiradi.</li>
+    <li>Dehqon o'zgartirish so'rovini yuboradi. So'rov avtomatik tasdiqlanadi va saqlanadi.</li>
+    <li>Tasdiqlangan o'zgarish keyingi ruxsat etilgan sanada (oy boshi yoki o'rtasi) avtomatik kuchga kiradi.</li>
+    <li>Dehqonga o'zgarish sanasidan oldin eslatma yuboriladi, shunda so'rov unutilmaydi.</li>
+    <li>Shu tariqa ekin tarkibidagi o'zgarishlar oyiga ikki marta ko'rinadi va statistika barqaror bo'ladi.</li>
+  </ul>
+</div>
+
+<h2>6. Hozirgi bosqich va hakaton</h2>
+<ul>
+  <li><b>Platforma:</b> hozircha veb-ilova. Hakatonda yutilsa, keyin veb-sayt, mobil ilova va botlar yaratiladi.</li>
+  <li><b>Hudud:</b> interfeys butun respublika uchun quriladi.</li>
+  <li><b>Ma'lumot:</b> haqiqiy ma'lumotlar hali yo'q. Demo uchun Toshkent shahrining bitta tumani bo'yicha taxminiy statistika kiritiladi.</li>
+</ul>
+
+<h2>7. Ochiq savollar</h2>
+<div class="open">
+  <ol>
+    <li>Tavsiya ekin turi bo'yicha bo'ladimi, yoki hudud tuprog'i va maydoniga ham qaraydimi?</li>
+    <li>Dehqonning yer maydoni, tuprog'i yoki sug'orish turi tavsiyaga ta'sir qiladimi?</li>
+    <li>Dehqon kiritgan ekin ma'lumotini kim tasdiqlaydi, yoki tasdiqlash shart emasmi?</li>
+    <li>Dehqonlar identifikatsiyasi qanday bo'ladi (login, telefon, STIR)?</li>
+    <li>Demo uchun qaysi tuman tanlanadi?</li>
+    <li>Hakaton taqdimotida eng muhim ko'rsatkich qaysi bo'lishi kerak?</li>
+  </ol>
+</div>
+
+<h2>8. Keyingi qadamlar</h2>
+<ol class="steps">
+  <li>Ochiq savollarga javob olish.</li>
+  <li>Ma'lumot modelini yozish (dehqon, xo'jalik, ekin, maydon, hudud).</li>
+  <li>Demo ma'lumotlarni tayyorlash.</li>
+  <li>Birinchi ekran prototipini qurish: dehqon kiritish va tavsiya sahifasi.</li>
+</ol>
+
+<footer>Qoralama v0.1 · Daleki maydoni · Yo'riqnomaning Markdown versiyasi: <code>yoriqnoma.md</code></footer>
+
+</div>
+</body>
+</html>
