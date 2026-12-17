@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daleki maydoni</title>
+<style>
+  :root { --ink:#1d2b24; --mute:#5b6b63; --accent:#2f7a4f; --soft:#eef6f1; --line:#d7e3dc; --red:#b03a2e; --red-soft:#f9e1de; --green:#2f7a4f; --green-soft:#dff2e6; --amber:#8a5a00; --amber-soft:#fbf3dc; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: "Segoe UI", system-ui, Arial, sans-serif; color:var(--ink); background:#f7faf8; line-height:1.5; }
+  header { background:#fff; border-bottom:3px solid var(--accent); padding:14px 20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
+  header h1 { margin:0; font-size:20px; }
+  header span { color:var(--mute); font-size:13px; }
+  nav button { border:1px solid var(--line); background:#fff; padding:8px 14px; border-radius:8px; cursor:pointer; font-size:14px; margin-left:6px; }
+  nav button.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+  main { max-width:960px; margin:0 auto; padding:20px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin-bottom:16px; }
+  .card h2 { font-size:16px; margin:0 0 10px; }
+  .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(200px,1fr)); gap:12px; }
+  label { display:block; font-size:13px; color:var(--mute); margin-bottom:10px; }
+  input, select { width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:8px; font-size:15px; margin-top:4px; }
+  button.act { background:var(--accent); color:#fff; border:0; padding:9px 16px; border-radius:8px; cursor:pointer; font-size:15px; }
+  button.act:hover { opacity:.9; }
+  button.sm { background:#fff; border:1px solid var(--line); padding:4px 10px; border-radius:6px; cursor:pointer; font-size:12px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); }
+  th { background:var(--soft); font-weight:600; }
+  td.r, th.r { text-align:right; }
+  .tag { display:inline-block; padding:2px 9px; border-radius:999px; font-size:12px; font-weight:600; }
+  .t-ort { background:var(--red-soft); color:var(--red); }
+  .t-yet { background:var(--amber-soft); color:var(--amber); }
+  .t-ok { background:var(--green-soft); color:var(--green); }
+  .bar { height:8px; background:var(--soft); border-radius:6px; overflow:hidden; min-width:120px; }
+  .bar i { display:block; height:100%; background:var(--accent); }
+  .note { color:var(--mute); font-size:13px; }
+  .rec { background:var(--soft); border-left:4px solid var(--accent); padding:12px 14px; border-radius:8px; margin-top:10px; }
+  .hidden { display:none; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Daleki maydoni</h1>
+    <span>Ekin rejasi va tavsiya · demo: Toshkent sh., Chilonzor tumani</span>
+  </div>
+  <nav>
+    <button data-tab="farmer" class="on">Dehqon</button>
+    <button data-tab="analyst">Tahlilchi / hokimlik</button>
+  </nav>
+</header>
+
+<main>
+
+<!-- ============ DEHQON ============ -->
+<section id="tab-farmer">
+  <div class="card">
+    <h2>Ekin rejasini kiritish</h2>
+    <div class="grid">
+      <label>Dehqon ismi
+        <input id="fName" placeholder="Masalan: Karim aka">
+      </label>
+      <label>Mahalla
+        <input id="fMah" placeholder="Masalan: Al-Xorazmiy">
+      </label>
+      <label>Ekin turi
+        <select id="fCrop"></select>
+      </label>
+      <label>Maydon (ga)
+        <input id="fArea" type="number" min="0" step="0.1" placeholder="0.0">
+      </label>
+    </div>
+    <button class="act" id="btnSave">Rejani saqlash</button>
+    <span class="note" id="saveMsg"></span>
+  </div>
+
+  <div class="card">
+    <h2>Mening rejam</h2>
+    <table>
+      <thead><tr><th>Ekin</th><th class="r">Maydon (ga)</th><th>Holat</th><th></th></tr></thead>
+      <tbody id="myPlan"></tbody>
+    </table>
+    <p class="note" id="myEmpty"></p>
+  </div>
+
+  <div class="card">
+    <h2>Tavsiya</h2>
+    <div id="recBox"><p class="note">Avval ekin rejasini kiriting.</p></div>
+  </div>
+
+  <div class="card">
+    <h2>Ekin rejasini o'zgartirish so'rovi</h2>
+    <p class="note">Rejani istalgan vaqtda o'zgartirish mumkin. O'zgarish oyning boshida yoki o'rtasida (1-sana yoki 15-sana) kuchga kiradi. So'rov avtomatik tasdiqlanadi.</p>
+    <div class="grid">
+      <label>Yangi ekin
+        <select id="rCrop"></select>
+      </label>
+      <label>Yangi maydon (ga)
+        <input id="rArea" type="number" min="0" step="0.1">
+      </label>
+    </div>
+    <button class="act" id="btnReq">So'rov yuborish</button>
+    <span class="note" id="reqMsg"></span>
+    <h2 style="margin-top:16px">Kutilayotgan o'zgarishlar</h2>
+    <table>
+      <thead><tr><th>Ekin</th><th class="r">Maydon</th><th>Kuchga kirish sanasi</th></tr></thead>
+      <tbody id="reqList"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ TAHLILCHI ============ -->
+<section id="tab-analyst" class="hidden">
+  <div class="card">
+    <h2>Respublika bo'yicha ekin tarkibi (demo)</h2>
+    <p class="note">Ulush: har bir ekin jami maydonning necha foizi. «Talab ulushi» — iste'mol asosida taxminiy me'yor. Farq 20% dan oshsa, ekin belgilanadi.</p>
+    <table>
+      <thead><tr><th>Ekin</th><th class="r">Talab ulushi</th><th class="r">Rejalashtirilgan ulush</th><th class="r">Farq</th><th>Holat</th></tr></thead>
+      <tbody id="analystTable"></tbody>
+    </table>
+    <p class="note" id="totalNote"></p>
+  </div>
+  <div class="card">
+    <h2>Dehqonlar kiritgan rejalar</h2>
+    <table>
+      <thead><tr><th>Dehqon</th><th>Mahalla</th><th>Ekin</th><th class="r">Maydon (ga)</th></tr></thead>
+      <tbody id="allPlans"></tbody>
+    </table>
+  </div>
+</section>
+
+</main>
+
+<script>
+"use strict";
+
+/* ===== Demo ma'lumotlar ===== */
+// Talab ulushi (%): iste'mol asosida taxminiy qiymat (demo)
+const CROPS = [
+  { name: "Kartoshka", demand: 25 },
+  { name: "Sabzi",     demand: 12 },
+  { name: "Piyoz",     demand: 10 },
+  { name: "Pomidor",   demand: 12 },
+  { name: "Bodring",   demand: 10 },
+  { name: "Karam",     demand: 8  },
+  { name: "Sarimsoq",  demand: 5  },
+  { name: "Bulg'or qalampiri", demand: 8 },
+  { name: "Boshqa",    demand: 10 }
+];
+const LIMIT = 0.20; // 20% chegara
+const KEY = "daleki-maydoni-demo-v1";
+
+// Demo: boshqa dehqonlar rejasi (Chilonzor tumani)
+const SEED = [
+  { id: 1, name: "Sobir aka",  mah: "Al-Xorazmiy", crop: "Kartoshka", area: 3.0 },
+  { id: 2, name: "Nodira opa", mah: "Bog'iston",   crop: "Kartoshka", area: 2.5 },
+  { id: 3, name: "Akmal aka",  mah: "Navruz",      crop: "Kartoshka", area: 2.0 },
+  { id: 4, name: "Gulnora opa",mah: "Al-Xorazmiy", crop: "Sabzi",     area: 1.2 },
+  { id: 5, name: "Jasur aka",  mah: "Bog'iston",   crop: "Piyoz",     area: 1.0 },
+  { id: 6, name: "Dilshod aka",mah: "Navruz",      crop: "Pomidor",   area: 1.5 },
+  { id: 7, name: "Malika opa", mah: "Yangi hayot", crop: "Bodring",   area: 0.8 },
+  { id: 8, name: "Otabek aka", mah: "Yangi hayot", crop: "Karam",     area: 0.6 }
+];
+
+/* ===== Holat (localStorage) ===== */
+let S = load();
+function load() {
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY));
+    if (s && s.plans) return s;
+  } catch (e) {}
+  return { plans: SEED.slice(), requests: [], nextId: 100 };
+}
+function save() { localStorage.setItem(KEY, JSON.stringify(S)); }
+
+/* ===== Yordamchilar ===== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const f1 = x => (Math.round(x * 10) / 10).toFixed(1);
+
+// Keyingi kuchga kirish sanasi: 1-sana yoki 15-sana
+function nextEffective(today = new Date()) {
+  const d = today.getDate();
+  const y = today.getFullYear(), m = today.getMonth();
+  let target;
+  if (d < 1) target = new Date(y, m, 1);
+  else if (d < 15) target = new Date(y, m, 15);
+  else target = new Date(y, m + 1, 1);
+  return target;
+}
+const fmtDate = d => `${String(d.getDate()).padStart(2,"0")}.${String(d.getMonth()+1).padStart(2,"0")}.${d.getFullYear()}`;
+
+/* ===== Hisoblash ===== */
+// Har bir ekinning rejalashtirilgan ulushi
+function shares() {
+  const total = S.plans.reduce((s, p) => s + p.area, 0);
+  const map = {};
+  CROPS.forEach(c => map[c.name] = { area: 0, share: 0 });
+  S.plans.forEach(p => { if (map[p.crop]) map[p.crop].area += p.area; });
+  CROPS.forEach(c => map[c.name].share = total ? (map[c.name].area / total) * 100 : 0);
+  return { total, map };
+}
+// Holat: farq nisbiy 20% dan oshsa belgilanadi
+function status(share, demand) {
+  if (share === 0 && demand === 0) return "ok";
+  const diff = (share - demand) / (demand || 1);
+  if (diff > LIMIT) return "ort";
+  if (diff < -LIMIT) return "yet";
+  return "ok";
+}
+function tagFor(st) {
+  if (st === "ort") return '<span class="tag t-ort">Ortiqcha xavfi</span>';
+  if (st === "yet") return '<span class="tag t-yet">Yetishmovchilik xavfi</span>';
+  return '<span class="tag t-ok">Me’yorda</span>';
+}
+
+/* ===== Dehqon: render ===== */
+function renderCropSelects() {
+  const opts = CROPS.map(c => `<option value="${esc(c.name)}">${esc(c.name)}</option>`).join("");
+  $("fCrop").innerHTML = opts;
+  $("rCrop").innerHTML = opts;
+}
+
+function renderMyPlan() {
+  const mine = S.plans.filter(p => p.mine);
+  $("myPlan").innerHTML = mine.map(p => `
+    <tr><td>${esc(p.crop)}</td><td class="r">${f1(p.area)}</td>
+    <td>${tagFor(status(shares().map[p.crop].share, CROPS.find(c=>c.name===p.crop).demand))}</td>
+    <td><button class="sm" data-del="${p.id}">O'chirish</button></td></tr>`).join("");
+  $("myEmpty").textContent = mine.length ? "" : "Hali ekin rejasi kiritilmagan.";
+}
+
+function renderRecommendation() {
+  const mine = S.plans.filter(p => p.mine);
+  if (!mine.length) { $("recBox").innerHTML = '<p class="note">Avval ekin rejasini kiriting.</p>'; return; }
+  const { map } = shares();
+  const risky = mine.filter(p => status(map[p.crop].share, CROPS.find(c=>c.name===p.crop).demand) === "ort");
+  if (!risky.length) {
+    $("recBox").innerHTML = `<div class="rec">Rejangiz me’yorda. Ortiqcha xavfi yo'q.</div>`;
+    return;
+  }
+  // Yetishmovchi va talabi yuqori, lekin kam ekilgan ekinlarni tavsiya qilamiz
+  const under = CROPS
+    .filter(c => status(map[c.name].share, c.demand) === "yet")
+    .sort((a, b) => b.demand - a.demand)
+    .map(c => c.name);
+  const names = risky.map(p => p.crop).join(", ");
+  $("recBox").innerHTML = `<div class="rec">
+    <b>${esc(names)}</b> hududda haddan tashqari ko'p ekilgan. Quyidagi ekinlarni ekish tavsiya etiladi:
+    <br><b>${under.length ? esc(under.join(", ")) : "Hozircha aniq tavsiya yo'q"}</b></div>`;
+}
+
+function renderReqs() {
+  const mine = S.requests.filter(r => r.mine);
+  $("reqList").innerHTML = mine.map(r => `
+    <tr><td>${esc(r.crop)}</td><td class="r">${f1(r.area)}</td><td>${fmtDate(new Date(r.effective))}</td></tr>`).join("")
+    || `<tr><td colspan="3" class="note">Kutilayotgan o'zgarish yo'q.</td></tr>`;
+}
+
+function renderFarmer() {
+  renderCropSelects();
+  renderMyPlan();
+  renderRecommendation();
+  renderReqs();
+}
+
+/* ===== Tahlilchi: render ===== */
+function renderAnalyst() {
+  const { total, map } = shares();
+  $("analystTable").innerHTML = CROPS.map(c => {
+    const m = map[c.name];
+    const diff = c.demand ? ((m.share - c.demand) / c.demand) * 100 : 0;
+    return `<tr>
+      <td>${esc(c.name)}</td>
+      <td class="r">${f1(c.demand)}%</td>
+      <td class="r">${f1(m.share)}%</td>
+      <td class="r">${(diff>=0?"+":"")+f1(diff)}%</td>
+      <td>${tagFor(status(m.share, c.demand))}</td></tr>`;
+  }).join("");
+  $("totalNote").textContent = `Jami kiritilgan maydon: ${f1(total)} ga · dehqonlar soni: ${S.plans.length}`;
+  $("allPlans").innerHTML = S.plans.map(p => `
+    <tr><td>${esc(p.name)}</td><td>${esc(p.mah)}</td><td>${esc(p.crop)}</td><td class="r">${f1(p.area)}</td></tr>`).join("");
+}
+
+/* ===== Hodisalar ===== */
+document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x === b));
+  $("tab-farmer").classList.toggle("hidden", b.dataset.tab !== "farmer");
+  $("tab-analyst").classList.toggle("hidden", b.dataset.tab !== "analyst");
+  if (b.dataset.tab === "analyst") renderAnalyst();
+}));
+
+$("btnSave").addEventListener("click", () => {
+  const name = $("fName").value.trim(), mah = $("fMah").value.trim();
+  const crop = $("fCrop").value, area = parseFloat($("fArea").value);
+  if (!name || !mah || !(area > 0)) { $("saveMsg").textContent = "Ism, mahalla va maydonni to'ldiring."; return; }
+  S.plans.push({ id: S.nextId++, name, mah, crop, area, mine: true });
+  save();
+  $("saveMsg").textContent = "Saqlandi.";
+  $("fArea").value = "";
+  renderFarmer();
+});
+
+$("myPlan").addEventListener("click", e => {
+  const id = e.target.dataset.del;
+  if (!id) return;
+  S.plans = S.plans.filter(p => String(p.id) !== id);
+  save(); renderFarmer();
+});
+
+$("btnReq").addEventListener("click", () => {
+  const crop = $("rCrop").value, area = parseFloat($("rArea").value);
+  if (!(area > 0)) { $("reqMsg").textContent = "Yangi maydonni kiriting."; return; }
+  const eff = nextEffective();
+  S.requests.push({ id: S.nextId++, crop, area, effective: eff.toISOString(), mine: true });
+  // Tasdiqlangan so'rov: sana kelganda rejaga qo'llanadi (demo uchun darhol ko'rsatiladi)
+  $("reqMsg").textContent = `So'rov tasdiqlandi. ${fmtDate(eff)} da kuchga kiradi.`;
+  $("rArea").value = "";
+  save(); renderReqs();
+});
+
+renderFarmer();
+</script>
+</body>
+</html>
