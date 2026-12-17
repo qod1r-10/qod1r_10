@@ -42,12 +42,18 @@ Rollar soni va huquqlari keyinroq aniqlanadi.
 
 Tavsiya ekin bo'yicha beriladi. Qoralama qoida:
 
-- Har bir ekinning respublika bo'yicha ulushi hisoblanadi.
-- Ulush **me'yordan yuqori** bo'lsa, ekin «ortiqcha xavfi» deb belgilanadi.
-- Ulush **me'yordan past** bo'lsa, ekin «yetishmovchilik xavfi» deb belgilanadi.
-- Dehqonga yetishmovchi ekinlar tavsiya etiladi.
+Asosiy manba: **joriy yil** bo'yicha dehqonlar kiritgan ekin rejasi (ekin turi, maydon, hudud). Oldingi yil ma'lumoti fon sifatida ishlatiladi.
 
-**Ochiq savol:** «me'yor» qanday aniqlanadi (iste'mol hajmi, oldingi yil ma'lumoti, hosildorlik, narx, yoki boshqa mezon)? Buni hal qilish kerak.
+1. Har bir ekinning hudud va respublika bo'yicha ulushi (foizi) hisoblanadi.
+2. Ekin ulushi **chegaradan yuqori** bo'lsa, u «ortiqcha xavfi» deb belgilanadi (masalan, kartoshka hududda haddan tashqari ko'p ekilgan).
+3. Ekin ulushi **chegaradan past** bo'lsa, u «yetishmovchilik xavfi» deb belgilanadi.
+4. Dehqon ekmoqchi bo'lgan ekin «ortiqcha xavfi» ro'yxatida bo'lsa, tizim muqobil ekinlarni tavsiya qiladi (masalan, sabzi, piyoz). Tavsiya ulushi kam ekilgan va talabi yuqori ekinlardan tanlanadi.
+5. Qo'shni mahalla va boshqa hududlar ekinlari ham ko'rinadi. Tizim ular ulushini ham hisobga oladi.
+
+**Ochiq savollar:**
+- «Chegara» (me'yor) qiymati qanday belgilanadi: qo'lda (hokimlik yoki vazirlik) yoki oldingi yil va iste'mol hajmiga qarab avtomatik?
+- Dehqon ekin rejasini qachon kiritadi va o'zgartirishi mumkinmi?
+- Tavsiya faqat ekin turi bo'yicha bo'ladimi, yoki hudud tuprog'i va maydoniga ham qaraydimi?
 
 ## 6. Hozirgi bosqich va hakaton
 
