@@ -60,7 +60,9 @@ Asosiy manba: **joriy yil** bo'yicha dehqonlar kiritgan ekin rejasi (ekin turi, 
 **Ekin rejasini o'zgartirish qoidasi:**
 - Dehqon ekin rejasini istalgan vaqtda kiritishi va o'zgartirishi mumkin.
 - Rejani o'zgartirish faqat oyning boshida yoki oyning o'rtasida amalga oshiriladi.
-- Dehqon o'zgartirish kiritmoqchi bo'lsa, avval o'zgartirish so'rovini yuboradi. So'rov tasdiqlangach, o'zgarish kuchga kiradi.
+- Dehqon o'zgartirish kiritmoqchi bo'lsa, o'zgartirish so'rovini yuboradi. So'rov avtomatik tasdiqlanadi va saqlanadi.
+- Tasdiqlangan o'zgarish oyning keyingi ruxsat etilgan sanasida (boshi yoki o'rtasi) avtomatik kuchga kiradi.
+- Dehqonga o'zgarish sanasidan oldin eslatma yuboriladi, shunda so'rov unutilmaydi.
 - Shu tariqa ekin tarkibidagi o'zgarishlar oyiga ikki marta ko'rinadi va statistika barqaror bo'ladi.
 - Tavsiya faqat ekin turi bo'yicha bo'ladimi, yoki hudud tuprog'i va maydoniga ham qaraydimi?
 
