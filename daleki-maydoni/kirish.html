@@ -85,7 +85,68 @@
 <body>
 
 <!-- Fon: piksel uslubidagi manzara (quyosh, tog'lar, dala, daryo, aylanadigan tegirmon) -->
-<canvas id="bg" class="scene" aria-hidden="true"></canvas>
+<svg class="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <!-- Osmon -->
+  <rect width="1600" height="900" fill="#bfeaff"/>
+  <!-- Quyosh va nurlari -->
+  <g stroke="#ffc107" stroke-width="12" stroke-linecap="round">
+    <line x1="1330" y1="40" x2="1330" y2="10"/><line x1="1330" y1="300" x2="1330" y2="330"/>
+    <line x1="1200" y1="170" x2="1170" y2="170"/><line x1="1460" y1="170" x2="1490" y2="170"/>
+    <line x1="1236" y1="76" x2="1214" y2="54"/><line x1="1424" y1="264" x2="1446" y2="286"/>
+    <line x1="1424" y1="76" x2="1446" y2="54"/><line x1="1236" y1="264" x2="1214" y2="286"/>
+  </g>
+  <circle cx="1330" cy="170" r="95" fill="#ffd23f" stroke="#f4a300" stroke-width="8"/>
+  <!-- Bulutlar -->
+  <g fill="#ffffff" stroke="#c7ecfa" stroke-width="6">
+    <ellipse cx="260" cy="170" rx="110" ry="45"/><ellipse cx="200" cy="182" rx="70" ry="40"/><ellipse cx="330" cy="186" rx="70" ry="38"/>
+    <ellipse cx="800" cy="120" rx="90" ry="36"/><ellipse cx="745" cy="130" rx="55" ry="30"/><ellipse cx="860" cy="132" rx="55" ry="30"/>
+  </g>
+  <!-- Tog'lar, qor cho'qqilari bilan -->
+  <g stroke="#4f7fd0" stroke-width="8" stroke-linejoin="round">
+    <polygon points="-40,560 260,300 560,560" fill="#a9c8ff"/>
+    <polygon points="420,560 760,260 1100,560" fill="#8fb6f7"/>
+    <polygon points="980,560 1290,330 1640,560" fill="#a9c8ff"/>
+  </g>
+  <g fill="#ffffff" stroke="#4f7fd0" stroke-width="6" stroke-linejoin="round">
+    <polygon points="212,342 260,300 308,342 286,336 260,352 234,336"/>
+    <polygon points="708,298 760,260 812,298 788,292 760,308 732,292"/>
+    <polygon points="1244,358 1290,330 1336,358 1316,352 1290,368 1264,352"/>
+  </g>
+  <!-- Yumshoq tepalik -->
+  <path d="M0,520 C200,440 400,480 600,500 S1000,440 1200,500 S1500,460 1600,480 L1600,900 L0,900Z" fill="#9ee3a6" stroke="#4fb06b" stroke-width="8"/>
+  <!-- Dala -->
+  <path d="M0,640 C300,580 700,620 1000,600 S1450,570 1600,610 L1600,900 L0,900Z" fill="#8ed66a" stroke="#4fa03a" stroke-width="8"/>
+  <g fill="none" stroke="#6fbf4f" stroke-width="6" stroke-linecap="round">
+    <path d="M0,720 C400,690 800,740 1600,700"/>
+    <path d="M0,800 C500,770 1000,820 1600,790"/>
+    <path d="M0,870 C600,850 1100,880 1600,860"/>
+  </g>
+  <!-- Daryo -->
+  <path d="M1080,900 C1110,820 1180,800 1230,760 C1280,720 1330,710 1380,680 C1420,660 1470,650 1500,640 L1600,640 L1600,900Z" fill="#5ec8ff" stroke="#2f8fd0" stroke-width="8" stroke-linejoin="round"/>
+  <!-- Butalar -->
+  <g fill="#5cbf5c" stroke="#3a8f3a" stroke-width="6">
+    <circle cx="1480" cy="600" r="38"/><circle cx="1520" cy="580" r="44"/><circle cx="1556" cy="606" r="34"/>
+    <circle cx="90" cy="600" r="30"/><circle cx="120" cy="584" r="38"/>
+  </g>
+  <!-- Tegirmon -->
+  <g transform="translate(300 0)">
+    <path d="M-70,650 L-40,380 L40,380 L70,650 Z" fill="#ffe7b3" stroke="#b57a2a" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M-62,380 L0,280 L62,380 Z" fill="#ff8a65" stroke="#c9532f" stroke-width="8" stroke-linejoin="round"/>
+    <rect x="-18" y="560" width="36" height="90" rx="18" fill="#b57a2a"/>
+    <circle cx="0" cy="470" r="14" fill="#b57a2a"/>
+    <g transform="translate(0 300)">
+      <g class="spin">
+        <g fill="#fff8e7" stroke="#b57a2a" stroke-width="6">
+          <rect x="-14" y="-100" width="28" height="92" rx="14"/>
+          <rect x="-14" y="-100" width="28" height="92" rx="14" transform="rotate(90)"/>
+          <rect x="-14" y="-100" width="28" height="92" rx="14" transform="rotate(180)"/>
+          <rect x="-14" y="-100" width="28" height="92" rx="14" transform="rotate(270)"/>
+        </g>
+      </g>
+      <circle r="13" fill="#ffd23f" stroke="#b57a2a" stroke-width="6"/>
+    </g>
+  </g>
+</svg>
 
 <!-- Yuqori panel -->
 <div class="topbar">
@@ -185,117 +246,6 @@
 
 <script>
 "use strict";
-
-/* ===== Piksel fon ===== */
-// Kadr ekran nisbatiga mos o'lchamda chiziladi (balandligi 90 piksel), keyin butun ekranga kattalashtiriladi.
-const bgCanvas = document.getElementById("bg");
-const bgCtx = bgCanvas.getContext("2d");
-bgCtx.imageSmoothingEnabled = false;
-const PH = 90;
-let PW = 160;
-const pix = document.createElement("canvas");
-const pg = pix.getContext("2d");
-
-function rect(x, y, w, h, c) { pg.fillStyle = c; pg.fillRect(Math.round(x), Math.round(y), w, h); }
-function pixelCircle(cx, cy, r, c) {
-  for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++)
-    if (x * x + y * y <= r * r) rect(cx + x, cy + y, 1, 1, c);
-}
-function cloud(x, y, w) {
-  rect(x + 2, y, w - 4, 2, "#ffffff");
-  rect(x, y + 2, w, 3, "#ffffff");
-  rect(x, y + 4, w, 1, "#cfe9f5");
-}
-// Piksel tog': cho'qqi tepada, qor bilan
-function mountain(cx, base, h, body, snow) {
-  for (let i = 0; i <= h; i++) {
-    const half = Math.round(i * 0.85);
-    rect(cx - half, base - i, half * 2 + 1, 1, i > h - 3 ? snow : body);
-  }
-}
-function drawFrame(frame) {
-  const W = PW;
-  pg.clearRect(0, 0, W, PH);
-
-  // Osmon: ko'k pog'onalar
-  const sky = ["#7fc8ee", "#98d5f2", "#b4e1f6", "#cdeff8", "#e3f6f4", "#f1faea"];
-  sky.forEach((c, i) => rect(0, i * 9, W, 9, c));
-
-  // Quyosh: o'ng yuqorida
-  pixelCircle(W - 16, 14, 10, "#fff1b8");
-  pixelCircle(W - 16, 14, 7, "#ffcf4a");
-
-  // Bulutlar
-  cloud(Math.round(W * 0.12), 14, 20);
-  cloud(Math.round(W * 0.3), 7, 12);
-
-  // Uzoq tog'lar: yashil-kulrang
-  mountain(Math.round(W * 0.2), 52, 20, "#8fb39a", "#f5fbf6");
-  mountain(Math.round(W * 0.45), 52, 15, "#a2c2a4", "#f5fbf6");
-  mountain(Math.round(W * 0.7), 52, 19, "#8fb39a", "#f5fbf6");
-  mountain(Math.round(W * 0.95), 52, 14, "#a2c2a4", "#f5fbf6");
-  // Yaqin tog': to'qroq yashil
-  mountain(Math.round(W * 0.06), 58, 12, "#5e8f76", "#eef7f1");
-  mountain(Math.round(W * 0.6), 58, 10, "#5e8f76", "#eef7f1");
-
-  // Dala: yashil qatorlar
-  for (let y = 58; y < PH; y++) {
-    const band = (y - 58) % 4 < 2 ? "#b9d77e" : "#a3c86a";
-    rect(0, y, W, 1, band);
-  }
-  for (let y = 61; y < PH; y += 5) rect(0, y, W, 1, "#8db356");
-
-  // Daryo: pastda, o'ng tomonda, to'lqinli
-  const rx = Math.round(W * 0.62);
-  for (let x = rx; x < W; x++) {
-    const top = 80 + Math.round(1.5 * Math.sin((x - rx) / 6 + frame / 5));
-    rect(x, top, 1, PH - top, "#7cc6e9");
-    rect(x, top, 1, 1, "#dff4fc");
-  }
-
-  // Tegirmon: chap tomonda
-  const tx = Math.round(W * 0.1), base = 68;
-  for (let y = 0; y < 18; y++) {
-    const half = 1 + Math.round((18 - y) / 7);
-    rect(tx - half, base - 18 + y, half * 2 + 1, 1, "#f5ecd6");
-  }
-  rect(tx - 3, base - 22, 7, 3, "#d98a6c");
-  rect(tx - 1, base - 9, 3, 4, "#d8c9a0");
-  const hx = tx, hy = base - 20, len = 9;
-  const a0 = frame * (Math.PI / 10);
-  for (let k = 0; k < 4; k++) {
-    const a = a0 + k * Math.PI / 2;
-    for (let t = 2; t <= len; t++) {
-      rect(hx + Math.round(Math.cos(a) * t), hy + Math.round(Math.sin(a) * t), 1, 1, "#8f7d57");
-    }
-  }
-  rect(hx - 1, hy - 1, 3, 3, "#8f7d57");
-}
-
-function fitCanvas() {
-  bgCanvas.width = innerWidth;
-  bgCanvas.height = innerHeight;
-  // Ekran nisbati bo'yicha kenglik: kadr hech qachon kesilmaydi
-  PW = Math.max(120, Math.round(PH * innerWidth / Math.max(1, innerHeight)));
-  pix.width = PW;
-  pix.height = PH;
-}
-let frameNo = 0;
-function paint(frame) {
-  drawFrame(frame);
-  const s = bgCanvas.height / PH;
-  bgCtx.imageSmoothingEnabled = false;
-  bgCtx.drawImage(pix, 0, 0, PW * s, PH * s);
-  // Kenglik qolgan bo'lsa, to'ldirish (odatda kerak emas)
-  if (PW * s < bgCanvas.width) {
-    bgCtx.fillStyle = "#f1faea";
-    bgCtx.fillRect(PW * s, 0, bgCanvas.width - PW * s, bgCanvas.height);
-  }
-}
-fitCanvas();
-paint(frameNo);
-window.addEventListener("resize", () => { fitCanvas(); paint(frameNo); });
-setInterval(() => { frameNo++; paint(frameNo); }, 220);
 
 /* ===== Tillar ===== */
 const T = {
