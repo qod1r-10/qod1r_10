@@ -51,7 +51,7 @@
   .rules li.ok::before { content: "● "; }
 
   /* Yuqori panel: menyu (chap) va til (o'ng) */
-  .topbar { position: fixed; top: 0; left: 0; right: 0; z-index: 10; display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; pointer-events: none; }
+  .topbar { position: fixed; top: 0; left: 0; right: 0; z-index: 30; display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; pointer-events: none; }
   .topbar > * { pointer-events: auto; }
   .langs { display: flex; gap: 6px; background: rgba(255,255,255,.95); padding: 6px; border-radius: 999px; box-shadow: 0 4px 14px rgba(0,0,0,.15); }
   .langs button { border: 2px solid transparent; background: none; border-radius: 999px; padding: 4px 8px; cursor: pointer; display: flex; align-items: center; gap: 6px; font-family: inherit; font-size: 13px; color: var(--ink); }
@@ -76,8 +76,7 @@
   .drawer.open { transform: translateX(0); }
   .drawer h3 { margin: 0 0 12px; font-size: 16px; }
   .drawer p { color: var(--mute); font-size: 14px; }
-  .drawer-x { position: fixed; inset: 0; background: rgba(0,0,0,.2); z-index: 15; display: none; }
-  .drawer-x.open { display: block; }
+  body.menu-open #scrMap { padding-left: 300px; }
 
   footer.note { text-align: center; color: #fff; font-size: 13px; padding: 14px; position: relative; z-index: 1; text-shadow: 0 1px 3px rgba(0,0,0,.4); }
   .screen-footer { position: fixed; bottom: 0; left: 0; right: 0; text-align: center; color: #fff; font-size: 13px; padding: 10px; z-index: 1; text-shadow: 0 1px 3px rgba(0,0,0,.5); }
@@ -99,7 +98,6 @@
 </div>
 
 <!-- Menyu (chap) -->
-<div class="drawer-x" id="drawerX"></div>
 <aside class="drawer" id="drawer">
   <h3 id="menuTitle">HosilMap</h3>
   <p id="menuEmpty">Hozircha bo'sh.</p>
@@ -173,7 +171,6 @@
 <section class="screen hidden" id="scrMap" style="align-items:flex-start">
   <div class="map-card" style="margin-top:20px">
     <div class="map-head">
-      <button class="burger" id="burger2" aria-label="Menyu" style="width:38px;height:38px;background:#fff"><span></span><span></span><span></span></button>
       <h2 data-i18n="mapTitle">Respublika xaritasi</h2>
       <span class="spacer"></span>
       <button class="out" id="btnLogout" data-i18n="logout">Chiqish</button>
@@ -407,17 +404,16 @@ document.querySelectorAll("#langs button").forEach(b => b.addEventListener("clic
 function show(id) {
   ["scrLogin", "scrRegister", "scrMap"].forEach(s => $(s).classList.toggle("hidden", s !== id));
   $("foot").classList.toggle("hidden", id === "scrMap");
-  closeMenu();
+  // Xarita ochilganda chap panel ochiq turadi, xarita o'ngda markazda qoladi
+  if (id === "scrMap") openMenu(); else closeMenu();
   window.scrollTo(0, 0);
 }
 
 /* ===== Menyu ===== */
-function openMenu() { $("drawer").classList.add("open"); $("drawerX").classList.add("open"); $("burger").classList.add("on"); $("burger2").classList.add("on"); }
-function closeMenu() { $("drawer").classList.remove("open"); $("drawerX").classList.remove("open"); $("burger").classList.remove("on"); $("burger2").classList.remove("on"); }
+function openMenu() { $("drawer").classList.add("open"); document.body.classList.add("menu-open"); $("burger").classList.add("on"); }
+function closeMenu() { $("drawer").classList.remove("open"); document.body.classList.remove("menu-open"); $("burger").classList.remove("on"); }
 function toggleMenu() { $("drawer").classList.contains("open") ? closeMenu() : openMenu(); }
 $("burger").addEventListener("click", toggleMenu);
-$("burger2").addEventListener("click", toggleMenu);
-$("drawerX").addEventListener("click", closeMenu);
 
 /* ===== Kirish ===== */
 // Demo: yagona login. Haqiqiy tizimda bu tekshiruv serverda bo'ladi.
