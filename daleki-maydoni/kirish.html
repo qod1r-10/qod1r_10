@@ -3,47 +3,86 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HosilMap · Kirish</title>
+<title>HosilMap</title>
 <style>
-  :root { --ink:#1d2b24; --mute:#5b6b63; --accent:#2f7a4f; --line:#d7e3dc; --eye:#3c9a5f; }
+  :root { --ink:#1d2b24; --mute:#5b6b63; --accent:#2f7a4f; --line:#d7e3dc; --eye:#3c9a5f; --bad:#b03a2e; --ok:#2f7a4f; }
   * { box-sizing: border-box; }
-  html, body { height: 100%; margin: 0; }
-  body {
-    font-family: "Segoe UI", system-ui, Arial, sans-serif; color: var(--ink);
-    min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px;
-    background: #9fd0ea;
-    position: relative; overflow-x: hidden;
-  }
-  /* Fon sahnasi */
+  html, body { margin: 0; min-height: 100%; }
+  body { font-family: "Segoe UI", system-ui, Arial, sans-serif; color: var(--ink); background:#9fd0ea; position: relative; overflow-x: hidden; }
+
+  /* Fon */
   .scene { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; }
   .spin { transform-box: fill-box; transform-origin: center; animation: spin 6s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
 
-  .panel {
-    position: relative; z-index: 1;
-    background: #fff; width: 100%; max-width: 520px; border-radius: 16px;
-    box-shadow: 0 20px 60px -20px rgba(0,0,0,.45); overflow: hidden;
-  }
-  .hero { background: var(--accent); color: #fff; padding: 26px 28px; }
+  /* Ekranlar */
+  .screen { position: relative; z-index: 1; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 70px 20px 24px; }
+  .hidden { display: none !important; }
+
+  .card { background: #fff; width: 100%; max-width: 520px; border-radius: 16px; box-shadow: 0 20px 60px -20px rgba(0,0,0,.45); overflow: hidden; }
+  .hero { background: var(--accent); color: #fff; padding: 24px 28px; }
   .hero small { opacity: .85; letter-spacing: .5px; text-transform: uppercase; font-size: 12px; }
   .hero h1 { margin: 6px 0 4px; font-size: 28px; }
   .hero p { margin: 0; opacity: .92; font-size: 15px; }
-  .body { padding: 26px 28px 28px; }
+  .body { padding: 24px 28px 28px; }
+  .title { font-size: 20px; margin: 0 0 16px; }
+
   label { display: block; font-size: 13px; color: var(--mute); margin-bottom: 14px; }
-  input { width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 8px; font-size: 15px; margin-top: 4px; }
-  input:focus { outline: 2px solid var(--accent); border-color: transparent; }
-  .btn {
-    width: 100%; border-radius: 8px; padding: 11px 18px; font-size: 15px; cursor: pointer; font-family: inherit;
-  }
+  input, select { width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 8px; font-size: 15px; margin-top: 4px; font-family: inherit; background: #fff; }
+  input:focus, select:focus { outline: 2px solid var(--accent); border-color: transparent; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 560px) { .row2 { grid-template-columns: 1fr; } }
+
+  .btn { width: 100%; border-radius: 8px; padding: 11px 18px; font-size: 15px; cursor: pointer; font-family: inherit; }
   .btn-main { background: var(--accent); color: #fff; border: 1px solid var(--accent); }
   .btn-main:hover { opacity: .92; }
-  .btn-viewer {
-    margin-top: 12px; background: #fff; color: var(--eye); border: 2px solid var(--eye);
-    display: flex; align-items: center; justify-content: center; gap: 10px; font-weight: 600;
-  }
+  .btn-viewer { margin-top: 12px; background: #fff; color: var(--eye); border: 2px solid var(--eye); display: flex; align-items: center; justify-content: center; gap: 10px; font-weight: 600; }
   .btn-viewer:hover { background: #eef8f1; }
   .btn-viewer svg { width: 20px; height: 20px; flex-shrink: 0; }
-  .msg { font-size: 13px; color: var(--mute); margin-top: 12px; text-align: center; min-height: 18px; }
+  .btn-reg { margin-top: 10px; background: transparent; color: var(--accent); border: 1px dashed var(--accent); font-weight: 600; }
+  .btn-reg:hover { background: #f1f8f4; }
+  .btn-back { margin-top: 10px; background: #fff; color: var(--mute); border: 1px solid var(--line); }
+  .msg { font-size: 14px; color: var(--mute); margin-top: 12px; text-align: center; min-height: 18px; }
+  .msg.bad { color: var(--bad); }
+  .msg.ok { color: var(--ok); }
+
+  .rules { list-style: none; padding: 0; margin: -6px 0 14px; font-size: 13px; color: var(--mute); }
+  .rules li { padding: 2px 0; }
+  .rules li::before { content: "○ "; }
+  .rules li.ok { color: var(--ok); }
+  .rules li.ok::before { content: "● "; }
+
+  /* Yuqori panel: menyu (chap) va til (o'ng) */
+  .topbar { position: fixed; top: 0; left: 0; right: 0; z-index: 10; display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; pointer-events: none; }
+  .topbar > * { pointer-events: auto; }
+  .langs { display: flex; gap: 6px; background: rgba(255,255,255,.95); padding: 6px; border-radius: 999px; box-shadow: 0 4px 14px rgba(0,0,0,.15); }
+  .langs button { border: 2px solid transparent; background: none; border-radius: 999px; padding: 4px 8px; cursor: pointer; display: flex; align-items: center; gap: 6px; font-family: inherit; font-size: 13px; color: var(--ink); }
+  .langs button svg { width: 24px; height: 16px; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0,0,0,.15); }
+  .langs button.on { border-color: var(--accent); background: #eef8f1; font-weight: 600; }
+
+  .burger { width: 42px; height: 42px; border-radius: 10px; background: #fff; border: 0; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.15); display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 5px; }
+  .burger span { display: block; width: 20px; height: 2.5px; background: var(--ink); border-radius: 2px; }
+  .burger.on { background: var(--accent); }
+  .burger.on span { background: #fff; }
+
+  /* Xarita ekrani */
+  .map-card { background: #fff; width: 100%; max-width: 880px; border-radius: 16px; box-shadow: 0 20px 60px -20px rgba(0,0,0,.45); overflow: hidden; }
+  .map-head { background: var(--accent); color: #fff; padding: 16px 20px; display: flex; align-items: center; gap: 14px; }
+  .map-head h2 { margin: 0; font-size: 20px; }
+  .map-head .spacer { flex: 1; }
+  .map-head button.out { background: #fff; color: var(--accent); border: 0; border-radius: 8px; padding: 8px 14px; cursor: pointer; font-family: inherit; font-weight: 600; }
+  .map-body { padding: 16px; }
+  .map-body svg { width: 100%; height: auto; display: block; background: #eaf4ea; border-radius: 12px; }
+
+  .drawer { position: fixed; top: 0; left: 0; bottom: 0; width: 260px; background: #fff; z-index: 20; box-shadow: 4px 0 24px rgba(0,0,0,.25); padding: 80px 20px 20px; transform: translateX(-105%); transition: transform .25s ease; }
+  .drawer.open { transform: translateX(0); }
+  .drawer h3 { margin: 0 0 12px; font-size: 16px; }
+  .drawer p { color: var(--mute); font-size: 14px; }
+  .drawer-x { position: fixed; inset: 0; background: rgba(0,0,0,.2); z-index: 15; display: none; }
+  .drawer-x.open { display: block; }
+
+  footer.note { text-align: center; color: #fff; font-size: 13px; padding: 14px; position: relative; z-index: 1; text-shadow: 0 1px 3px rgba(0,0,0,.4); }
+  .screen-footer { position: fixed; bottom: 0; left: 0; right: 0; text-align: center; color: #fff; font-size: 13px; padding: 10px; z-index: 1; text-shadow: 0 1px 3px rgba(0,0,0,.5); }
 </style>
 </head>
 <body>
@@ -51,64 +90,34 @@
 <!-- Fon: quyosh, osmon, tog'lar, daryo, dala, tegirmon -->
 <svg class="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
   <defs>
-    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#7cc4ec"/>
-      <stop offset="1" stop-color="#d8f0fb"/>
-    </linearGradient>
-    <linearGradient id="field" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#8bb84f"/>
-      <stop offset="1" stop-color="#4f8a35"/>
-    </linearGradient>
-    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#5fb3d9"/>
-      <stop offset="1" stop-color="#2f7fa8"/>
-    </linearGradient>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc4ec"/><stop offset="1" stop-color="#d8f0fb"/></linearGradient>
+    <linearGradient id="field" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8bb84f"/><stop offset="1" stop-color="#4f8a35"/></linearGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fb3d9"/><stop offset="1" stop-color="#2f7fa8"/></linearGradient>
   </defs>
-
   <rect width="1600" height="900" fill="url(#sky)"/>
-  <!-- Quyosh -->
   <circle cx="1300" cy="170" r="90" fill="#ffd84d"/>
   <circle cx="1300" cy="170" r="120" fill="#ffd84d" opacity=".25"/>
-
-  <!-- Bulutlar -->
   <g fill="#ffffff" opacity=".9">
-    <ellipse cx="260" cy="150" rx="90" ry="32"/>
-    <ellipse cx="310" cy="135" rx="60" ry="40"/>
-    <ellipse cx="720" cy="110" rx="80" ry="28"/>
-    <ellipse cx="760" cy="96" rx="50" ry="34"/>
+    <ellipse cx="260" cy="150" rx="90" ry="32"/><ellipse cx="310" cy="135" rx="60" ry="40"/>
+    <ellipse cx="720" cy="110" rx="80" ry="28"/><ellipse cx="760" cy="96" rx="50" ry="34"/>
   </g>
-
-  <!-- Tog'lar -->
   <polygon points="0,470 180,250 340,420 460,300 640,470" fill="#6f8fa6"/>
   <polygon points="380,470 620,220 860,470" fill="#5a7b93"/>
   <polygon points="700,470 930,280 1160,470" fill="#6f8fa6"/>
   <polygon points="1040,470 1300,260 1600,470" fill="#5a7b93"/>
-  <!-- Qor cho'qqilari -->
   <polygon points="180,250 230,300 205,295 180,310 150,292" fill="#ffffff"/>
   <polygon points="620,220 675,285 650,278 620,292 595,280" fill="#ffffff"/>
   <polygon points="1300,260 1350,310 1320,302 1300,318 1275,305" fill="#ffffff"/>
-
-  <!-- Dala (yer) -->
   <rect x="0" y="460" width="1600" height="440" fill="url(#field)"/>
-  <!-- Daryo -->
   <path d="M0,700 C300,640 500,760 800,700 S1300,640 1600,700 L1600,900 L0,900 Z" fill="url(#water)"/>
   <path d="M0,700 C300,640 500,760 800,700 S1300,640 1600,700" fill="none" stroke="#bfe8f7" stroke-width="4" opacity=".6"/>
-  <!-- Dala qatorlari -->
   <g stroke="#3f7029" stroke-width="3" opacity=".45">
-    <line x1="0" y1="500" x2="1600" y2="500"/>
-    <line x1="0" y1="560" x2="1600" y2="560"/>
-    <line x1="0" y1="620" x2="1600" y2="620"/>
+    <line x1="0" y1="500" x2="1600" y2="500"/><line x1="0" y1="560" x2="1600" y2="560"/><line x1="0" y1="620" x2="1600" y2="620"/>
   </g>
-
-  <!-- Tegirmon -->
   <g transform="translate(1180 470)">
-    <!-- Tirgak -->
     <polygon points="-40,0 40,0 22,-200 -22,-200" fill="#e8dcc0" stroke="#8a7a5a" stroke-width="3"/>
-    <!-- Tom -->
     <polygon points="-30,-200 30,-200 0,-240" fill="#b5523b"/>
-    <!-- Derazalar -->
     <rect x="-8" y="-150" width="16" height="22" fill="#8a7a5a"/>
-    <!-- Parrak -->
     <g transform="translate(0 -200)">
       <g class="spin">
         <g stroke="#6b5a3a" stroke-width="5" fill="#f4eee0">
@@ -123,56 +132,294 @@
   </g>
 </svg>
 
-<div class="panel">
-  <div class="hero">
-    <small>Iqtisodiy xavfsizlik kafedrasi</small>
-    <h1 id="projName">HosilMap</h1>
-    <p>Oziq-ovqat xavfsizligi: ekin tarkibini shaffof kuzatish va asosli tavsiya</p>
-  </div>
-
-  <div class="body">
-    <label>Login
-      <input id="login" autocomplete="username" placeholder="Login kiriting">
-    </label>
-    <label>Parol
-      <input id="pass" type="password" autocomplete="current-password" placeholder="Parol kiriting">
-    </label>
-
-    <button class="btn btn-main" id="btnLogin">Kirish</button>
-
-    <button class="btn btn-viewer" id="btnViewer">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/>
-        <circle cx="12" cy="12" r="3"/>
-      </svg>
-      Kuzatuvchi sifatida kirish
-    </button>
-
-    <div class="msg" id="msg"></div>
+<!-- Yuqori panel -->
+<div class="topbar">
+  <button class="burger" id="burger" aria-label="Menyu"><span></span><span></span><span></span></button>
+  <div class="langs" id="langs">
+    <button data-lang="uz" title="O'zbekcha"><svg viewBox="0 0 60 40"><rect width="60" height="14" fill="#1eb53a"/><rect y="14" width="60" height="1.5" fill="#ce1126"/><rect y="15.5" width="60" height="9" fill="#fff"/><rect y="24.5" width="60" height="1.5" fill="#ce1126"/><rect y="26" width="60" height="14" fill="#0099b5"/><circle cx="12" cy="9" r="5" fill="#fff"/><circle cx="13.6" cy="9" r="4.2" fill="#0099b5"/><circle cx="22" cy="5" r="1" fill="#fff"/><circle cx="25" cy="8" r="1" fill="#fff"/><circle cx="23" cy="12" r="1" fill="#fff"/></svg>O'zbek</button>
+    <button data-lang="ru" title="Русский"><svg viewBox="0 0 60 40"><rect width="60" height="13.4" fill="#fff"/><rect y="13.4" width="60" height="13.3" fill="#0039a6"/><rect y="26.7" width="60" height="13.3" fill="#d52b1e"/></svg>Русский</button>
+    <button data-lang="en" title="English"><svg viewBox="0 0 60 30" preserveAspectRatio="none"><rect width="60" height="30" fill="#012169"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#C8102E" stroke-width="4"/><path d="M30,0 V30 M0,15 H60" stroke="#fff" stroke-width="10"/><path d="M30,0 V30 M0,15 H60" stroke="#C8102E" stroke-width="6"/></svg>English</button>
   </div>
 </div>
 
+<!-- Menyu (chap) -->
+<div class="drawer-x" id="drawerX"></div>
+<aside class="drawer" id="drawer">
+  <h3 id="menuTitle">HosilMap</h3>
+  <p id="menuEmpty">Hozircha bo'sh.</p>
+</aside>
+
+<!-- 1. KIRISH -->
+<section class="screen" id="scrLogin">
+  <div class="card">
+    <div class="hero">
+      <small data-i18n="dept">Iqtisodiy xavfsizlik kafedrasi</small>
+      <h1>HosilMap</h1>
+      <p data-i18n="tagline">Oziq-ovqat xavfsizligi: ekin tarkibini shaffof kuzatish va asosli tavsiya</p>
+    </div>
+    <div class="body">
+      <label><span data-i18n="login">Login</span>
+        <input id="login" autocomplete="username" data-i18n-ph="loginPh">
+      </label>
+      <label><span data-i18n="password">Parol</span>
+        <input id="pass" type="password" autocomplete="current-password" data-i18n-ph="passPh">
+      </label>
+      <button class="btn btn-main" id="btnLogin" data-i18n="enter">Kirish</button>
+
+      <button class="btn btn-viewer" id="btnViewer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
+        <span data-i18n="observer">Kuzatuvchi sifatida kirish</span>
+      </button>
+
+      <button class="btn btn-reg" id="btnToReg" data-i18n="register">Ro'yxatdan o'tish</button>
+      <div class="msg" id="loginMsg"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. RO'YXATDAN O'TISH -->
+<section class="screen hidden" id="scrRegister">
+  <div class="card">
+    <div class="hero">
+      <small data-i18n="dept">Iqtisodiy xavfsizlik kafedrasi</small>
+      <h1 data-i18n="register">Ro'yxatdan o'tish</h1>
+    </div>
+    <div class="body">
+      <div class="row2">
+        <label><span data-i18n="lastName">Familiya</span><input id="rLast"></label>
+        <label><span data-i18n="firstName">Ism</span><input id="rFirst"></label>
+      </div>
+      <label><span data-i18n="middleName">Otasining ismi</span><input id="rMiddle"></label>
+      <label><span data-i18n="orgType">Tashkilot turi</span>
+        <select id="rOrg"></select>
+      </label>
+      <label><span data-i18n="login">Login</span><input id="rLogin" autocomplete="off"></label>
+      <div class="row2">
+        <label><span data-i18n="password">Parol</span><input id="rPass" type="password" autocomplete="new-password"></label>
+        <label><span data-i18n="password2">Parolni takrorlang</span><input id="rPass2" type="password" autocomplete="new-password"></label>
+      </div>
+      <ul class="rules" id="rules">
+        <li id="ruleLen" data-i18n="ruleLen">Kamida 8 belgi</li>
+        <li id="ruleUp" data-i18n="ruleUp">Katta harf (A–Z)</li>
+        <li id="ruleLow" data-i18n="ruleLow">Kichik harf (a–z)</li>
+        <li id="ruleDig" data-i18n="ruleDig">Raqam (0–9)</li>
+        <li id="ruleSym" data-i18n="ruleSym">Maxsus belgi (masalan ! @ # $)</li>
+        <li id="ruleMatch" data-i18n="ruleMatch">Parollar mos</li>
+      </ul>
+      <button class="btn btn-main" id="btnRegister" data-i18n="createAccount">Ro'yxatdan o'tish</button>
+      <button class="btn btn-back" id="btnBack" data-i18n="back">Orqaga</button>
+      <div class="msg" id="regMsg"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. XARITA -->
+<section class="screen hidden" id="scrMap" style="align-items:flex-start">
+  <div class="map-card" style="margin-top:20px">
+    <div class="map-head">
+      <button class="burger" id="burger2" aria-label="Menyu" style="width:38px;height:38px;background:#fff"><span></span><span></span><span></span></button>
+      <h2 data-i18n="mapTitle">Respublika xaritasi</h2>
+      <span class="spacer"></span>
+      <button class="out" id="btnLogout" data-i18n="logout">Chiqish</button>
+    </div>
+    <div class="map-body">
+      <svg id="mapSvg" viewBox="0 0 1110 720" aria-label="Respublika xaritasi"></svg>
+    </div>
+  </div>
+</section>
+
+<div class="screen-footer" id="foot">Muallif: Sobirov Qodirbek Nodirovich</div>
+
 <script>
 "use strict";
-// Loyiha nomi: shu yerdan o'zgartiriladi
-const PROJECT_NAME = "HosilMap";
-document.getElementById("projName").textContent = PROJECT_NAME;
-document.title = PROJECT_NAME + " · Kirish";
 
+/* ===== Tillar ===== */
+const T = {
+  uz: {
+    dept: "Iqtisodiy xavfsizlik kafedrasi",
+    tagline: "Oziq-ovqat xavfsizligi: ekin tarkibini shaffof kuzatish va asosli tavsiya",
+    login: "Login", password: "Parol", password2: "Parolni takrorlang",
+    loginPh: "Login kiriting", passPh: "Parol kiriting",
+    enter: "Kirish", observer: "Kuzatuvchi sifatida kirish", register: "Ro'yxatdan o'tish",
+    lastName: "Familiya", firstName: "Ism", middleName: "Otasining ismi", orgType: "Tashkilot turi",
+    createAccount: "Ro'yxatdan o'tish", back: "Orqaga", logout: "Chiqish",
+    mapTitle: "Respublika xaritasi", menu: "Menyu", menuEmpty: "Hozircha bo'sh.",
+    ruleLen: "Kamida 8 belgi", ruleUp: "Katta harf (A–Z)", ruleLow: "Kichik harf (a–z)",
+    ruleDig: "Raqam (0–9)", ruleSym: "Maxsus belgi (masalan ! @ # $)", ruleMatch: "Parollar mos",
+    errLogin: "Login yoki parol noto'g'ri.", errEmpty: "Login va parolni kiriting.",
+    errReg: "Barcha maydonlarni to'ldiring va parol talablarini bajaring.",
+    regOk: "Ro'yxatdan o'tdingiz. Demo rejim: ma'lumot saqlanmaydi.",
+    orgs: ["Dehqon", "Tuman (shahar) hokimligi", "Viloyat boshqarmasi", "Vazirlik / idora", "Tahlilchi", "Boshqa"],
+    orgPick: "Tanlang"
+  },
+  ru: {
+    dept: "Кафедра экономической безопасности",
+    tagline: "Продовольственная безопасность: прозрачный мониторинг структуры посевов и обоснованные рекомендации",
+    login: "Логин", password: "Пароль", password2: "Повторите пароль",
+    loginPh: "Введите логин", passPh: "Введите пароль",
+    enter: "Войти", observer: "Войти как наблюдатель", register: "Регистрация",
+    lastName: "Фамилия", firstName: "Имя", middleName: "Отчество", orgType: "Тип организации",
+    createAccount: "Зарегистрироваться", back: "Назад", logout: "Выйти",
+    mapTitle: "Карта республики", menu: "Меню", menuEmpty: "Пока пусто.",
+    ruleLen: "Не менее 8 символов", ruleUp: "Заглавная буква (A–Z)", ruleLow: "Строчная буква (a–z)",
+    ruleDig: "Цифра (0–9)", ruleSym: "Спецсимвол (например ! @ # $)", ruleMatch: "Пароли совпадают",
+    errLogin: "Неверный логин или пароль.", errEmpty: "Введите логин и пароль.",
+    errReg: "Заполните все поля и выполните требования к паролю.",
+    regOk: "Вы зарегистрированы. Демо-режим: данные не сохраняются.",
+    orgs: ["Дехканин (фермер)", "Районный (городской) хокимият", "Управление области", "Министерство / ведомство", "Аналитик", "Другое"],
+    orgPick: "Выберите"
+  },
+  en: {
+    dept: "Department of Economic Security",
+    tagline: "Food security: transparent monitoring of crop structure and evidence-based recommendations",
+    login: "Login", password: "Password", password2: "Repeat password",
+    loginPh: "Enter login", passPh: "Enter password",
+    enter: "Sign in", observer: "Sign in as observer", register: "Register",
+    lastName: "Last name", firstName: "First name", middleName: "Middle name", orgType: "Organization type",
+    createAccount: "Create account", back: "Back", logout: "Log out",
+    mapTitle: "Republic map", menu: "Menu", menuEmpty: "Nothing here yet.",
+    ruleLen: "At least 8 characters", ruleUp: "Uppercase letter (A–Z)", ruleLow: "Lowercase letter (a–z)",
+    ruleDig: "Digit (0–9)", ruleSym: "Special character (e.g. ! @ # $)", ruleMatch: "Passwords match",
+    errLogin: "Wrong login or password.", errEmpty: "Enter login and password.",
+    errReg: "Fill in all fields and meet the password requirements.",
+    regOk: "You are registered. Demo mode: data is not saved.",
+    orgs: ["Farmer", "District (city) hokimiyat", "Regional department", "Ministry / agency", "Analyst", "Other"],
+    orgPick: "Select"
+  }
+};
+// Shahar nomlari (xarita)
+const CITIES = [
+  { lon: 69.24, lat: 41.31, n: { uz: "Toshkent", ru: "Ташкент", en: "Tashkent" } },
+  { lon: 66.96, lat: 39.65, n: { uz: "Samarqand", ru: "Самарканд", en: "Samarkand" } },
+  { lon: 64.42, lat: 39.77, n: { uz: "Buxoro", ru: "Бухара", en: "Bukhara" } },
+  { lon: 60.36, lat: 41.38, n: { uz: "Xiva", ru: "Хива", en: "Khiva" } },
+  { lon: 59.61, lat: 42.46, n: { uz: "Nukus", ru: "Нукус", en: "Nukus" } },
+  { lon: 71.78, lat: 40.38, n: { uz: "Farg'ona", ru: "Фергана", en: "Fergana" } },
+  { lon: 72.34, lat: 40.78, n: { uz: "Andijon", ru: "Андижан", en: "Andijan" } },
+  { lon: 71.67, lat: 41.00, n: { uz: "Namangan", ru: "Наманган", en: "Namangan" } },
+  { lon: 67.84, lat: 40.12, n: { uz: "Jizzax", ru: "Джизак", en: "Jizzakh" } },
+  { lon: 65.38, lat: 40.10, n: { uz: "Navoiy", ru: "Навои", en: "Navoi" } },
+  { lon: 65.79, lat: 38.86, n: { uz: "Qarshi", ru: "Карши", en: "Karshi" } },
+  { lon: 67.28, lat: 37.22, n: { uz: "Termiz", ru: "Термез", en: "Termez" } },
+  { lon: 68.78, lat: 40.49, n: { uz: "Guliston", ru: "Гулистан", en: "Gulistan" } }
+];
+// O'zbekiston chegarasi (sxematik, taxminiy koordinatalar: lon, lat)
+const BORDER = [
+  [55.9,41.3],[56.2,43.0],[56.0,44.6],[57.5,45.5],[59.5,45.2],[60.8,44.3],[61.8,43.6],
+  [61.3,42.5],[62.5,42.2],[64.5,41.2],[66.5,40.6],[68.0,40.5],[71.5,40.1],[73.1,40.1],
+  [73.1,39.5],[71.8,37.5],[71.5,37.3],[67.5,37.2],[66.0,37.6],[65.0,37.7],[64.5,38.5],
+  [62.8,39.8],[61.0,41.5],[59.0,42.1],[56.0,41.3]
+];
+const PROJ = (lon, lat) => [(lon - 55) * 60, (46 - lat) * 80];
+
+let LANG = localStorage.getItem("hm_lang") || "uz";
+const t = k => (T[LANG] && T[LANG][k]) || T.uz[k] || k;
 const $ = id => document.getElementById(id);
 
-// Demo: haqiqiy autentifikatsiya hali ulanmagan
+/* ===== Til va matnlar ===== */
+function applyLang() {
+  document.documentElement.lang = LANG;
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-ph]").forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+  document.querySelectorAll("#langs button").forEach(b => b.classList.toggle("on", b.dataset.lang === LANG));
+  // Tashkilot turi ro'yxati
+  const sel = $("rOrg"), cur = sel.value;
+  sel.innerHTML = `<option value="">${t("orgPick")}</option>` + t("orgs").map((o, i) => `<option value="${i}">${o}</option>`).join("");
+  if (cur) sel.value = cur;
+  $("menuTitle").textContent = "HosilMap";
+  $("menuEmpty").textContent = t("menuEmpty");
+  $("btnBack").textContent = t("back");
+  updateRules();
+  renderMap();
+}
+document.querySelectorAll("#langs button").forEach(b => b.addEventListener("click", () => {
+  LANG = b.dataset.lang; localStorage.setItem("hm_lang", LANG); applyLang();
+}));
+
+/* ===== Ekranlar ===== */
+function show(id) {
+  ["scrLogin", "scrRegister", "scrMap"].forEach(s => $(s).classList.toggle("hidden", s !== id));
+  $("foot").classList.toggle("hidden", id === "scrMap");
+  closeMenu();
+  window.scrollTo(0, 0);
+}
+
+/* ===== Menyu ===== */
+function openMenu() { $("drawer").classList.add("open"); $("drawerX").classList.add("open"); $("burger").classList.add("on"); $("burger2").classList.add("on"); }
+function closeMenu() { $("drawer").classList.remove("open"); $("drawerX").classList.remove("open"); $("burger").classList.remove("on"); $("burger2").classList.remove("on"); }
+function toggleMenu() { $("drawer").classList.contains("open") ? closeMenu() : openMenu(); }
+$("burger").addEventListener("click", toggleMenu);
+$("burger2").addEventListener("click", toggleMenu);
+$("drawerX").addEventListener("click", closeMenu);
+
+/* ===== Kirish ===== */
+// Demo: yagona login. Haqiqiy tizimda bu tekshiruv serverda bo'ladi.
+const DEMO_LOGIN = "qod1r_10";
+const DEMO_PASS = "2006QODIR";
+
+function setMsg(el, text, cls) { el.textContent = text; el.className = "msg " + (cls || ""); }
+
 $("btnLogin").addEventListener("click", () => {
-  if (!$("login").value.trim() || !$("pass").value) {
-    $("msg").textContent = "Login va parolni kiriting.";
-    return;
+  const l = $("login").value.trim(), p = $("pass").value;
+  if (!l || !p) { setMsg($("loginMsg"), t("errEmpty"), "bad"); return; }
+  if (l === DEMO_LOGIN && p === DEMO_PASS) {
+    $("login").value = ""; $("pass").value = ""; setMsg($("loginMsg"), "");
+    show("scrMap");
+  } else {
+    setMsg($("loginMsg"), t("errLogin"), "bad");
   }
-  $("msg").textContent = "Demo: kirish tekshiruvi hali ulanmagan.";
+});
+$("btnViewer").addEventListener("click", () => show("scrMap"));
+$("btnToReg").addEventListener("click", () => { setMsg($("loginMsg"), ""); show("scrRegister"); });
+$("btnBack").addEventListener("click", () => { setMsg($("regMsg"), ""); show("scrLogin"); });
+$("btnLogout").addEventListener("click", () => show("scrLogin"));
+
+/* ===== Ro'yxatdan o'tish ===== */
+function pwChecks(p, p2) {
+  return {
+    len: p.length >= 8,
+    up: /[A-Z]/.test(p),
+    low: /[a-z]/.test(p),
+    dig: /[0-9]/.test(p),
+    sym: /[^A-Za-z0-9]/.test(p),
+    match: p.length > 0 && p === p2
+  };
+}
+function updateRules() {
+  const c = pwChecks($("rPass").value, $("rPass2").value);
+  [["ruleLen", c.len], ["ruleUp", c.up], ["ruleLow", c.low], ["ruleDig", c.dig], ["ruleSym", c.sym], ["ruleMatch", c.match]]
+    .forEach(([id, ok]) => $(id).classList.toggle("ok", ok));
+  return c;
+}
+["rPass", "rPass2"].forEach(id => $(id).addEventListener("input", updateRules));
+
+$("btnRegister").addEventListener("click", () => {
+  const c = updateRules();
+  const fields = ["rLast", "rFirst", "rMiddle", "rLogin"].map(id => $(id).value.trim());
+  const ok = fields.every(Boolean) && $("rOrg").value !== "" && c.len && c.up && c.low && c.dig && c.sym && c.match;
+  if (!ok) { setMsg($("regMsg"), t("errReg"), "bad"); return; }
+  setMsg($("regMsg"), t("regOk"), "ok");
 });
 
-$("btnViewer").addEventListener("click", () => {
-  $("msg").textContent = "Demo: kuzatuvchi rejimi hali ulanmagan.";
-});
+/* ===== Xarita ===== */
+function renderMap() {
+  const svg = $("mapSvg");
+  const pts = BORDER.map(([lo, la]) => PROJ(lo, la).map(v => v.toFixed(1)).join(",")).join(" ");
+  let s = `<defs><linearGradient id="land" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9e7b8"/><stop offset="1" stop-color="#8fc777"/></linearGradient></defs>`;
+  s += `<rect width="1110" height="720" fill="#eaf4ea"/>`;
+  s += `<polygon points="${pts}" fill="url(#land)" stroke="#2f7a4f" stroke-width="4" stroke-linejoin="round"/>`;
+  CITIES.forEach(c => {
+    const [x, y] = PROJ(c.lon, c.lat);
+    s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="#1d4d33" stroke="#fff" stroke-width="2"/>`;
+    s += `<text x="${(x + 10).toFixed(1)}" y="${(y + 5).toFixed(1)}" font-size="16" font-family="Segoe UI, Arial" fill="#1d2b24" stroke="#fff" stroke-width="3" paint-order="stroke">${c.n[LANG] || c.n.uz}</text>`;
+  });
+  s += `<text x="20" y="700" font-size="14" fill="#5b6b63" font-family="Segoe UI, Arial">${LANG === "ru" ? "Схематическая карта" : LANG === "en" ? "Schematic map" : "Sxematik xarita"}</text>`;
+  svg.innerHTML = s;
+}
+
+/* ===== Boshlang'ich holat ===== */
+applyLang();
+show("scrLogin");
 </script>
 </body>
 </html>
