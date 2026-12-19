@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loyiha nomi · Kirish</title>
+<style>
+  :root { --ink:#1d2b24; --mute:#5b6b63; --accent:#2f7a4f; --accent2:#c9a227; --soft:#eef6f1; --line:#d7e3dc; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font-family: "Segoe UI", system-ui, Arial, sans-serif; color: var(--ink);
+    background:
+      linear-gradient(180deg, rgba(20,50,35,.55) 0%, rgba(20,50,35,.85) 100%),
+      repeating-linear-gradient(100deg, #7a9b4a 0 38px, #c4a84a 38px 76px, #8faa5a 76px 114px);
+    background-attachment: fixed;
+    display: flex; align-items: center; justify-content: center; padding: 24px;
+  }
+  .panel {
+    background: #fff; width: 100%; max-width: 760px; border-radius: 16px;
+    box-shadow: 0 20px 60px -20px rgba(0,0,0,.45); overflow: hidden;
+  }
+  .hero { background: var(--accent); color: #fff; padding: 26px 28px; }
+  .hero small { opacity: .85; letter-spacing: .5px; text-transform: uppercase; font-size: 12px; }
+  .hero h1 { margin: 6px 0 4px; font-size: 28px; }
+  .hero p { margin: 0; opacity: .92; }
+  .body { padding: 26px 28px 28px; }
+  h2 { font-size: 18px; margin: 0 0 6px; }
+  .note { color: var(--mute); font-size: 14px; margin: 0 0 18px; }
+  .roles { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .role {
+    border: 1px solid var(--line); border-radius: 12px; padding: 14px; cursor: pointer;
+    background: #fff; text-align: left; font: inherit; color: inherit;
+  }
+  .role:hover { border-color: var(--accent); }
+  .role.on { border-color: var(--accent); background: var(--soft); box-shadow: 0 0 0 2px var(--accent) inset; }
+  .role b { display: block; font-size: 16px; margin-bottom: 4px; }
+  .role span { color: var(--mute); font-size: 13px; }
+  .form { border-top: 1px solid var(--line); padding-top: 18px; }
+  label { display: block; font-size: 13px; color: var(--mute); margin-bottom: 12px; }
+  input { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; font-size: 15px; margin-top: 4px; }
+  input:focus { outline: 2px solid var(--accent); border-color: transparent; }
+  .btn {
+    background: var(--accent); color: #fff; border: 0; border-radius: 8px;
+    padding: 11px 18px; font-size: 15px; cursor: pointer; width: 100%;
+  }
+  .btn:hover { opacity: .92; }
+  .btn.gold { background: var(--accent2); color: #1d2b24; }
+  .hint { font-size: 13px; color: var(--mute); margin-top: 10px; text-align: center; }
+  .hidden { display: none; }
+  .foot { border-top: 1px solid var(--line); padding: 14px 28px; font-size: 13px; color: var(--mute); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
+</style>
+</head>
+<body>
+
+<div class="panel">
+  <div class="hero">
+    <small>Iqtisodiy xavfsizlik kafedrasi</small>
+    <h1 id="projName">Loyiha nomi</h1>
+    <p>Oziq-ovqat xavfsizligi: ekin tarkibini shaffof kuzatish va asosli tavsiya</p>
+  </div>
+
+  <div class="body">
+    <h2>Kim sifatida kirasiz?</h2>
+    <p class="note">Tanlagan rolingizga qarab kirish turi o'zgaradi.</p>
+
+    <div class="roles">
+      <button class="role on" data-role="farmer">
+        <b>Dehqon</b>
+        <span>Login va parol bilan kiradi. Ekin rejasini kiritadi, tavsiya oladi.</span>
+      </button>
+      <button class="role" data-role="analyst">
+        <b>Tahlilchi / hokimlik</b>
+        <span>Login va parol bilan kiradi. Hudud bo'yicha ekin tarkibini ko'radi.</span>
+      </button>
+      <button class="role" data-role="viewer">
+        <b>Kuzatuvchi</b>
+        <span>Akkauntsiz, tomoshabin sifatida. Faqat ko'rish, ekin rejasi yo'q.</span>
+      </button>
+    </div>
+
+    <div class="form" id="loginForm">
+      <label>Login
+        <input id="login" autocomplete="username" placeholder="Login kiriting">
+      </label>
+      <label>Parol
+        <input id="pass" type="password" autocomplete="current-password" placeholder="Parol kiriting">
+      </label>
+      <button class="btn" id="btnLogin">Kirish</button>
+      <div class="hint" id="msg"></div>
+    </div>
+
+    <div class="form hidden" id="viewerForm">
+      <p class="note">Kuzatuvchi sifatida akkaunt shart emas. Ma'lumotlarni faqat ko'rish mumkin, o'zgartirish va ekin kiritish yo'q.</p>
+      <button class="btn gold" id="btnViewer">Tomoshabin sifatida kirish</button>
+    </div>
+  </div>
+
+  <div class="foot">
+    <span>Muallif: Sobirov Qodirbek Nodirovich</span>
+    <span>Iqtisodiy xavfsizlik kafedrasi</span>
+  </div>
+</div>
+
+<script>
+"use strict";
+// Loyiha nomi: shu yerdan o'zgartiriladi
+const PROJECT_NAME = "Loyiha nomi";
+document.getElementById("projName").textContent = PROJECT_NAME;
+document.title = PROJECT_NAME + " · Kirish";
+
+let role = "farmer";
+const $ = id => document.getElementById(id);
+
+document.querySelectorAll(".role").forEach(b => b.addEventListener("click", () => {
+  role = b.dataset.role;
+  document.querySelectorAll(".role").forEach(x => x.classList.toggle("on", x === b));
+  $("loginForm").classList.toggle("hidden", role === "viewer");
+  $("viewerForm").classList.toggle("hidden", role !== "viewer");
+  $("msg").textContent = "";
+}));
+
+// Demo: haqiqiy autentifikatsiya hali yo'q
+$("btnLogin").addEventListener("click", () => {
+  if (!$("login").value.trim() || !$("pass").value) {
+    $("msg").textContent = "Login va parolni kiriting.";
+    return;
+  }
+  $("msg").textContent = "Demo: kirish tekshiruvi hali ulanmagan.";
+});
+
+$("btnViewer").addEventListener("click", () => {
+  $("msg").textContent = "Demo: tomoshabin rejimi hali ulanmagan.";
+});
+</script>
+</body>
+</html>
