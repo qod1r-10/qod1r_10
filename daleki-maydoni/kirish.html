@@ -5,53 +5,123 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HosilMap · Kirish</title>
 <style>
-  :root { --ink:#1d2b24; --mute:#5b6b63; --accent:#2f7a4f; --accent2:#c9a227; --soft:#eef6f1; --line:#d7e3dc; }
+  :root { --ink:#1d2b24; --mute:#5b6b63; --accent:#2f7a4f; --line:#d7e3dc; --eye:#3c9a5f; }
   * { box-sizing: border-box; }
   html, body { height: 100%; margin: 0; }
   body {
     font-family: "Segoe UI", system-ui, Arial, sans-serif; color: var(--ink);
-    background:
-      linear-gradient(180deg, rgba(20,50,35,.55) 0%, rgba(20,50,35,.85) 100%),
-      repeating-linear-gradient(100deg, #7a9b4a 0 38px, #c4a84a 38px 76px, #8faa5a 76px 114px);
-    background-attachment: fixed;
-    display: flex; align-items: center; justify-content: center; padding: 24px;
+    min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px;
+    background: #9fd0ea;
+    position: relative; overflow-x: hidden;
   }
+  /* Fon sahnasi */
+  .scene { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; }
+  .spin { transform-box: fill-box; transform-origin: center; animation: spin 6s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
   .panel {
-    background: #fff; width: 100%; max-width: 760px; border-radius: 16px;
+    position: relative; z-index: 1;
+    background: #fff; width: 100%; max-width: 520px; border-radius: 16px;
     box-shadow: 0 20px 60px -20px rgba(0,0,0,.45); overflow: hidden;
   }
   .hero { background: var(--accent); color: #fff; padding: 26px 28px; }
   .hero small { opacity: .85; letter-spacing: .5px; text-transform: uppercase; font-size: 12px; }
   .hero h1 { margin: 6px 0 4px; font-size: 28px; }
-  .hero p { margin: 0; opacity: .92; }
+  .hero p { margin: 0; opacity: .92; font-size: 15px; }
   .body { padding: 26px 28px 28px; }
-  h2 { font-size: 18px; margin: 0 0 6px; }
-  .note { color: var(--mute); font-size: 14px; margin: 0 0 18px; }
-  .roles { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 18px; }
-  .role {
-    border: 1px solid var(--line); border-radius: 12px; padding: 14px; cursor: pointer;
-    background: #fff; text-align: left; font: inherit; color: inherit;
-  }
-  .role:hover { border-color: var(--accent); }
-  .role.on { border-color: var(--accent); background: var(--soft); box-shadow: 0 0 0 2px var(--accent) inset; }
-  .role b { display: block; font-size: 16px; margin-bottom: 4px; }
-  .role span { color: var(--mute); font-size: 13px; }
-  .form { border-top: 1px solid var(--line); padding-top: 18px; }
-  label { display: block; font-size: 13px; color: var(--mute); margin-bottom: 12px; }
-  input { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; font-size: 15px; margin-top: 4px; }
+  label { display: block; font-size: 13px; color: var(--mute); margin-bottom: 14px; }
+  input { width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 8px; font-size: 15px; margin-top: 4px; }
   input:focus { outline: 2px solid var(--accent); border-color: transparent; }
   .btn {
-    background: var(--accent); color: #fff; border: 0; border-radius: 8px;
-    padding: 11px 18px; font-size: 15px; cursor: pointer; width: 100%;
+    width: 100%; border-radius: 8px; padding: 11px 18px; font-size: 15px; cursor: pointer; font-family: inherit;
   }
-  .btn:hover { opacity: .92; }
-  .btn.gold { background: var(--accent2); color: #1d2b24; }
-  .hint { font-size: 13px; color: var(--mute); margin-top: 10px; text-align: center; }
-  .hidden { display: none; }
-  .foot { border-top: 1px solid var(--line); padding: 14px 28px; font-size: 13px; color: var(--mute); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
+  .btn-main { background: var(--accent); color: #fff; border: 1px solid var(--accent); }
+  .btn-main:hover { opacity: .92; }
+  .btn-viewer {
+    margin-top: 12px; background: #fff; color: var(--eye); border: 2px solid var(--eye);
+    display: flex; align-items: center; justify-content: center; gap: 10px; font-weight: 600;
+  }
+  .btn-viewer:hover { background: #eef8f1; }
+  .btn-viewer svg { width: 20px; height: 20px; flex-shrink: 0; }
+  .msg { font-size: 13px; color: var(--mute); margin-top: 12px; text-align: center; min-height: 18px; }
 </style>
 </head>
 <body>
+
+<!-- Fon: quyosh, osmon, tog'lar, daryo, dala, tegirmon -->
+<svg class="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7cc4ec"/>
+      <stop offset="1" stop-color="#d8f0fb"/>
+    </linearGradient>
+    <linearGradient id="field" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8bb84f"/>
+      <stop offset="1" stop-color="#4f8a35"/>
+    </linearGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5fb3d9"/>
+      <stop offset="1" stop-color="#2f7fa8"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#sky)"/>
+  <!-- Quyosh -->
+  <circle cx="1300" cy="170" r="90" fill="#ffd84d"/>
+  <circle cx="1300" cy="170" r="120" fill="#ffd84d" opacity=".25"/>
+
+  <!-- Bulutlar -->
+  <g fill="#ffffff" opacity=".9">
+    <ellipse cx="260" cy="150" rx="90" ry="32"/>
+    <ellipse cx="310" cy="135" rx="60" ry="40"/>
+    <ellipse cx="720" cy="110" rx="80" ry="28"/>
+    <ellipse cx="760" cy="96" rx="50" ry="34"/>
+  </g>
+
+  <!-- Tog'lar -->
+  <polygon points="0,470 180,250 340,420 460,300 640,470" fill="#6f8fa6"/>
+  <polygon points="380,470 620,220 860,470" fill="#5a7b93"/>
+  <polygon points="700,470 930,280 1160,470" fill="#6f8fa6"/>
+  <polygon points="1040,470 1300,260 1600,470" fill="#5a7b93"/>
+  <!-- Qor cho'qqilari -->
+  <polygon points="180,250 230,300 205,295 180,310 150,292" fill="#ffffff"/>
+  <polygon points="620,220 675,285 650,278 620,292 595,280" fill="#ffffff"/>
+  <polygon points="1300,260 1350,310 1320,302 1300,318 1275,305" fill="#ffffff"/>
+
+  <!-- Dala (yer) -->
+  <rect x="0" y="460" width="1600" height="440" fill="url(#field)"/>
+  <!-- Daryo -->
+  <path d="M0,700 C300,640 500,760 800,700 S1300,640 1600,700 L1600,900 L0,900 Z" fill="url(#water)"/>
+  <path d="M0,700 C300,640 500,760 800,700 S1300,640 1600,700" fill="none" stroke="#bfe8f7" stroke-width="4" opacity=".6"/>
+  <!-- Dala qatorlari -->
+  <g stroke="#3f7029" stroke-width="3" opacity=".45">
+    <line x1="0" y1="500" x2="1600" y2="500"/>
+    <line x1="0" y1="560" x2="1600" y2="560"/>
+    <line x1="0" y1="620" x2="1600" y2="620"/>
+  </g>
+
+  <!-- Tegirmon -->
+  <g transform="translate(1180 470)">
+    <!-- Tirgak -->
+    <polygon points="-40,0 40,0 22,-200 -22,-200" fill="#e8dcc0" stroke="#8a7a5a" stroke-width="3"/>
+    <!-- Tom -->
+    <polygon points="-30,-200 30,-200 0,-240" fill="#b5523b"/>
+    <!-- Derazalar -->
+    <rect x="-8" y="-150" width="16" height="22" fill="#8a7a5a"/>
+    <!-- Parrak -->
+    <g transform="translate(0 -200)">
+      <g class="spin">
+        <g stroke="#6b5a3a" stroke-width="5" fill="#f4eee0">
+          <rect x="-6" y="-120" width="12" height="120" transform="rotate(0)"/>
+          <rect x="-6" y="-120" width="12" height="120" transform="rotate(90)"/>
+          <rect x="-6" y="-120" width="12" height="120" transform="rotate(180)"/>
+          <rect x="-6" y="-120" width="12" height="120" transform="rotate(270)"/>
+        </g>
+      </g>
+      <circle r="10" fill="#6b5a3a"/>
+    </g>
+  </g>
+</svg>
 
 <div class="panel">
   <div class="hero">
@@ -61,44 +131,24 @@
   </div>
 
   <div class="body">
-    <h2>Kim sifatida kirasiz?</h2>
-    <p class="note">Tanlagan rolingizga qarab kirish turi o'zgaradi.</p>
+    <label>Login
+      <input id="login" autocomplete="username" placeholder="Login kiriting">
+    </label>
+    <label>Parol
+      <input id="pass" type="password" autocomplete="current-password" placeholder="Parol kiriting">
+    </label>
 
-    <div class="roles">
-      <button class="role on" data-role="farmer">
-        <b>Dehqon</b>
-        <span>Login va parol bilan kiradi. Ekin rejasini kiritadi, tavsiya oladi.</span>
-      </button>
-      <button class="role" data-role="analyst">
-        <b>Tahlilchi / hokimlik</b>
-        <span>Login va parol bilan kiradi. Hudud bo'yicha ekin tarkibini ko'radi.</span>
-      </button>
-      <button class="role" data-role="viewer">
-        <b>Kuzatuvchi</b>
-        <span>Akkauntsiz, tomoshabin sifatida. Faqat ko'rish, ekin rejasi yo'q.</span>
-      </button>
-    </div>
+    <button class="btn btn-main" id="btnLogin">Kirish</button>
 
-    <div class="form" id="loginForm">
-      <label>Login
-        <input id="login" autocomplete="username" placeholder="Login kiriting">
-      </label>
-      <label>Parol
-        <input id="pass" type="password" autocomplete="current-password" placeholder="Parol kiriting">
-      </label>
-      <button class="btn" id="btnLogin">Kirish</button>
-      <div class="hint" id="msg"></div>
-    </div>
+    <button class="btn btn-viewer" id="btnViewer">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/>
+        <circle cx="12" cy="12" r="3"/>
+      </svg>
+      Kuzatuvchi sifatida kirish
+    </button>
 
-    <div class="form hidden" id="viewerForm">
-      <p class="note">Kuzatuvchi sifatida akkaunt shart emas. Ma'lumotlarni faqat ko'rish mumkin, o'zgartirish va ekin kiritish yo'q.</p>
-      <button class="btn gold" id="btnViewer">Tomoshabin sifatida kirish</button>
-    </div>
-  </div>
-
-  <div class="foot">
-    <span>Muallif: Sobirov Qodirbek Nodirovich</span>
-    <span>Iqtisodiy xavfsizlik kafedrasi</span>
+    <div class="msg" id="msg"></div>
   </div>
 </div>
 
@@ -109,18 +159,9 @@ const PROJECT_NAME = "HosilMap";
 document.getElementById("projName").textContent = PROJECT_NAME;
 document.title = PROJECT_NAME + " · Kirish";
 
-let role = "farmer";
 const $ = id => document.getElementById(id);
 
-document.querySelectorAll(".role").forEach(b => b.addEventListener("click", () => {
-  role = b.dataset.role;
-  document.querySelectorAll(".role").forEach(x => x.classList.toggle("on", x === b));
-  $("loginForm").classList.toggle("hidden", role === "viewer");
-  $("viewerForm").classList.toggle("hidden", role !== "viewer");
-  $("msg").textContent = "";
-}));
-
-// Demo: haqiqiy autentifikatsiya hali yo'q
+// Demo: haqiqiy autentifikatsiya hali ulanmagan
 $("btnLogin").addEventListener("click", () => {
   if (!$("login").value.trim() || !$("pass").value) {
     $("msg").textContent = "Login va parolni kiriting.";
@@ -130,7 +171,7 @@ $("btnLogin").addEventListener("click", () => {
 });
 
 $("btnViewer").addEventListener("click", () => {
-  $("msg").textContent = "Demo: tomoshabin rejimi hali ulanmagan.";
+  $("msg").textContent = "Demo: kuzatuvchi rejimi hali ulanmagan.";
 });
 </script>
 </body>
