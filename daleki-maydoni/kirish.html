@@ -11,7 +11,8 @@
   body { font-family: "Segoe UI", system-ui, Arial, sans-serif; color: var(--ink); background:#9fd0ea; position: relative; overflow-x: hidden; }
 
   /* Fon */
-  .scene { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; image-rendering: pixelated; }
+  .scene { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0;
+    background: linear-gradient(rgba(16,40,28,.35), rgba(16,40,28,.55)), url("assets/fon.png") center / cover no-repeat; }
 
   /* Ekranlar */
   .screen { position: relative; z-index: 1; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 70px 20px 24px; }
@@ -85,68 +86,7 @@
 <body>
 
 <!-- Fon: piksel uslubidagi manzara (quyosh, tog'lar, dala, daryo, aylanadigan tegirmon) -->
-<svg class="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-  <!-- Osmon -->
-  <rect width="1600" height="900" fill="#bfeaff"/>
-  <!-- Quyosh va nurlari -->
-  <g stroke="#ffc107" stroke-width="12" stroke-linecap="round">
-    <line x1="1330" y1="40" x2="1330" y2="10"/><line x1="1330" y1="300" x2="1330" y2="330"/>
-    <line x1="1200" y1="170" x2="1170" y2="170"/><line x1="1460" y1="170" x2="1490" y2="170"/>
-    <line x1="1236" y1="76" x2="1214" y2="54"/><line x1="1424" y1="264" x2="1446" y2="286"/>
-    <line x1="1424" y1="76" x2="1446" y2="54"/><line x1="1236" y1="264" x2="1214" y2="286"/>
-  </g>
-  <circle cx="1330" cy="170" r="95" fill="#ffd23f" stroke="#f4a300" stroke-width="8"/>
-  <!-- Bulutlar -->
-  <g fill="#ffffff" stroke="#c7ecfa" stroke-width="6">
-    <ellipse cx="260" cy="170" rx="110" ry="45"/><ellipse cx="200" cy="182" rx="70" ry="40"/><ellipse cx="330" cy="186" rx="70" ry="38"/>
-    <ellipse cx="800" cy="120" rx="90" ry="36"/><ellipse cx="745" cy="130" rx="55" ry="30"/><ellipse cx="860" cy="132" rx="55" ry="30"/>
-  </g>
-  <!-- Tog'lar, qor cho'qqilari bilan -->
-  <g stroke="#4f7fd0" stroke-width="8" stroke-linejoin="round">
-    <polygon points="-40,560 260,300 560,560" fill="#a9c8ff"/>
-    <polygon points="420,560 760,260 1100,560" fill="#8fb6f7"/>
-    <polygon points="980,560 1290,330 1640,560" fill="#a9c8ff"/>
-  </g>
-  <g fill="#ffffff" stroke="#4f7fd0" stroke-width="6" stroke-linejoin="round">
-    <polygon points="212,342 260,300 308,342 286,336 260,352 234,336"/>
-    <polygon points="708,298 760,260 812,298 788,292 760,308 732,292"/>
-    <polygon points="1244,358 1290,330 1336,358 1316,352 1290,368 1264,352"/>
-  </g>
-  <!-- Yumshoq tepalik -->
-  <path d="M0,520 C200,440 400,480 600,500 S1000,440 1200,500 S1500,460 1600,480 L1600,900 L0,900Z" fill="#9ee3a6" stroke="#4fb06b" stroke-width="8"/>
-  <!-- Dala -->
-  <path d="M0,640 C300,580 700,620 1000,600 S1450,570 1600,610 L1600,900 L0,900Z" fill="#8ed66a" stroke="#4fa03a" stroke-width="8"/>
-  <g fill="none" stroke="#6fbf4f" stroke-width="6" stroke-linecap="round">
-    <path d="M0,720 C400,690 800,740 1600,700"/>
-    <path d="M0,800 C500,770 1000,820 1600,790"/>
-    <path d="M0,870 C600,850 1100,880 1600,860"/>
-  </g>
-  <!-- Daryo -->
-  <path d="M1080,900 C1110,820 1180,800 1230,760 C1280,720 1330,710 1380,680 C1420,660 1470,650 1500,640 L1600,640 L1600,900Z" fill="#5ec8ff" stroke="#2f8fd0" stroke-width="8" stroke-linejoin="round"/>
-  <!-- Butalar -->
-  <g fill="#5cbf5c" stroke="#3a8f3a" stroke-width="6">
-    <circle cx="1480" cy="600" r="38"/><circle cx="1520" cy="580" r="44"/><circle cx="1556" cy="606" r="34"/>
-    <circle cx="90" cy="600" r="30"/><circle cx="120" cy="584" r="38"/>
-  </g>
-  <!-- Tegirmon -->
-  <g transform="translate(300 0)">
-    <path d="M-70,650 L-40,380 L40,380 L70,650 Z" fill="#ffe7b3" stroke="#b57a2a" stroke-width="8" stroke-linejoin="round"/>
-    <path d="M-62,380 L0,280 L62,380 Z" fill="#ff8a65" stroke="#c9532f" stroke-width="8" stroke-linejoin="round"/>
-    <rect x="-18" y="560" width="36" height="90" rx="18" fill="#b57a2a"/>
-    <circle cx="0" cy="470" r="14" fill="#b57a2a"/>
-    <g transform="translate(0 300)">
-      <g class="spin">
-        <g fill="#fff8e7" stroke="#b57a2a" stroke-width="6">
-          <rect x="-14" y="-100" width="28" height="92" rx="14"/>
-          <rect x="-14" y="-100" width="28" height="92" rx="14" transform="rotate(90)"/>
-          <rect x="-14" y="-100" width="28" height="92" rx="14" transform="rotate(180)"/>
-          <rect x="-14" y="-100" width="28" height="92" rx="14" transform="rotate(270)"/>
-        </g>
-      </g>
-      <circle r="13" fill="#ffd23f" stroke="#b57a2a" stroke-width="6"/>
-    </g>
-  </g>
-</svg>
+<div class="scene" aria-hidden="true"></div>
 
 <!-- Yuqori panel -->
 <div class="topbar">
