@@ -177,7 +177,7 @@
       <button class="out" id="btnLogout" data-i18n="logout">Chiqish</button>
     </div>
     <div class="map-body">
-      <svg id="mapSvg" viewBox="0 0 1110 720" aria-label="Respublika xaritasi"></svg>
+      <img src="assets/xarita.png" alt="O'zbekiston xaritasi" style="width:100%;height:auto;display:block;border-radius:12px;background:#fff">
     </div>
   </div>
 </section>
@@ -356,7 +356,9 @@ $("btnRegister").addEventListener("click", () => {
 
 /* ===== Xarita ===== */
 function renderMap() {
+  // Xarita endi rasm sifatida ko'rsatiladi: shaharlar belgisi chizilmaydi
   const svg = $("mapSvg");
+  if (!svg) return;
   const pts = BORDER.map(([lo, la]) => PROJ(lo, la).map(v => v.toFixed(1)).join(",")).join(" ");
   let s = `<defs><linearGradient id="land" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9e7b8"/><stop offset="1" stop-color="#8fc777"/></linearGradient></defs>`;
   s += `<rect width="1110" height="720" fill="#eaf4ea"/>`;
