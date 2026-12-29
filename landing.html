@@ -3,96 +3,240 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Qodir</title>
+<title>QODIR</title>
 <style>
-:root { --bg:#07080c; --ink:#f4f5f8; --muted:#9aa1b2; --accent:#3ee6c1; --line:rgba(255,255,255,.12); }
+:root { --bg:#06070b; --ink:#f4f5f8; --muted:#9aa1b2; --accent:#3ee6c1; --accent2:#a46bff; --line:rgba(255,255,255,.12); --todo:#ffcf6e; }
 * { box-sizing:border-box; }
-html,body { margin:0; background:var(--bg); color:var(--ink); font-family:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif; }
-.nav { display:flex; justify-content:space-between; align-items:center; padding:18px 5vw; font-size:14px; color:var(--muted); border-bottom:1px solid var(--line); }
-.nav b { color:var(--ink); letter-spacing:.08em; }
-.nav a { color:var(--muted); text-decoration:none; margin-left:18px; }
-.nav a:hover { color:var(--ink); }
+html,body { margin:0; height:100%; background:var(--bg); color:var(--ink); font-family:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif; overflow-x:hidden; }
+a { color:inherit; text-decoration:none; }
 
-.hero { position:relative; min-height:86vh; display:flex; align-items:center; justify-content:center; overflow:hidden; }
-.hero .big { position:absolute; left:0; right:0; top:50%; transform:translateY(-50%); text-align:center;
-  font-size:clamp(90px,22vw,300px); font-weight:900; letter-spacing:-.02em; line-height:1; color:rgba(255,255,255,.92); white-space:nowrap; pointer-events:none; }
-.hero .photo { position:relative; z-index:1; width:min(340px,70vw); aspect-ratio:3/4; border-radius:22px; overflow:hidden;
-  border:1px solid var(--line); box-shadow:0 30px 80px -30px rgba(62,230,193,.35); }
-.hero .photo.cut { border:none; box-shadow:none; background:none; width:min(400px,80vw); aspect-ratio:3/4; overflow:visible; }
-.hero .photo.cut img { object-fit:contain; filter:drop-shadow(0 30px 50px rgba(62,230,193,.25)); -webkit-mask-image:linear-gradient(180deg,#000 80%,transparent); mask-image:linear-gradient(180deg,#000 80%,transparent); }
-.hero .photo img { width:100%; height:100%; object-fit:cover; display:block; }
+/* Fon: harakatlanuvchi gradient va panjara */
+.bg { position:fixed; inset:-20%; z-index:-2; pointer-events:none;
+  background: radial-gradient(40% 40% at 20% 30%, rgba(62,230,193,.22), transparent 70%),
+              radial-gradient(40% 40% at 80% 70%, rgba(164,107,255,.20), transparent 70%);
+  animation: drift 22s ease-in-out infinite alternate; }
+.grid { position:fixed; inset:0; z-index:-1; pointer-events:none; opacity:.35;
+  background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 56px 56px; mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%); }
+@keyframes drift { from { transform:translate(-4%,-2%) rotate(-3deg); } to { transform:translate(4%,3%) rotate(3deg); } }
+
+/* Navigatsiya */
+.nav { position:fixed; top:0; left:0; right:0; z-index:10; display:flex; justify-content:space-between; align-items:center;
+  padding:18px 5vw; backdrop-filter:blur(12px); background:rgba(6,7,11,.5); border-bottom:1px solid var(--line); }
+.nav .logo { font-weight:800; letter-spacing:.12em; }
+.nav ul { list-style:none; display:flex; gap:22px; margin:0; padding:0; font-size:14px; color:var(--muted); }
+.nav a { cursor:pointer; transition:color .3s; }
+.nav a:hover, .nav a.on { color:var(--ink); }
+.nav a.on::after { content:""; display:block; height:2px; background:var(--accent); margin-top:4px; border-radius:2px; }
+
+/* Sahifalar: o'tish animatsiyasi bilan */
+main { position:relative; height:100vh; }
+.page { position:absolute; inset:0; padding:110px 5vw 60px; overflow-y:auto; opacity:0; transform:translateY(40px) scale(.98);
+  pointer-events:none; transition:opacity .6s ease, transform .6s cubic-bezier(.2,.7,.2,1); }
+.page.on { opacity:1; transform:none; pointer-events:auto; }
+.page.out { opacity:0; transform:translateY(-30px) scale(1.02); }
+
+/* Bosh sahifa */
+.hero { min-height:100%; display:flex; align-items:center; justify-content:center; position:relative; }
+.hero .big { position:absolute; left:0; right:0; top:50%; transform:translateY(-50%); text-align:center; font-weight:900;
+  font-size:clamp(90px,22vw,300px); letter-spacing:-.02em; line-height:1; color:rgba(255,255,255,.92); white-space:nowrap; pointer-events:none; }
+.hero .cut { position:relative; z-index:1; width:min(400px,80vw); aspect-ratio:3/4; }
+.hero .cut img { width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 30px 50px rgba(62,230,193,.25));
+  -webkit-mask-image:linear-gradient(180deg,#000 80%,transparent); mask-image:linear-gradient(180deg,#000 80%,transparent);
+  animation: float 6s ease-in-out infinite; }
+@keyframes float { 50% { transform:translateY(-12px); } }
 .hero .side { position:absolute; z-index:2; max-width:260px; font-size:14px; line-height:1.6; color:var(--muted); }
-.hero .side.left { left:5vw; bottom:12%; }
-.hero .side.right { right:5vw; bottom:12%; text-align:right; }
+.hero .side.l { left:0; bottom:8%; } .hero .side.r { right:0; bottom:8%; text-align:right; }
 .hero .side h3 { margin:0 0 8px; color:var(--ink); font-size:15px; text-transform:uppercase; letter-spacing:.12em; }
 
-.todo { color:#ffcf6e; background:rgba(255,207,110,.08); border:1px dashed rgba(255,207,110,.55); border-radius:6px; padding:1px 6px; }
+/* Umumiy bo'limlar */
+.wrap { max-width:1000px; margin:0 auto; }
+.label { font-size:13px; text-transform:uppercase; letter-spacing:.14em; color:var(--accent); margin:0 0 14px; font-weight:600; }
+h2.title { font-size:clamp(34px,6vw,64px); font-weight:800; letter-spacing:-.02em; margin:0 0 24px; line-height:1.05; }
+.lead { color:var(--muted); line-height:1.7; font-size:17px; max-width:640px; }
+.todo { color:var(--todo); background:rgba(255,207,110,.08); border:1px dashed rgba(255,207,110,.55); border-radius:6px; padding:1px 6px; }
 
-section { max-width:1000px; margin:0 auto; padding:70px 5vw; }
-.label { font-size:13px; text-transform:uppercase; letter-spacing:.14em; color:var(--accent); margin:0 0 18px; font-weight:600; }
-.stats { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+/* Scroll effekti */
+.rv { opacity:0; transform:translateY(28px); transition:opacity .8s ease, transform .8s ease; }
+.rv.in { opacity:1; transform:none; }
+
+/* Statistika */
+.stats { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:30px; }
 .stat { border:1px solid var(--line); border-radius:18px; padding:22px; background:rgba(255,255,255,.03); }
-.stat .num { font-size:34px; font-weight:800; }
+.stat .num { font-size:38px; font-weight:800; }
 .stat .lbl { color:var(--muted); font-size:14px; margin-top:6px; }
-.card { border:1px solid var(--line); border-radius:18px; padding:22px; margin-bottom:12px; background:rgba(255,255,255,.03); }
-.card h4 { margin:0 0 6px; font-size:17px; }
+
+/* Davrlar (timeline) */
+.tl { position:relative; margin-top:30px; padding-left:28px; }
+.tl::before { content:""; position:absolute; left:6px; top:0; bottom:0; width:2px; background:linear-gradient(var(--accent),var(--accent2)); }
+.tl .item { position:relative; border:1px solid var(--line); border-radius:18px; padding:20px 22px; margin-bottom:16px; background:rgba(255,255,255,.03); }
+.tl .item::before { content:""; position:absolute; left:-28px; top:26px; width:14px; height:14px; border-radius:50%; background:var(--accent); box-shadow:0 0 0 5px rgba(62,230,193,.15); }
+.tl .period { font-size:13px; color:var(--accent); letter-spacing:.08em; }
+.tl h4 { margin:6px 0 6px; font-size:18px; }
+.tl p { margin:0; color:var(--muted); line-height:1.6; font-size:15px; }
+
+/* Loyihalar */
+.cards { display:grid; grid-template-columns:repeat(2,1fr); gap:16px; margin-top:30px; }
+.card { border:1px solid var(--line); border-radius:20px; padding:26px; background:rgba(255,255,255,.03); transition:transform .4s, border-color .4s; }
+.card:hover { transform:translateY(-6px); border-color:var(--accent); }
+.card h4 { margin:0 0 8px; font-size:19px; }
 .card p { margin:0; color:var(--muted); line-height:1.6; font-size:15px; }
-video { width:100%; max-width:360px; display:block; margin:0 auto; border-radius:18px; border:1px solid var(--line); }
-footer { text-align:center; color:var(--muted); font-size:14px; padding:40px 5vw 60px; border-top:1px solid var(--line); }
-footer a { color:var(--accent); text-decoration:none; }
-@media (max-width:700px) {
-  .hero .side { position:static; max-width:none; text-align:center !important; margin:14px 20px; }
-  .hero { flex-direction:column; min-height:auto; padding:40px 0; }
-  .hero .big { position:absolute; top:24px; transform:none; font-size:26vw; }
-  .stats { grid-template-columns:1fr; }
+
+/* Video */
+video { width:100%; max-width:380px; display:block; margin:30px auto 0; border-radius:20px; border:1px solid var(--line); }
+
+/* Aloqa */
+.contact { display:flex; flex-direction:column; gap:12px; margin-top:30px; font-size:20px; }
+.contact a { color:var(--accent); }
+
+footer { text-align:center; color:var(--muted); font-size:13px; padding:30px 0 0; }
+
+@media (max-width:760px) {
+  .nav ul { gap:12px; font-size:12px; }
+  .nav .logo { display:none; }
+  .hero .side { position:static; max-width:none; text-align:center !important; margin:14px 0; }
+  .hero { flex-direction:column; }
+  .hero .big { position:absolute; top:10%; transform:none; font-size:26vw; }
+  .stats, .cards { grid-template-columns:1fr; }
 }
 </style>
 </head>
 <body>
+<div class="bg"></div><div class="grid"></div>
 
 <nav class="nav">
-  <b>QODIR</b>
-  <div><a href="#about">Haqida</a><a href="#work">Ishlar</a><a href="#video">Video</a><a href="#contact">Aloqa</a></div>
+  <div class="logo">QODIR</div>
+  <ul>
+    <li><a data-p="home" class="on">Bosh</a></li>
+    <li><a data-p="about">Haqida</a></li>
+    <li><a data-p="periods">Davrlar</a></li>
+    <li><a data-p="work">Ishlar</a></li>
+    <li><a data-p="video">Video</a></li>
+    <li><a data-p="contact">Aloqa</a></li>
+  </ul>
 </nav>
 
-<header class="hero">
-  <div class="big">QODIR</div>
-  <div class="side left">
-    <h3><span class="todo">Kasbingiz</span></h3>
-    <p><span class="todo">Qisqa tavsif: nima qilasiz, qanday natija beryapsiz</span></p>
-  </div>
-  <div class="photo cut"><img src="assets/photo-cutout.png" alt="Qodir"></div>
-  <div class="side right">
-    <h3><span class="todo">Joy / Shahar</span></h3>
-    <p><span class="todo">Instagram: @qod1r_10</span></p>
-  </div>
-</header>
+<main>
+  <!-- BOSH -->
+  <section class="page on" id="p-home">
+    <div class="hero">
+      <div class="big">QODIR</div>
+      <div class="cut"><img src="assets/photo-cutout.png" alt="Qodir"></div>
+      <div class="side l">
+        <h3><span class="todo">Kasbingiz</span></h3>
+        <p><span class="todo">Qisqa tavsif</span></p>
+      </div>
+      <div class="side r">
+        <h3><span class="todo">Joy / Shahar</span></h3>
+        <p>Instagram: <a href="https://instagram.com/qod1r_10" style="color:var(--accent)">@qod1r_10</a></p>
+      </div>
+    </div>
+  </section>
 
-<section id="about">
-  <h2 class="label">Haqida</h2>
-  <div class="stats">
-    <div class="stat"><div class="num"><span class="todo">00</span></div><div class="lbl"><span class="todo">Raqam nomi</span></div></div>
-    <div class="stat"><div class="num"><span class="todo">00</span></div><div class="lbl"><span class="todo">Raqam nomi</span></div></div>
-    <div class="stat"><div class="num"><span class="todo">00</span></div><div class="lbl"><span class="todo">Raqam nomi</span></div></div>
-  </div>
-  <p style="color:var(--muted);line-height:1.7;margin-top:24px"><span class="todo">Bu yerga o'zingiz haqingizda 2–3 gap yozing</span></p>
-</section>
+  <!-- HAQIDA -->
+  <section class="page" id="p-about">
+    <div class="wrap">
+      <div class="label rv">Haqida</div>
+      <h2 class="title rv">Men <span class="todo">kim</span>man</h2>
+      <p class="lead rv"><span class="todo">Bu yerga o'zingiz haqingizda 2–3 gap yozing</span></p>
+      <div class="stats">
+        <div class="stat rv"><div class="num"><span class="todo">00</span></div><div class="lbl"><span class="todo">Raqam nomi</span></div></div>
+        <div class="stat rv"><div class="num"><span class="todo">00</span></div><div class="lbl"><span class="todo">Raqam nomi</span></div></div>
+        <div class="stat rv"><div class="num"><span class="todo">00</span></div><div class="lbl"><span class="todo">Raqam nomi</span></div></div>
+      </div>
+    </div>
+  </section>
 
-<section id="work">
-  <h2 class="label">Ishlar / Tajriba</h2>
-  <div class="card"><h4><span class="todo">Loyiha yoki lavozim nomi</span></h4><p><span class="todo">Tavsif va natija</span></p></div>
-  <div class="card"><h4><span class="todo">Loyiha yoki lavozim nomi</span></h4><p><span class="todo">Tavsif va natija</span></p></div>
-  <div class="card"><h4><span class="todo">Loyiha yoki lavozim nomi</span></h4><p><span class="todo">Tavsif va natija</span></p></div>
-</section>
+  <!-- DAVRLAR -->
+  <section class="page" id="p-periods">
+    <div class="wrap">
+      <div class="label rv">Davrlar</div>
+      <h2 class="title rv">Yo'l</h2>
+      <div class="tl">
+        <div class="item rv"><div class="period"><span class="todo">Yil – yil</span></div><h4><span class="todo">Davr nomi</span></h4><p><span class="todo">Nima qildingiz</span></p></div>
+        <div class="item rv"><div class="period"><span class="todo">Yil – yil</span></div><h4><span class="todo">Davr nomi</span></h4><p><span class="todo">Nima qildingiz</span></p></div>
+        <div class="item rv"><div class="period"><span class="todo">Yil – yil</span></div><h4><span class="todo">Davr nomi</span></h4><p><span class="todo">Nima qildingiz</span></p></div>
+      </div>
+    </div>
+  </section>
 
-<section id="video">
-  <h2 class="label">Video</h2>
-  <video src="assets/intro.mp4" controls playsinline preload="metadata" poster="assets/photo.jpg"></video>
-</section>
+  <!-- ISHLAR -->
+  <section class="page" id="p-work">
+    <div class="wrap">
+      <div class="label rv">Ishlar</div>
+      <h2 class="title rv">Loyihalar</h2>
+      <div class="cards">
+        <div class="card rv"><h4><span class="todo">Loyiha nomi</span></h4><p><span class="todo">Tavsif va natija</span></p></div>
+        <div class="card rv"><h4><span class="todo">Loyiha nomi</span></h4><p><span class="todo">Tavsif va natija</span></p></div>
+        <div class="card rv"><h4><span class="todo">Loyiha nomi</span></h4><p><span class="todo">Tavsif va natija</span></p></div>
+        <div class="card rv"><h4><span class="todo">Loyiha nomi</span></h4><p><span class="todo">Tavsif va natija</span></p></div>
+      </div>
+    </div>
+  </section>
 
-<footer id="contact">
-  <p>Instagram: <a href="https://instagram.com/qod1r_10">@qod1r_10</a> · <span class="todo">Telefon yoki email</span></p>
-</footer>
+  <!-- VIDEO -->
+  <section class="page" id="p-video">
+    <div class="wrap">
+      <div class="label rv">Video</div>
+      <h2 class="title rv">Taqdimot</h2>
+      <video src="assets/intro.mp4" controls playsinline preload="metadata" poster="assets/photo.jpg" class="rv"></video>
+    </div>
+  </section>
 
+  <!-- ALOQA -->
+  <section class="page" id="p-contact">
+    <div class="wrap">
+      <div class="label rv">Aloqa</div>
+      <h2 class="title rv">Bog'lanish</h2>
+      <div class="contact">
+        <a class="rv" href="https://instagram.com/qod1r_10">Instagram: @qod1r_10</a>
+        <span class="rv"><span class="todo">Telefon</span></span>
+        <span class="rv"><span class="todo">Email</span></span>
+      </div>
+      <footer class="rv">© QODIR</footer>
+    </div>
+  </section>
+</main>
+
+<script>
+// Sahifalar o'rtasida o'tish (hash orqali: #about, #work va h.k.)
+const links = [...document.querySelectorAll('[data-p]')];
+const pages = [...document.querySelectorAll('.page')];
+let current = 'home';
+
+function show(name, push = true) {
+  if (!document.getElementById('p-' + name)) name = 'home';
+  if (name === current) return;
+  const prev = document.getElementById('p-' + current);
+  const next = document.getElementById('p-' + name);
+  prev.classList.add('out');
+  setTimeout(() => {
+    prev.classList.remove('on', 'out');
+    next.classList.add('on');
+    next.scrollTop = 0;
+    revealIn(next);
+  }, 300);
+  links.forEach(a => a.classList.toggle('on', a.dataset.p === name));
+  current = name;
+  if (push) history.replaceState(null, '', name === 'home' ? '#' : '#' + name);
+}
+
+links.forEach(a => a.addEventListener('click', e => { e.preventDefault(); show(a.dataset.p); }));
+window.addEventListener('hashchange', () => show(location.hash.slice(1) || 'home', false));
+
+// Scroll effekti: elementlar ko'ringanda paydo bo'ladi
+const io = new IntersectionObserver(entries => {
+  entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
+}, { threshold: .15 });
+function revealIn(page) {
+  page.querySelectorAll('.rv').forEach((el, i) => {
+    if (el.classList.contains('in')) return;
+    el.style.transitionDelay = (i % 6) * 80 + 'ms';
+    io.observe(el);
+  });
+}
+revealIn(document.getElementById('p-home'));
+if (location.hash.length > 1) show(location.hash.slice(1), false);
+</script>
 </body>
 </html>
