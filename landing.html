@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qodir</title>
+<style>
+:root { --bg:#07080c; --ink:#f4f5f8; --muted:#9aa1b2; --accent:#3ee6c1; --line:rgba(255,255,255,.12); }
+* { box-sizing:border-box; }
+html,body { margin:0; background:var(--bg); color:var(--ink); font-family:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif; }
+.nav { display:flex; justify-content:space-between; align-items:center; padding:18px 5vw; font-size:14px; color:var(--muted); border-bottom:1px solid var(--line); }
+.nav b { color:var(--ink); letter-spacing:.08em; }
+.nav a { color:var(--muted); text-decoration:none; margin-left:18px; }
+.nav a:hover { color:var(--ink); }
+
+.hero { position:relative; min-height:86vh; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+.hero .big { position:absolute; left:0; right:0; top:50%; transform:translateY(-50%); text-align:center;
+  font-size:clamp(90px,22vw,300px); font-weight:900; letter-spacing:-.02em; line-height:1; color:rgba(255,255,255,.92); white-space:nowrap; pointer-events:none; }
+.hero .photo { position:relative; z-index:1; width:min(340px,70vw); aspect-ratio:3/4; border-radius:22px; overflow:hidden;
+  border:1px solid var(--line); box-shadow:0 30px 80px -30px rgba(62,230,193,.35); }
+.hero .photo img { width:100%; height:100%; object-fit:cover; display:block; }
+.hero .side { position:absolute; z-index:2; max-width:260px; font-size:14px; line-height:1.6; color:var(--muted); }
+.hero .side.left { left:5vw; bottom:12%; }
+.hero .side.right { right:5vw; bottom:12%; text-align:right; }
+.hero .side h3 { margin:0 0 8px; color:var(--ink); font-size:15px; text-transform:uppercase; letter-spacing:.12em; }
+
+.todo { color:#ffcf6e; background:rgba(255,207,110,.08); border:1px dashed rgba(255,207,110,.55); border-radius:6px; padding:1px 6px; }
+
+section { max-width:1000px; margin:0 auto; padding:70px 5vw; }
+.label { font-size:13px; text-transform:uppercase; letter-spacing:.14em; color:var(--accent); margin:0 0 18px; font-weight:600; }
+.stats { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+.stat { border:1px solid var(--line); border-radius:18px; padding:22px; background:rgba(255,255,255,.03); }
+.stat .num { font-size:34px; font-weight:800; }
+.stat .lbl { color:var(--muted); font-size:14px; margin-top:6px; }
+.card { border:1px solid var(--line); border-radius:18px; padding:22px; margin-bottom:12px; background:rgba(255,255,255,.03); }
+.card h4 { margin:0 0 6px; font-size:17px; }
+.card p { margin:0; color:var(--muted); line-height:1.6; font-size:15px; }
+video { width:100%; max-width:360px; display:block; margin:0 auto; border-radius:18px; border:1px solid var(--line); }
+footer { text-align:center; color:var(--muted); font-size:14px; padding:40px 5vw 60px; border-top:1px solid var(--line); }
+footer a { color:var(--accent); text-decoration:none; }
+@media (max-width:700px) {
+  .hero .side { position:static; max-width:none; text-align:center !important; margin:14px 20px; }
+  .hero { flex-direction:column; min-height:auto; padding:40px 0; }
+  .hero .big { position:absolute; top:24px; transform:none; font-size:26vw; }
+  .stats { grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <b>QODIR</b>
+  <div><a href="#about">Haqida</a><a href="#work">Ishlar</a><a href="#video">Video</a><a href="#contact">Aloqa</a></div>
+</nav>
+
+<header class="hero">
+  <div class="big">QODIR</div>
+  <div class="side left">
+    <h3><span class="todo">Kasbingiz</span></h3>
+    <p><span class="todo">Qisqa tavsif: nima qilasiz, qanday natija beryapsiz</span></p>
+  </div>
+  <div class="photo"><img src="assets/photo.jpg" alt="Qodir"></div>
+  <div class="side right">
+    <h3><span class="todo">Joy / Shahar</span></h3>
+    <p><span class="todo">Instagram: @qod1r_10</span></p>
+  </div>
+</header>
+
+<section id="about">
+  <h2 class="label">Haqida</h2>
+  <div class="stats">
+    <div class="stat"><div class="num"><span class="todo">00</span></div><div class="lbl"><span class="todo">Raqam nomi</span></div></div>
+    <div class="stat"><div class="num"><span class="todo">00</span></div><div class="lbl"><span class="todo">Raqam nomi</span></div></div>
+    <div class="stat"><div class="num"><span class="todo">00</span></div><div class="lbl"><span class="todo">Raqam nomi</span></div></div>
+  </div>
+  <p style="color:var(--muted);line-height:1.7;margin-top:24px"><span class="todo">Bu yerga o'zingiz haqingizda 2–3 gap yozing</span></p>
+</section>
+
+<section id="work">
+  <h2 class="label">Ishlar / Tajriba</h2>
+  <div class="card"><h4><span class="todo">Loyiha yoki lavozim nomi</span></h4><p><span class="todo">Tavsif va natija</span></p></div>
+  <div class="card"><h4><span class="todo">Loyiha yoki lavozim nomi</span></h4><p><span class="todo">Tavsif va natija</span></p></div>
+  <div class="card"><h4><span class="todo">Loyiha yoki lavozim nomi</span></h4><p><span class="todo">Tavsif va natija</span></p></div>
+</section>
+
+<section id="video">
+  <h2 class="label">Video</h2>
+  <video src="assets/intro.mp4" controls playsinline preload="metadata" poster="assets/photo.jpg"></video>
+</section>
+
+<footer id="contact">
+  <p>Instagram: <a href="https://instagram.com/qod1r_10">@qod1r_10</a> · <span class="todo">Telefon yoki email</span></p>
+</footer>
+
+</body>
+</html>
